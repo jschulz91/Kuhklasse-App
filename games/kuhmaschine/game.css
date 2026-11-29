@@ -239,7 +239,7 @@ body {
 }
 
 @keyframes kuh-kommt {
-  from { transform: translateX(-105%); }
+  from { transform: translateX(var(--kuh-start, -105%)); }
   to { transform: none; }
 }
 
@@ -338,10 +338,14 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Die Weide ist hier eine eigene Zeile unter der Maschine: Die Kuh läuft vom
+     linken Bildschirmrand herein statt aus der Klappe, sonst käme sie aus der Mitte. */
   .weideplatz {
+    --kuh-start: -100vw;
     justify-self: end;
     width: var(--kuh-breite);
-    margin-top: -6px;
+    margin-top: clamp(20px, 5vh, 48px);
+    clip-path: none;
   }
 
   .maschine {
