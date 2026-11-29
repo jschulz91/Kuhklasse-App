@@ -529,6 +529,14 @@ function baueStufenwahl() {
   aktualisiere();
 }
 
+/** Erklärung nur zur gewählten Spielart; die Rezept-Hilfe gibt es nur bei „Farbe treffen“. */
+function zeigeModusEinstellungen() {
+  for (const hinweis of document.querySelectorAll('[data-modus-hinweis]')) {
+    hinweis.hidden = hinweis.dataset.modusHinweis !== modus();
+  }
+  $('hilfe-abschnitt').hidden = modus() !== 'treffen';
+}
+
 function verbindeAuswahl(name, beiAenderung) {
   const knoepfe = document.querySelectorAll(`input[name="${name}"]`);
   for (const knopf of knoepfe) {
@@ -551,9 +559,11 @@ function richteElternEin() {
 
   verbindeAuswahl('modus', (wert) => {
     einst.set('modus', wert);
+    zeigeModusEinstellungen();
     neuerStapel();
     naechstesZiel();
   })(einst.get('modus'));
+  zeigeModusEinstellungen();
 
   verbindeAuswahl('hilfe', (wert) => {
     einst.set('hilfe', wert);

@@ -142,8 +142,10 @@
         <label><input type="radio" name="modus" value="treffen"><span>Farbe treffen</span></label>
         <label><input type="radio" name="modus" value="raten"><span>Was kommt raus?</span></label>
       </div>
-      <p class="hinweis">„Farbe treffen“: Tupfer aus dem Tuschkasten in die Schale geben, bis die Farbe passt.
-        „Was kommt raus?“: Zwei oder drei Farben werden gemischt, das Kind tippt das Ergebnis an.</p>
+      <p class="hinweis" data-modus-hinweis="treffen">Das Kind gibt Tupfer aus dem Tuschkasten in die Schale,
+        bis die Farbe zum Klecks passt, und tippt dann auf den grünen Haken.</p>
+      <p class="hinweis" data-modus-hinweis="raten" hidden>Zwei oder drei Farben aus dem Tuschkasten werden gezeigt.
+        Das Kind tippt an, welche Farbe beim Mischen herauskommt.</p>
     </section>
 
     <section class="eltern__abschnitt">
@@ -152,13 +154,13 @@
       <p class="hinweis" id="ziel-anzahl"></p>
     </section>
 
-    <section class="eltern__abschnitt">
+    <section class="eltern__abschnitt" id="hilfe-abschnitt">
       <h3>Rezept als Hilfe zeigen</h3>
       <div class="wahl">
         <label><input type="radio" name="hilfe" value="nein"><span>Nein</span></label>
         <label><input type="radio" name="hilfe" value="ja"><span>Ja</span></label>
       </div>
-      <p class="hinweis">Nur bei „Farbe treffen“. Ohne Hilfe erscheint das Rezept nach drei Fehlversuchen von selbst.</p>
+      <p class="hinweis">Ohne Hilfe erscheint das Rezept nach drei Fehlversuchen von selbst.</p>
     </section>
 
     <section class="eltern__abschnitt">
