@@ -240,6 +240,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: clamp(24px, 5vw, 64px);
+  /* so hoch wie der große Knopf, auch wenn gerade keiner zu sehen ist (Landung) –
+     sonst springt die Wiese nach unten und wieder hoch */
+  min-height: clamp(104px, 12vw, 136px);
 }
 
 .rund-knopf {
@@ -335,6 +338,15 @@ body {
   .rund-knopf--gelesen,
   .rund-knopf--neu {
     width: 88px;
+  }
+
+  .knoepfe {
+    min-height: 88px;
+  }
+
+  /* Landeplatz darf nicht höher sein als der Himmel, sonst rutscht die Wiese nach unten */
+  .landung {
+    height: 44vh;
   }
 
   .rund-knopf--nochmal {
