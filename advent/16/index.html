@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>Schornstein-Post</title>
+  <link rel="icon" href="../stern.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="spiel.css">
+  <script type="module" src="spiel.js"></script>
+</head>
+<body>
+  <div class="buehne" id="buehne">
+    <canvas id="leinwand" aria-label="Spielfläche: tippen, um ein Geschenk fallen zu lassen"></canvas>
+
+    <!-- Anzeige während des Flugs -->
+    <header class="anzeige" id="anzeige" hidden>
+      <p class="anzeige__punkte" aria-live="polite">
+        <span class="anzeige__zahl" id="punkte">0</span>
+        <span class="etikett">PUNKTE</span>
+      </p>
+      <p class="anzeige__serie" id="serie" hidden></p>
+      <p class="sack" id="sack" aria-label="Geschenke im Sack"></p>
+    </header>
+
+    <!-- Start -->
+    <div class="schicht" id="start">
+      <div class="karte">
+        <p class="etikett" id="tag-info">ADVENTSKALENDER</p>
+        <h1 class="titel">Schornstein-Post</h1>
+        <p class="text">Tippe, damit ein Geschenk aus dem Schlitten fällt, und triff die Schornsteine.
+          Wirf früh genug, denn die Häuser ziehen weiter.</p>
+        <ul class="regeln">
+          <li>Im Sack liegt für jedes Haus ein Geschenk. Daneben geworfen oder ein Haus vergessen:
+            Das Geschenk ist weg.</li>
+          <li>Liegt ein Geschenkestapel auf dem Dach? Triff den Schornstein, dann kommt der Stapel in den Sack.</li>
+          <li>Treffer hintereinander zählen mehr, genau in die Mitte doppelt.</li>
+          <li>Ist der Sack leer, landet der Schlitten.</li>
+        </ul>
+        <button type="button" class="knopf" id="los">Losfliegen</button>
+        <p class="klein" id="start-best" hidden></p>
+        <p class="klein klein--leise">Am Laptop: Leertaste oder Klick.</p>
+      </div>
+    </div>
+
+    <!-- Ende einer Runde -->
+    <div class="schicht" id="ende" hidden>
+      <div class="karte" role="dialog" aria-labelledby="ende-titel">
+        <p class="etikett" id="ende-titel">GELANDET</p>
+        <p class="ergebnis" id="ende-punkte">0</p>
+        <p class="ergebnis__name">PUNKTE</p>
+        <p class="text" id="ende-text"></p>
+        <p class="bestwert" id="ende-best"></p>
+        <button type="button" class="knopf" id="nochmal">Nochmal fliegen</button>
+      </div>
+    </div>
+
+    <!-- Pause, wenn die Seite verlassen wurde -->
+    <div class="schicht" id="pause" hidden>
+      <div class="karte">
+        <p class="etikett">PAUSE</p>
+        <p class="text">Der Schlitten wartet auf dich.</p>
+        <button type="button" class="knopf" id="weiter">Weiterfliegen</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

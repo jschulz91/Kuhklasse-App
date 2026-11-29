@@ -1,0 +1,273 @@
+/* Schornstein-Post – „Winterwerkstatt“ (siehe design/advent/DESIGN.md) */
+
+@font-face {
+  font-family: "Jost";
+  src: url("../fonts/Jost[wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --schnee: #ffffff;
+  --tanne: #24483a;
+  --rot: #b8433a;
+  --senf: #d9a441;
+  --frost: #dde7ec;
+  --holz: #7a5a3a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--schnee);
+  color: var(--tanne);
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.etikett {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+}
+
+/* ---------- Spielfläche ---------- */
+
+.buehne {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#leinwand {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Anzeige oben ---------- */
+
+.anzeige {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0
+    calc(16px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.anzeige__punkte {
+  display: grid;
+  line-height: 1;
+}
+
+.anzeige__zahl {
+  font-size: clamp(1.9rem, 7vh, 2.6rem);
+  font-weight: 600;
+  color: var(--rot);
+  font-variant-numeric: tabular-nums;
+}
+
+.anzeige__punkte .etikett {
+  margin-top: 4px;
+  padding-left: 0;
+  font-size: 0.65rem;
+}
+
+.anzeige__serie {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--senf);
+  color: var(--schnee);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+/* Geschenke im Sack: höchstens 20, also zwei Reihen à 10, von rechts aufgefüllt */
+.sack {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row-reverse;
+  align-content: flex-start;
+  gap: 4px;
+  width: calc(10 * var(--g) + 9 * 4px);
+  padding-top: 4px;
+  --g: clamp(13px, 3.2vh, 20px);
+}
+
+.sack svg {
+  width: var(--g);
+  height: var(--g);
+}
+
+.sack--knapp svg {
+  animation: knapp 0.9s ease-in-out infinite;
+}
+
+@keyframes knapp {
+  50% { transform: scale(0.82); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sack--knapp svg {
+    animation: none;
+  }
+}
+
+/* ---------- Karten (Start, Ende, Pause) ---------- */
+
+.schicht {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.karte {
+  width: min(100%, 360px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px 22px 20px;
+  background: var(--schnee);
+  border: 2px solid var(--frost);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.titel {
+  margin-top: 6px;
+  font-size: clamp(1.8rem, 8vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--rot);
+}
+
+.text {
+  margin-top: 12px;
+  line-height: 1.45;
+}
+
+.regeln {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.regeln li + li {
+  margin-top: 6px;
+}
+
+.regeln li::before {
+  content: "✦ ";
+  color: var(--senf);
+}
+
+.knopf {
+  margin-top: 20px;
+  padding: 13px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rot);
+  color: var(--schnee);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.knopf:focus-visible {
+  outline: 3px solid var(--senf);
+  outline-offset: 3px;
+}
+
+.klein {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.klein--leise {
+  opacity: 0.65;
+}
+
+.ergebnis {
+  margin-top: 8px;
+  font-size: clamp(3.4rem, 16vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--rot);
+  font-variant-numeric: tabular-nums;
+}
+
+.ergebnis__name {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+}
+
+.bestwert {
+  margin-top: 10px;
+  font-weight: 500;
+}
+
+.bestwert--neu {
+  color: var(--rot);
+}
+
+/* Kleine Bildschirme quer (Handy im Querformat) */
+@media (max-height: 460px) {
+  .karte {
+    padding: 14px 18px;
+  }
+
+  .text,
+  .regeln {
+    margin-top: 8px;
+    font-size: 0.88rem;
+  }
+
+  .knopf {
+    margin-top: 12px;
+    padding: 10px 26px;
+  }
+}
