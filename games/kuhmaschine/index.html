@@ -22,11 +22,6 @@
       </svg>
     </a>
 
-    <p class="vorschau-hinweis" id="vorschau-hinweis" hidden>
-      <span>Vorschau: <span id="vorschau-titel"></span></span>
-      <button type="button" class="knopf-text" id="vorschau-ende">Beenden</button>
-    </p>
-
     <div class="leiste__rechts">
       <button type="button" class="icon-knopf vollbild-knopf" id="vollbild" aria-label="Vollbild" aria-pressed="false">
         <svg class="strich vollbild-an" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -149,15 +144,6 @@
       </label>
       <p class="hinweis" id="woche-info"></p>
       <p class="warnung" id="woche-fehler" hidden></p>
-
-      <fieldset id="inhalt-auswahl">
-        <legend>Aus dem Set nehmen</legend>
-        <div class="wahl">
-          <label><input type="radio" name="inhalt" value="gemischt"><span>Gemischt</span></label>
-          <label><input type="radio" name="inhalt" value="woerter"><span>Nur Wörter</span></label>
-          <label><input type="radio" name="inhalt" value="silben"><span>Nur Silben</span></label>
-        </div>
-      </fieldset>
     </section>
 
     <section class="eltern__abschnitt" id="buchstaben-abschnitt">
@@ -205,11 +191,6 @@
       </div>
       <p class="warnung" id="schrift-hinweis" hidden>Die Datei assets/fonts/grundschrift.woff2 fehlt noch. Bis sie da ist, wird Druckschrift gezeigt.</p>
     </section>
-
-    <details class="eltern__abschnitt">
-      <summary>Neues Wochen-Set anlegen</summary>
-      <div id="editor"></div>
-    </details>
   </aside>
 </body>
 </html>

@@ -362,43 +362,6 @@ button {
   margin-top: var(--luft-2);
 }
 
-/* ---------- Set-Editor ---------- */
-
-.editor__woche {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--luft-2);
-}
-
-.editor__fehler {
-  margin: var(--luft-2) 0 0;
-  padding: 10px 14px 10px 34px;
-  border: 2px solid var(--fleck);
-  border-radius: var(--rund-klein);
-  background: var(--himmel);
-  font-size: 0.95rem;
-}
-
-.editor__fehler li + li {
-  margin-top: 4px;
-}
-
-.editor__ok {
-  margin-top: var(--luft-2);
-  font-size: 0.95rem;
-}
-
-.editor__pfad {
-  display: block;
-  margin-top: 4px;
-  padding: 8px 10px;
-  border-radius: var(--rund-klein);
-  background: var(--wiese-hell);
-  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
 /* ---------- Statistik (klein, oben in der Mitte, öffnet den Verlauf) ---------- */
 
 /* zugleich der Knopf zum Verlauf */

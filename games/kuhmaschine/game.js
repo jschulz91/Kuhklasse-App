@@ -3,9 +3,8 @@
 import { ladeJson, ladeSet, ladeSetListe } from '../../shared/content.js';
 import { allgemein, einstellungen, grundschriftVorhanden, wendeSchriftAn } from '../../shared/settings.js';
 import { erzeugeKuh, erzeugeNamensschild } from '../../shared/cow.js';
-import { baueSetEditor } from '../../shared/set-editor.js';
 import { baueAuswahlChips, el, richteElternbereichEin, richteVollbildEin } from '../../shared/ui.js';
-import { ANLAUT_AUSWAHL as ANLAUTE, SPIEL_ID, VOKALE, felder, pruefeDaten } from './schema.js';
+import { ANLAUT_AUSWAHL as ANLAUTE, SPIEL_ID, VOKALE, pruefeDaten } from './schema.js';
 import { zeigeHinweisBeimErstenBesuch } from '../../shared/hinweis.js';
 
 const ZUFALL = 'zufall';
@@ -15,7 +14,6 @@ const UHR_MAX = 20; // die Zähluhr zählt gelesene Wörter von 0 bis 20, dann v
 const einst = einstellungen(SPIEL_ID, {
   woche: NEUESTE,
   zuletztNeuestes: '',
-  inhalt: 'gemischt',
   anlaute: ['M', 'L', 'T', 'S'],
   vokale: ['a', 'e', 'i', 'o', 'u'],
   silbenzahl: '2',
@@ -27,7 +25,6 @@ const allg = allgemein();
 const zustand = {
   sets: [],
   aktivesSet: null,
-  vorschau: null,
   sperre: { woerter: [], teile: [] },
   wort: null,
   letztesWort: '',
@@ -48,13 +45,10 @@ const dom = {
   woche: $('woche'),
   wocheInfo: $('woche-info'),
   wocheFehler: $('woche-fehler'),
-  inhaltAuswahl: $('inhalt-auswahl'),
   buchstaben: $('buchstaben-abschnitt'),
   anlaute: $('anlaute'),
   vokale: $('vokale'),
   schriftHinweis: $('schrift-hinweis'),
-  vorschauHinweis: $('vorschau-hinweis'),
-  vorschauTitel: $('vorschau-titel'),
 };
 
 const bewegungAus = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,7 +99,7 @@ function wortVomBlatt(woerter) {
 }
 
 function quelle() {
-  return zustand.vorschau ?? zustand.aktivesSet;
+  return zustand.aktivesSet;
 }
 
 /** Was die aktuelle Quelle hergibt: Wörter vom Blatt und Silben zum Kombinieren. */
@@ -131,15 +125,8 @@ function laengsteSilbe({ woerter, silben }) {
 function neueSilben() {
   const { woerter, silben } = vorrat();
   if (!quelle() || woerter.length === 0) return kombiniere(silben);
-  const inhalt = einst.get('inhalt');
-
-  let nimmWort;
-  if (woerter.length === 0) nimmWort = false;
-  else if (silben.length === 0) nimmWort = true;
-  else if (inhalt === 'woerter') nimmWort = true;
-  else if (inhalt === 'silben') nimmWort = false;
-  else nimmWort = Math.random() < 0.5;
-
+  // immer gemischt: halb Wörter vom Blatt, halb zusammengesetzte Silben
+  const nimmWort = silben.length === 0 || Math.random() < 0.5;
   return nimmWort ? wortVomBlatt(woerter) : kombiniere(silben);
 }
 
@@ -280,23 +267,14 @@ dom.woche.addEventListener('change', async () => {
 function aktualisiereElternbereich() {
   const set = quelle();
   dom.buchstaben.hidden = Boolean(set);
-  dom.inhaltAuswahl.hidden = !set;
 
-  if (zustand.vorschau) {
-    dom.wocheInfo.textContent = 'Gerade läuft die Vorschau aus dem Set-Editor.';
-  } else if (set) {
+  if (set) {
     const teile = [set.notiz, `Anlaute: ${(set.daten.anlaute ?? []).join(', ') || '–'}`, `Vokale: ${(set.daten.vokale ?? []).join(', ') || '–'}`];
     dom.wocheInfo.textContent = teile.filter(Boolean).join(' · ');
   } else if (zustand.sets.length === 0) {
     dom.wocheInfo.textContent = 'Noch keine Wochen-Sets vorhanden. Die Maschine nutzt die Buchstaben unten.';
   } else {
     dom.wocheInfo.textContent = 'Silben aus den Buchstaben unten.';
-  }
-  dom.woche.disabled = Boolean(zustand.vorschau);
-
-  dom.vorschauHinweis.hidden = !zustand.vorschau;
-  if (zustand.vorschau) {
-    dom.vorschauTitel.textContent = `KW ${zustand.vorschau.kw} – ${zustand.vorschau.titel}`;
   }
 }
 
@@ -345,11 +323,6 @@ function richteEinstellungenEin() {
   baueChips(dom.anlaute, ANLAUTE, 'anlaute', (a) => (a === '' ? 'ohne' : a));
   baueChips(dom.vokale, VOKALE, 'vokale');
 
-  verbindeAuswahl('inhalt', (wert) => {
-    einst.set('inhalt', wert);
-    neuesWort({ mitBewegung: false });
-  })(einst.get('inhalt'));
-
   verbindeAuswahl('silbenzahl', (wert) => {
     einst.set('silbenzahl', wert);
     neuesWort({ mitBewegung: false });
@@ -369,32 +342,6 @@ function richteEinstellungenEin() {
   });
   if (!(einst.get('zaehler') >= 0 && einst.get('zaehler') <= UHR_MAX)) einst.set('zaehler', 0);
   zeigeZaehler();
-}
-
-function richteEditorEin() {
-  baueSetEditor($('editor'), {
-    spielId: SPIEL_ID,
-    felder,
-    pruefeDaten,
-    vorhandeneSets: () => zustand.sets,
-    aktuellesSet: () =>
-      quelle() ?? {
-        titel: '',
-        notiz: '',
-        daten: { anlaute: einst.get('anlaute').filter(Boolean), vokale: einst.get('vokale'), silben: [], woerter: [] },
-      },
-    beiVorschau: (set) => {
-      zustand.vorschau = set;
-      aktualisiereElternbereich();
-      neuesWort();
-    },
-  });
-
-  $('vorschau-ende').addEventListener('click', () => {
-    zustand.vorschau = null;
-    aktualisiereElternbereich();
-    neuesWort();
-  });
 }
 
 // ---------- Start ----------
@@ -427,7 +374,6 @@ async function start() {
 
   const wert = fuelleWochenauswahl();
   await waehleWoche(wert);
-  richteEditorEin();
   neuesWort({ mitBewegung: false });
   if (allg.get('schrift') === 'grund') setzeSchrift('grund');
 }

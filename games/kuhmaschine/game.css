@@ -323,24 +323,6 @@ body {
   display: none;
 }
 
-.vorschau-hinweis {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 6px 6px 16px;
-  border: 2px dashed var(--fleck);
-  border-radius: var(--rund-mittel);
-  background: var(--himmel);
-  font-size: 1rem;
-  min-width: 0;
-}
-
-.vorschau-hinweis > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* ---------- Hochformat (Handy, Tablet hochkant) ---------- */
 
 @media (max-aspect-ratio: 1/1) {

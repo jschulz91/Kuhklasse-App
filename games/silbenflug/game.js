@@ -7,9 +7,8 @@ import { ladeSet, ladeSetListe } from '../../shared/content.js';
 import { allgemein, einstellungen, grundschriftVorhanden, wendeSchriftAn } from '../../shared/settings.js';
 import { erzeugeKuh } from '../../shared/cow.js';
 import { baueAuswahlChips, el, richteElternbereichEin, richteVollbildEin } from '../../shared/ui.js';
-import { baueSetEditor } from '../../shared/set-editor.js';
 import { zeigeHinweisBeimErstenBesuch } from '../../shared/hinweis.js';
-import { ANLAUT_AUSWAHL, SPIEL_ID as SET_SPIEL, VOKALE, felder, pruefeDaten } from '../kuhmaschine/schema.js';
+import { ANLAUT_AUSWAHL, SPIEL_ID as SET_SPIEL, VOKALE, pruefeDaten } from '../kuhmaschine/schema.js';
 
 const ZUFALL = 'zufall';
 const NEUESTE = 'auto';
@@ -29,7 +28,6 @@ const allg = allgemein();
 const zustand = {
   sets: [],
   set: null,
-  vorschau: null,
   vorrat: [],
   stapel: [],
   silbe: '',
@@ -54,8 +52,6 @@ const dom = {
   wocheInfo: $('woche-info'),
   wocheFehler: $('woche-fehler'),
   buchstaben: $('buchstaben-abschnitt'),
-  vorschauHinweis: $('vorschau-hinweis'),
-  vorschauTitel: $('vorschau-titel'),
   schriftHinweis: $('schrift-hinweis'),
 };
 
@@ -299,13 +295,10 @@ async function waehleWoche(wert) {
   aktualisiereVorrat();
 }
 
-/** Silbenvorrat aus Vorschau, gewähltem Set oder den Buchstaben für Zufall. */
+/** Silbenvorrat aus dem gewählten Set oder den Buchstaben für Zufall. */
 function aktualisiereVorrat() {
-  const set = zustand.vorschau ?? zustand.set;
+  const set = zustand.set;
   dom.buchstaben.hidden = Boolean(set);
-  dom.woche.disabled = Boolean(zustand.vorschau);
-  dom.vorschauHinweis.hidden = !zustand.vorschau;
-  if (zustand.vorschau) dom.vorschauTitel.textContent = `KW ${zustand.vorschau.kw} – ${zustand.vorschau.titel}`;
 
   if (set) {
     const { silben, quelle } = silbenAusSet(set);
@@ -358,7 +351,7 @@ function richteBuchstabenEin() {
   einst.set('vokale', gueltig(einst.get('vokale'), VOKALE, ['a']));
 
   const beiAenderung = () => {
-    if (zustand.vorschau || zustand.set) return;
+    if (zustand.set) return;
     aktualisiereVorrat();
     starteRunde();
   };
@@ -374,33 +367,6 @@ function richteBuchstabenEin() {
     holen: () => einst.get('vokale'),
     setzen: (werte) => einst.set('vokale', werte),
     beiAenderung,
-  });
-}
-
-function richteEditorEin() {
-  baueSetEditor($('editor'), {
-    spielId: SET_SPIEL,
-    felder,
-    pruefeDaten,
-    vorhandeneSets: () => zustand.sets,
-    aktuellesSet: () =>
-      zustand.vorschau ??
-      zustand.set ?? {
-        titel: '',
-        notiz: '',
-        daten: { anlaute: einst.get('anlaute').filter(Boolean), vokale: einst.get('vokale'), silben: [], woerter: [], flugsilben: [] },
-      },
-    beiVorschau: (set) => {
-      zustand.vorschau = set;
-      aktualisiereVorrat();
-      starteRunde();
-    },
-  });
-
-  $('vorschau-ende').addEventListener('click', () => {
-    zustand.vorschau = null;
-    aktualisiereVorrat();
-    starteRunde();
   });
 }
 
@@ -433,7 +399,6 @@ async function start() {
   }
 
   await waehleWoche(fuelleWochenauswahl());
-  richteEditorEin();
   starteRunde();
   if (allg.get('schrift') === 'grund') setzeSchrift('grund');
 }

@@ -33,28 +33,7 @@ Ein Set gehört zu einem Arbeitsblatt und einer Kalenderwoche. Die Kuhmaschine n
 automatisch das neueste Set. Ältere Sets bleiben im Elternbereich unter „Woche“ zum
 Wiederholen auswählbar.
 
-### Weg A: mit dem Set-Editor (empfohlen)
-
-1. Kuhmaschine öffnen → **Eltern** (oben rechts) → ganz unten **Neues Wochen-Set anlegen**.
-2. Jahr und Kalenderwoche prüfen (vorausgefüllt mit der aktuellen Woche).
-3. Titel eintragen, z. B. „Silben mit M, L, T“. Notiz ist freiwillig, z. B. „Arbeitsblatt Seite 12“.
-4. Felder ausfüllen, durch Komma getrennt:
-   - **Anlaute**: Großbuchstaben, z. B. `M, L, T, Sch`
-   - **Vokale**: z. B. `a, e, i, o, u`
-   - **Silben**: einzelne Silben vom Blatt, z. B. `Ma, Lo, Ti`
-   - **Wörter**: Silben mit Bindestrich, 2 bis 4 Silben, z. B. `Ma-ma, To-ma-te`
-   - **Flugsilben** (freiwillig, für den Silbenflug): die Silben aus der Flugzeug-Tabelle,
-     genau wie auf dem Blatt geschrieben, auch doppelte, z. B. `Ma, lo, am, Ol`
-5. Fehler stehen direkt unter dem Formular. Solange es Fehler gibt, sind die Knöpfe gesperrt.
-6. **Im Spiel ausprobieren** zeigt das Set sofort in der Maschine, ohne etwas zu speichern.
-   Oben erscheint „Vorschau“ mit dem Knopf **Beenden**.
-7. **Herunterladen** speichert die Datei mit dem richtigen Namen, z. B. `2026-kw47.json`.
-   Darunter steht, wohin sie im Repo gehört.
-8. Datei nach `content/sets/kuhmaschine/` legen, committen und auf `main` pushen
-   (geht auch im Browser auf GitHub: Ordner öffnen → *Add file* → *Upload files*).
-9. Nach ein bis zwei Minuten ist das Set online. Fortschritt: Reiter **Actions** auf GitHub.
-
-### Weg B: von Hand
+### Set-Datei anlegen
 
 Datei `content/sets/kuhmaschine/<jahr>-kw<nn>.json` anlegen (Woche immer zweistellig,
 also `2026-kw07.json`):
@@ -75,6 +54,14 @@ also `2026-kw07.json`):
   }
 }
 ```
+
+Die Felder in `daten` sind Listen:
+
+- **anlaute**: Großbuchstaben, z. B. `"M", "L", "T", "Sch"`
+- **vokale**: z. B. `"a", "e", "i", "o", "u"`
+- **silben**: einzelne Silben, z. B. `"Ma", "Lo", "Ti"` (leer = Anlaute × Vokale)
+- **woerter**: Silben mit Bindestrich, 2 bis 4 Silben, z. B. `"Ma-ma", "To-ma-te"`
+- **flugsilben** (für den Silbenflug): die Silben aus der Flugzeug-Tabelle, auch doppelte
 
 Dann lokal prüfen und pushen:
 
@@ -98,11 +85,8 @@ Datei korrigieren, erneut pushen, fertig.
 
 ### Wie die Maschine ein Set verwendet
 
-| Einstellung „Aus dem Set nehmen“ | Ergebnis |
-| --- | --- |
-| Gemischt (Standard) | halb Wörter vom Blatt, halb zusammengesetzte Silben |
-| Nur Wörter | nur `woerter` |
-| Nur Silben | Silben aus `silben` zufällig kombiniert |
+Die Maschine mischt immer: Etwa die Hälfte sind Wörter aus `woerter`, die andere Hälfte
+setzt sie zufällig aus `silben` zusammen.
 
 Ist `silben` leer, kombiniert die Maschine `anlaute` × `vokale` zu Silben.
 Bei zusammengesetzten Silben ist die erste Silbe groß, der Rest klein
@@ -122,8 +106,7 @@ die Silben und Wörter.
 Der Silbenflug liest die Leseblatt-Sets aus `content/sets/kuhmaschine/`, es gibt also nur
 ein Set pro Leseblatt. Er nimmt `flugsilben`. Fehlt das Feld, nimmt er `silben`, und ohne
 Silben kombiniert er `anlaute` und `vokale`. Für „Zufall“ hat er eigene Buchstaben im
-Elternbereich und bildet daraus Silben wie „Ma“, „ma“, „am“ und „Am“. Den Set-Editor gibt es
-in beiden Spielen, er legt dasselbe Set an. Ein Set darf auch nur `flugsilben` enthalten,
+Elternbereich und bildet daraus Silben wie „Ma“, „ma“, „am“ und „Am“. Ein Set darf auch nur `flugsilben` enthalten,
 die Kuhmaschine nimmt dann ihre eigenen Buchstaben.
 
 ---
@@ -210,8 +193,8 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
    Startseite erst, wenn es mindestens ein Spiel hat.
 3. Kachelbild als SVG nach `assets/svg/` legen. Farben aus der Palette, 3 px dunkelbraune Kontur.
 4. Nur wenn das Spiel Wochen-Sets nutzt (`"sets": true`): `games/<spiel-id>/schema.js` anlegen mit
-   - `export const felder = [{ name, titel, hilfe, beispiel }, …]`. Daraus baut der
-     Set-Editor sein Formular (`shared/set-editor.js`). Jedes Feld ist eine Liste.
+   - `export const felder = [{ name, titel, hilfe, beispiel }, …]`: die erlaubten Felder in
+     `daten`, jedes Feld ist eine Liste.
    - `export function pruefeDaten(daten)`, gibt eine Liste von Fehlermeldungen zurück (leer = gültig).
 
    Den Rahmen (`spiel`, `jahr`, `kw`, `titel`, `notiz`, Dateiname) prüft `shared/content.js`
@@ -224,12 +207,11 @@ Hilfreiche gemeinsame Bausteine in `shared/`:
 | Datei | Inhalt |
 | --- | --- |
 | `tokens.css` | Palette, Schriften, Rundungen, Abstände |
-| `base.css` | Kopfleiste, Knöpfe, Elternbereich, Editor-Stile |
+| `base.css` | Kopfleiste, Knöpfe, Elternbereich, Verlauf |
 | `settings.js` | Einstellungen im `localStorage` (mit Fallback) |
 | `verlauf.js` | Antwortverlauf im `localStorage`, begrenzt auf die letzten N Einträge |
 | `verlauf-ansicht.js` | Seitenleiste „Verlauf“ (nach Tag gruppiert, Filter, Löschen); das Spiel liefert nur die Spalten |
 | `content.js` | Laden von Fächern, Spielen, Sets und Prüfung des Set-Rahmens |
-| `set-editor.js` | Formular, Prüfung, Vorschau, Download |
 | `ui.js` | Vollbild, Elternbereich, kleiner DOM-Helfer |
 | `cow.js` | Kühe aus zufälligen SVG-Teilen |
 | `hinweis.js` | Begrüßungshinweis beim ersten Besuch |
