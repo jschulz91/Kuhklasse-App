@@ -504,7 +504,19 @@ function zeigeText(wx, y, text, farbe, groesse) {
 
 // ---------- Bestwert (nur auf diesem Gerät) ----------
 
-const BEST_SCHLUESSEL = `schornstein-bestwert-${TAG_SCHLUESSEL}`;
+// Bestwert gilt für das echte heutige Datum (und den gespielten Tag): Vor dem 16.12. ist jeder Tag ein
+// Probeflug mit der Strecke vom 16. – der Bestwert von gestern soll trotzdem nicht als „heute“ erscheinen.
+const HEUTE = heuteInDeutschland();
+const BEST_SCHLUESSEL = `schornstein-bestwert-${HEUTE.jahr}-${HEUTE.monat}-${HEUTE.tag}-tag${TAG.tag}`;
+
+// Bestwerte früherer Tage aufräumen
+try {
+  for (const name of Object.keys(localStorage)) {
+    if (name.startsWith('schornstein-bestwert-') && name !== BEST_SCHLUESSEL) localStorage.removeItem(name);
+  }
+} catch {
+  // ohne Speicher nichts aufzuräumen
+}
 
 function leseBestwert() {
   try {
