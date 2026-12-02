@@ -5,13 +5,8 @@ const TUERCHEN = { jahr: 2026, monat: 12, tag: 16 };
 
 const $ = (id) => document.getElementById(id);
 
-// Wer über den QR-Code der Karte hierher kommt, gehört zur Gruppe „Adventskalender“.
-// Das Spiel unter /schornstein/ liest das beim Eintragen in die Rangliste.
-try {
-  localStorage.setItem('advent-gruppe', JSON.stringify('adventskalender'));
-} catch {
-  // ohne Speicher wählt man die Gruppe eben selbst
-}
+// „Zum Spiel“ führt nach /schornstein/?von=karte – so weiß das Spiel, dass jemand über die Karte
+// (QR-Code) kam, und bietet beim Eintragen auch die Gruppe „Adventskalender“ an.
 
 /** Heutiges Datum in deutscher Zeit, unabhängig von der Zeitzone des Geräts. */
 function heuteInDeutschland() {

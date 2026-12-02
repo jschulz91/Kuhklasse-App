@@ -34,7 +34,7 @@ const SPEICHER = {
   schluessel: 'schornstein-schluessel',
   profil: 'schornstein-profil',
   ausstehend: 'schornstein-ausstehend',
-  herkunft: 'advent-gruppe', // wird von der Warteseite /advent/ gesetzt (QR-Code der Karte)
+  ueberKarte: 'schornstein-ueber-karte', // true, wenn jemand über /advent/ (QR-Code der Karte) kam
 };
 
 function lies(name) {
@@ -290,19 +290,19 @@ function zeigeIch() {
 }
 
 /**
- * Gruppe im Formular: Wer über den QR-Code kam, ist fest „Adventskalender“.
- * Alle anderen wählen zwischen Kuhklasse und Gast (?gruppe=kuhklasse wählt Kuhklasse vor).
+ * Gruppe im Formular: Wer über die Karte (QR-Code → Warteseite → ?von=karte) kam, sieht alle drei
+ * Gruppen, „Adventskalender“ ist vorgewählt. Alle anderen wählen zwischen Kuhklasse und Gast
+ * (?gruppe=kuhklasse wählt Kuhklasse vor).
  */
 function richteGruppenwahlEin() {
-  const ueberQr = lies(SPEICHER.herkunft) === 'adventskalender';
+  const ueberKarte = lies(SPEICHER.ueberKarte) === true;
   const wunsch = new URLSearchParams(location.search).get('gruppe');
-  const vorwahl = ueberQr ? 'adventskalender' : wunsch === 'kuhklasse' ? 'kuhklasse' : 'gast';
+  const vorwahl = wunsch === 'kuhklasse' ? 'kuhklasse' : ueberKarte ? 'adventskalender' : 'gast';
   for (const radio of $('eintragen').querySelectorAll('input[name="gruppe"]')) {
-    const erlaubt = ueberQr ? radio.value === 'adventskalender' : radio.value !== 'adventskalender';
-    radio.closest('label').hidden = !erlaubt;
+    radio.closest('label').hidden = radio.value === 'adventskalender' && !ueberKarte;
     radio.checked = radio.value === vorwahl;
   }
-  $('ein-gruppe-legende').textContent = ueberQr ? 'Gruppe (über den QR-Code der Karte)' : 'Gruppe';
+  $('ein-gruppe-hinweis').hidden = !ueberKarte;
 }
 
 /** Liste ein- oder ausblenden. Ohne Liste wird das Fenster so klein wie das Formular. */
@@ -415,6 +415,8 @@ function schliesseRangliste() {
 /** Einmal beim Start: welcher Tag, und ob er für die Rangliste zählt. */
 export function richteRanglisteEin(info) {
   tagInfo = info;
+  if (new URLSearchParams(location.search).get('von') === 'karte') schreib(SPEICHER.ueberKarte, true);
+  schreib('advent-gruppe', null); // alte Markierung aus einer früheren Fassung
   for (const knopf of document.querySelectorAll('[data-rangliste]')) knopf.hidden = !eingeschaltet;
   if (!eingeschaltet) return;
 

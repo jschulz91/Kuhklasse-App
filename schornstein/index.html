@@ -34,13 +34,10 @@
           <span class="besonderheit__name" id="besonderheit-name"></span>
           <span id="besonderheit-text"></span>
         </p>
-        <p class="text">Tippe, damit ein Geschenk aus dem Schlitten fällt, und triff die Schornsteine.
-          Wirf früh genug, denn die Häuser ziehen weiter.</p>
+        <p class="text">Tippe (am Laptop: Leertaste), um ein Geschenk fallen zu lassen. Triff die Schornsteine!</p>
         <ul class="regeln">
-          <li>Im Sack liegt für jedes Haus ein Geschenk. Daneben geworfen oder ein Haus vergessen:
-            Das Geschenk ist weg.</li>
-          <li>Liegt ein Geschenkestapel auf dem Dach? Triff den Schornstein, dann kommt der Stapel in den Sack.</li>
-          <li>Treffer hintereinander zählen mehr, genau in die Mitte doppelt.</li>
+          <li>Jeder Wurf und jedes vergessene Haus kostet ein Geschenk.</li>
+          <li>Geschenkestapel auf dem Dach füllen den Sack auf.</li>
           <li>Ist der Sack leer, landet der Schlitten.</li>
         </ul>
         <div class="knoepfe">
@@ -48,7 +45,6 @@
           <button type="button" class="knopf knopf--zweit" data-rangliste hidden>Rangliste</button>
         </div>
         <p class="klein" id="start-best" hidden></p>
-        <p class="klein klein--leise">Am Laptop: Leertaste oder Klick.</p>
       </div>
     </div>
 
@@ -95,11 +91,13 @@
             <input id="ein-name" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="done">
           </label>
           <fieldset class="gruppenwahl">
-            <legend id="ein-gruppe-legende">Gruppe</legend>
+            <legend>Gruppe</legend>
             <label><input type="radio" name="gruppe" value="adventskalender" checked><span>Adventskalender</span></label>
             <label><input type="radio" name="gruppe" value="kuhklasse"><span>Kuhklasse</span></label>
             <label><input type="radio" name="gruppe" value="gast"><span>Gast</span></label>
           </fieldset>
+          <p class="eintragen__klein" id="ein-gruppe-hinweis" hidden>Bitte „Adventskalender“ nur wählen,
+            wenn du beim Adventskalender mitmachst.</p>
           <label class="feld" id="ein-nummer-feld">
             <span>Deine Zahl im Adventskalender (freiwillig)</span>
             <select id="ein-nummer"><option value="">keine Angabe</option></select>
