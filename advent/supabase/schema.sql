@@ -1,4 +1,4 @@
--- Schornstein-Post: Rangliste für den Adventskalender (kuhklasse.de/advent/16/)
+-- Schornstein-Post: Rangliste für den Adventskalender (kuhklasse.de/schornstein/)
 --
 -- Im Supabase-Dashboard unter „SQL Editor“ einfügen und ausführen.
 -- Die Datei kann mehrfach ausgeführt werden; vorhandene Daten bleiben erhalten.

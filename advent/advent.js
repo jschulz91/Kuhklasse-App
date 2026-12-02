@@ -6,7 +6,7 @@ const TUERCHEN = { jahr: 2026, monat: 12, tag: 16 };
 const $ = (id) => document.getElementById(id);
 
 // Wer über den QR-Code der Karte hierher kommt, gehört zur Gruppe „Adventskalender“.
-// Das Spiel unter 16/ liest das beim Eintragen in die Rangliste.
+// Das Spiel unter /schornstein/ liest das beim Eintragen in die Rangliste.
 try {
   localStorage.setItem('advent-gruppe', JSON.stringify('adventskalender'));
 } catch {

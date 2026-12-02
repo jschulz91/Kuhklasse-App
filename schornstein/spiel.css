@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Jost";
-  src: url("../fonts/Jost[wght].ttf") format("truetype");
+  src: url("../advent/fonts/Jost[wght].ttf") format("truetype");
   font-weight: 100 900;
   font-display: swap;
 }

@@ -34,7 +34,7 @@ const SPEICHER = {
   schluessel: 'schornstein-schluessel',
   profil: 'schornstein-profil',
   ausstehend: 'schornstein-ausstehend',
-  herkunft: 'advent-gruppe', // wird von der Warteseite ../ gesetzt (QR-Code der Karte)
+  herkunft: 'advent-gruppe', // wird von der Warteseite /advent/ gesetzt (QR-Code der Karte)
 };
 
 function lies(name) {
