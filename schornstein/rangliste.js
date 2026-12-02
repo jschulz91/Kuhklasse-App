@@ -161,7 +161,7 @@ export async function meldeRunde(runde) {
   zeigeStatus('Wird an die Rangliste gesendet …');
   try {
     const antwort = await sende(runde);
-    zeigeStatus(`Heute Platz ${antwort.platz} von ${antwort.von} · dein Bestwert: ${antwort.bestwert}`);
+    zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
   } catch (fehler) {
     if (fehler.message === 'unbekannt') {
       merkeProfil(null);
@@ -333,7 +333,7 @@ async function nachAnmeldung(neu) {
   $('eintragen').hidden = true;
   zeigeIch();
   const antwort = await holeNach();
-  if (antwort) zeigeStatus(`Heute Platz ${antwort.platz} von ${antwort.von} · dein Bestwert: ${antwort.bestwert}`);
+  if (antwort) zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
   $('ende-rangliste-knopf').textContent = 'Rangliste';
   zeigeListe(true);
 }

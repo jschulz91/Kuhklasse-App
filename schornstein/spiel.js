@@ -736,7 +736,7 @@ function beende() {
   $('ende-text').textContent =
     z.treffer === 0
       ? 'Der Sack ist leer. Wirf etwas früher, bevor der Schornstein unter dem Schlitten ist.'
-      : `Gelandet in ${z.ort || 'der Ferne'}. ${geschenke} zugestellt${z.voll ? `, davon ${z.voll} genau in die Mitte` : ''}.`;
+      : `Gelandet in ${z.ort || 'der Ferne'}. ${geschenke} zugestellt${z.voll ? `, davon ${z.voll} Volltreffer` : ''}.`;
   const best = $('ende-best');
   best.classList.toggle('bestwert--neu', neu && z.punkte > 0);
   best.textContent = neu && z.punkte > 0 ? 'Neuer Bestwert für heute!' : `Dein Bestwert heute: ${Math.max(alt, z.punkte)}`;
