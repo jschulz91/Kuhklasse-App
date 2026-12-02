@@ -420,7 +420,7 @@ export function richteRanglisteEin(info) {
   for (const knopf of document.querySelectorAll('[data-rangliste]')) knopf.hidden = !eingeschaltet;
   if (!eingeschaltet) return;
 
-  auswahl.ansicht = info.probe ? 'gesamt' : String(info.tag);
+  auswahl.ansicht = info.heuteTag ? String(info.heuteTag) : 'gesamt';
   baueReiter();
   const nummer = $('ein-nummer');
   for (let i = 1; i <= 24; i++) nummer.add(new Option(String(i), String(i)));

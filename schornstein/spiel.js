@@ -11,6 +11,11 @@ import { meldeRunde, richteRanglisteEin } from './rangliste.js';
 
 // ---------- Anpassen ----------
 
+const F_ROT = '#b8433a';
+const F_TANNE = '#24483a';
+const F_HOLZ = '#7a5a3a';
+const F_SENF = '#d9a441';
+
 const SPIEL = {
   tempoStart: 20, // Einheiten pro Sekunde
   tempoProTreffer: 0.4,
@@ -42,17 +47,42 @@ const SPIEL = {
   stapelChance: 0.35,
   sackKnapp: 3, // ab hier wird die Anzeige rot
 
-  windStaerke: 34, // seitliche Beschleunigung der Geschenke bei vollem Wind (Einheiten pro Sekunde²)
+  windStaerke: 46, // seitliche Beschleunigung der Geschenke bei vollem Wind (Einheiten pro Sekunde²)
   goldFaktor: 3,
   goldChance: 0.25, // Anteil der Häuser ohne Stapel
   feuerChance: 0.28,
   feuerAbzug: 5,
+
+  // Ortsabschnitte: so viele Häuser hat ein Ort, danach kommt ein Ortsschild und ein neuer Stil
+  ortHaeuserMin: 7,
+  ortHaeuserMax: 11,
+  pauseChance: 0.2, // selten: ein zugefrorener See ohne Häuser zwischen zwei Orten
+  pauseBreite: 86,
+  // Wunschstern: seltenes Ziel zwischen den Häusern, bringt Geschenke (keine Punkte)
+  wunschsternAbstand: 8, // frühestens nach so vielen Häusern …
+  wunschsternChance: 0.12, // … dann mit dieser Wahrscheinlichkeit je Haus
+  wunschsternGeschenke: 4,
 };
+
+// Stile der Ortsabschnitte. Maße in Einheiten, [von, bis].
+const STILE = {
+  dorf: { breite: [16, 26], wand: [12, 28], dach: [7, 11], luecke: [6, 26], farben: [F_ROT, F_TANNE, F_HOLZ, F_SENF], baeume: 0.5, lichter: 0.2 },
+  stadt: { breite: [14, 19], wand: [20, 32], dach: [6, 9], luecke: [3, 9], farben: [F_ROT, F_TANNE, F_HOLZ, F_SENF], baeume: 0, lichter: 0.3 },
+  hof: { breite: [22, 30], wand: [10, 16], dach: [9, 12], luecke: [10, 24], farben: [F_ROT, F_HOLZ, F_SENF], baeume: 0.4, lichter: 0.15 },
+  wald: { breite: [14, 19], wand: [10, 15], dach: [7, 10], luecke: [12, 26], farben: [F_HOLZ, F_ROT, F_TANNE, F_SENF], baeume: 1, lichter: 0.1 },
+  markt: { breite: [15, 22], wand: [14, 24], dach: [7, 10], luecke: [5, 14], farben: [F_ROT, F_TANNE, F_HOLZ, F_SENF], baeume: 0.3, lichter: 1 },
+};
+const STIL_FOLGE = ['dorf', 'stadt', 'hof', 'wald', 'markt'];
+const ORTE = [
+  'Tannenhausen', 'Schneeberg', 'Wichtelwald', 'Lebkuchenstadt', 'Glöckchenhof', 'Sternental', 'Zimtdorf',
+  'Kerzenheim', 'Eiszapfing', 'Plätzchental', 'Rentierhausen', 'Nussknackerfeld', 'Frostingen', 'Lichterhain',
+  'Punschdorf', 'Mandelbrück',
+];
 
 // Besonderheiten der Adventstage. „anpassung“ überschreibt Werte aus SPIEL.
 const BESONDERHEITEN = {
   16: { name: 'Erster Flug', text: 'Noch ganz ohne Besonderheit. Gute Reise!' },
-  17: { name: 'Wind', text: 'Das Fähnchen am Schlitten zeigt, wohin der Wind die Geschenke treibt.', wind: 1 },
+  17: { name: 'Wind', text: 'Die Fahne unten links zeigt, wohin der Wind die Geschenke gerade treibt.', wind: 1 },
   18: { name: 'Goldsterne', text: 'Schornsteine mit Goldstern zählen dreifach.', gold: true },
   19: { name: 'Nacht', text: 'Es ist dunkel, nur die Fenster leuchten. Findest du die Schornsteine?', nacht: true },
   20: {
@@ -114,15 +144,26 @@ function heuteInDeutschland() {
   return { jahr: wert('year'), monat: wert('month'), tag: wert('day') };
 }
 
-/** Welcher Adventstag gespielt wird. Zum Testen: ?tag=17 */
+/**
+ * Welcher Adventstag gespielt wird.
+ * - Vor dem 16.12.: Probeflug mit der Strecke vom 16.
+ * - 16.–24.12.: der heutige Tag; vergangene Tage lassen sich mit ?tag=17 usw. nachspielen.
+ * - Danach: alle Tage zum Nachspielen, Standard ist der 24.
+ * Zukünftige Tage gibt es nur mit ?test. Gewertet wird nur der heutige Tag.
+ */
 function waehleTag() {
   const imAdvent = (t) => t >= ADVENT.ersterTag && t <= ADVENT.letzterTag;
   const wunsch = Number(new URLSearchParams(location.search).get('tag'));
   const h = heuteInDeutschland();
   const heute = h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && imAdvent(h.tag) ? h.tag : null;
-  if (imAdvent(wunsch)) return { tag: wunsch, probe: false, heute: wunsch === heute };
-  if (heute) return { tag: heute, probe: false, heute: true };
-  return { tag: ADVENT.ersterTag, probe: true, heute: false };
+  const vorbei = h.jahr > ADVENT.jahr || (h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && h.tag > ADVENT.letzterTag);
+  // bis zu welchem Tag man wählen darf (null = noch keiner)
+  const letzter = TESTMODUS || vorbei ? ADVENT.letzterTag : heute;
+  const info = (tag, probe = false) => ({ tag, probe, heute: tag === heute, heuteTag: heute, letzter });
+  if (imAdvent(wunsch) && letzter && wunsch <= letzter) return info(wunsch);
+  if (heute) return info(heute);
+  if (vorbei) return info(ADVENT.letzterTag);
+  return info(ADVENT.ersterTag, true);
 }
 
 function zahlAusText(text) {
@@ -145,17 +186,41 @@ function zufall(startwert) {
   };
 }
 
-const TAG = waehleTag();
 const TESTMODUS = new URLSearchParams(location.search).has('test');
+const TAG = waehleTag();
 const TAG_SCHLUESSEL = `${ADVENT.jahr}-12-${TAG.tag}`;
 const B = BESONDERHEITEN[TAG.tag];
 Object.assign(SPIEL, B.anpassung);
-const WIND_PHASE = (zahlAusText(TAG_SCHLUESSEL) % 628) / 100;
+const WIND_SAAT = zahlAusText(`wind-${TAG_SCHLUESSEL}`);
 
 /** Wind an dieser Stelle der Strecke: hängt nur vom Weg ab, nicht vom Tempo – für alle gleich. */
+/** Fester Zufallswert −1 … 1 für Stützstelle i (hängt nur vom Tag ab). */
+function windStuetze(i) {
+  let h = Math.imul(WIND_SAAT ^ Math.imul(i + 1, 0x9e3779b1), 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296) * 2 - 1;
+}
+
+/** Weiches Rauschen: zwischen Stützstellen im Abstand „laenge“ sanft übergeblendet. */
+function rauschen(x, laenge, verschiebung) {
+  const p = x / laenge;
+  const i = Math.floor(p);
+  const t = p - i;
+  const weich = t * t * (3 - 2 * t);
+  const a = windStuetze(i + verschiebung);
+  return a + (windStuetze(i + 1 + verschiebung) - a) * weich;
+}
+
+/**
+ * Wind an dieser Stelle der Strecke: unregelmäßig mit ruhigen Stücken und Böen.
+ * Hängt nur vom Weg ab, nicht vom Tempo – für alle gleich.
+ */
 function windBei(versatz) {
   if (!B.wind) return 0;
-  return SPIEL.windStaerke * B.wind * Math.sin(versatz * 0.011 + WIND_PHASE);
+  const roh = 0.8 * rauschen(versatz, 85, 0) + 0.4 * rauschen(versatz, 26, 50000);
+  return SPIEL.windStaerke * B.wind * Math.max(-1, Math.min(1, roh));
 }
 
 // ---------- Bildschirm ----------
@@ -204,6 +269,16 @@ const z = {
   sack: SPIEL.sackStart,
   stapelNr: 0,
   seitStapel: 0,
+  dekoZufall: null, // eigener Zufall für Deko, damit sie die Strecke nicht verändert
+  boden: [], // Ortsschilder, zugefrorener See
+  wunschsterne: [],
+  seitWunschstern: 0,
+  orte: [],
+  abschnittNr: 0,
+  abschnittRest: 0,
+  stil: null,
+  ort: '',
+  letzteLuecke: 0,
   letzterWurf: -1,
   wuerfe: 0,
   auslauf: 0,
@@ -218,13 +293,16 @@ function dachHoehe(h, xl) {
   return h.wandOben - h.dach * (1 - abstand / halb);
 }
 
+const zwischen = (r, [von, bis]) => von + r() * (bis - von);
+
 function baueHaus(x) {
   const r = z.zufall;
-  const w = 16 + r() * 10;
-  const wand = B.hochTief ? (r() < 0.5 ? 8 + r() * 5 : 28 + r() * 10) : 12 + r() * 16;
-  const dach = 7 + r() * 4;
+  const stil = z.stil;
+  const w = zwischen(r, stil.breite);
+  const wand = B.hochTief ? (r() < 0.5 ? 8 + r() * 5 : 28 + r() * 10) : zwischen(r, stil.wand);
+  const dach = zwischen(r, stil.dach);
   let farbe;
-  do farbe = HAUSFARBEN[Math.floor(r() * HAUSFARBEN.length)];
+  do farbe = stil.farben[Math.floor(r() * stil.farben.length)];
   while (farbe === z.letzteFarbe);
   z.letzteFarbe = farbe;
 
@@ -266,12 +344,19 @@ function baueHaus(x) {
     h.fenster.push({ x: w * 0.28 - 1.6, y: h.wandOben + 3 }, { x: w * 0.72 - 1.6, y: h.wandOben + 3 });
   }
 
-  // Lücke bis zum nächsten Haus, manchmal mit Tanne
-  const luecke = 6 + r() * 20;
-  const mitTanne = r() < 0.6;
-  const tannenHoehe = 9 + r() * 5;
-  if (luecke > 13 && mitTanne) h.tanne = { x: w + luecke / 2, hoehe: tannenHoehe };
+  // Lücke bis zum nächsten Haus
+  const luecke = zwischen(r, stil.luecke);
   h.ende = x + w + luecke;
+
+  // Wunschstern: selten, schwebt über der Lücke (gehört zur Strecke, für alle gleich)
+  z.seitWunschstern += 1;
+  if (z.seitWunschstern >= SPIEL.wunschsternAbstand && r() < SPIEL.wunschsternChance) {
+    z.seitWunschstern = 0;
+    z.wunschsterne.push({ wx: x + w + luecke / 2, y: 33 + r() * 6, phase: r() * 6, gefangen: false });
+  }
+
+  dekoriere(h, luecke);
+  z.letzteLuecke = luecke;
 
   h.beliefert = false;
   h.versucht = false;
@@ -279,13 +364,68 @@ function baueHaus(x) {
   return h;
 }
 
+/** Deko an Haus und Lücke – nur Aussehen, mit eigenem Zufall (verändert die Strecke nicht). */
+function dekoriere(h, luecke) {
+  const d = z.dekoZufall;
+  const stil = z.stil;
+  // Wichtel guckt hinter der Hauswand hervor (braucht Platz in der Lücke daneben)
+  const wichtelWurf = d();
+  const seite = d() < 0.5 ? 1 : -1;
+  const platz = seite > 0 ? luecke : z.letzteLuecke;
+  if (wichtelWurf < 0.16 && platz >= 6) h.wichtel = { seite };
+  if (d() < stil.lichter) h.lichter = true;
+  if (d() < 0.3) h.kranz = true;
+  if (h.fenster.length && d() < 0.25) h.baumFenster = Math.floor(d() * h.fenster.length);
+  // Fenster, an dem nach der Zustellung ein Kind winkt (nicht das mit dem Baum)
+  const freie = h.fenster.map((_, i) => i).filter((i) => i !== h.baumFenster);
+  if (freie.length) h.kindFenster = freie[Math.floor(d() * freie.length)];
+
+  // Was in der Lücke steht: Tannen, Schneemann, Schneeballschlacht oder ein Kind auf dem Schlitten
+  const wurf = d();
+  const mitte = h.w + luecke / 2;
+  if (luecke < 12) return;
+  if (wurf < stil.baeume) {
+    h.luecke = { art: 'tannen', x: mitte, hoehe: 9 + d() * 5, zweite: luecke > 19 ? 7 + d() * 4 : 0 };
+  } else {
+    const wahl = d();
+    if (wahl < 0.4) h.luecke = { art: 'schneemann', x: mitte };
+    else if (wahl < 0.65 && luecke >= 17) h.luecke = { art: 'schneeball', x: mitte, breite: Math.min(luecke - 6, 13), phase: d() * 3 };
+    else if (wahl < 0.85 && luecke >= 15) h.luecke = { art: 'rodeln', x: mitte, breite: Math.min(luecke - 3, 15), phase: d() * 3 };
+  }
+}
+
+/** Neuer Ort: Ortsschild, neuer Stil, manchmal vorher ein zugefrorener See als Verschnaufpause. */
+function neuerAbschnitt() {
+  const r = z.zufall;
+  if (z.abschnittNr >= 2 && r() < SPIEL.pauseChance) {
+    z.boden.push({ art: 'see', x: z.naechstesX + 2, w: SPIEL.pauseBreite });
+    z.naechstesX += SPIEL.pauseBreite + 6;
+  }
+  z.abschnittNr += 1;
+  let name = 'dorf';
+  if (z.abschnittNr > 1) {
+    do name = STIL_FOLGE[Math.floor(r() * STIL_FOLGE.length)];
+    while (STILE[name] === z.stil);
+  }
+  z.stil = STILE[name];
+  z.abschnittRest = SPIEL.ortHaeuserMin + Math.floor(r() * (SPIEL.ortHaeuserMax - SPIEL.ortHaeuserMin + 1));
+  const ort = z.orte[(z.abschnittNr - 1) % z.orte.length];
+  z.boden.push({ art: 'schild', x: z.naechstesX + 3.5, name: ort, nr: z.abschnittNr, erreicht: false });
+  z.naechstesX += 9;
+  z.letzteLuecke = 9;
+}
+
 function ergaenzeHaeuser() {
   while (z.naechstesX < z.versatz + masse.sicht + 40) {
+    if (z.abschnittRest <= 0) neuerAbschnitt();
     const h = baueHaus(z.naechstesX);
     z.haeuser.push(h);
     z.naechstesX = h.ende;
+    z.abschnittRest -= 1;
   }
   while (z.haeuser.length && z.haeuser[0].ende < z.versatz - 10) z.haeuser.shift();
+  z.boden = z.boden.filter((b) => b.x + (b.w || 12) > z.versatz - 20);
+  z.wunschsterne = z.wunschsterne.filter((st) => st.wx > z.versatz - 20);
 }
 
 function hausBei(wx) {
@@ -296,12 +436,27 @@ function hausBei(wx) {
 
 function neueStrecke() {
   z.zufall = zufall(zahlAusText(`schornstein-${TAG_SCHLUESSEL}`));
+  z.dekoZufall = zufall(zahlAusText(`deko-${TAG_SCHLUESSEL}`));
   z.versatz = 0;
   z.haeuser = [];
+  z.boden = [];
+  z.wunschsterne = [];
   z.naechstesX = SPIEL.ersterAbstand;
   z.letzteFarbe = null;
   z.seitStapel = 0;
   z.stapelNr = 0;
+  z.seitWunschstern = 0;
+  z.abschnittNr = 0;
+  z.abschnittRest = 0;
+  z.stil = STILE.dorf;
+  z.ort = '';
+  z.letzteLuecke = 0;
+  // Ortsnamen in einer Reihenfolge, die nur vom Tag abhängt
+  z.orte = [...ORTE];
+  for (let i = z.orte.length - 1; i > 0; i--) {
+    const j = Math.floor(z.dekoZufall() * (i + 1));
+    [z.orte[i], z.orte[j]] = [z.orte[j], z.orte[i]];
+  }
   ergaenzeHaeuser();
 }
 
@@ -376,6 +531,8 @@ function schritt(dt) {
     const unten = g.y + G_HALB;
     const gx = wx + g.dx; // wo das Geschenk gerade über der Strecke ist
 
+    if (z.phase === 'flug') fangeWunschstern(g);
+
     const h = hausBei(gx);
     if (h && !h.beliefert) {
       const dx = gx - (h.x + h.chX);
@@ -393,6 +550,14 @@ function schritt(dt) {
     if (unten >= flaeche) daneben(g, h, gx, flaeche);
   }
   z.geschenke = z.geschenke.filter((g) => g.zustand === 'fall' || g.t < 0.8);
+
+  // Ortsschild am Schlitten vorbei: „Willkommen in …“
+  for (const b of z.boden) {
+    if (b.art !== 'schild' || b.erreicht || b.x > wx) continue;
+    b.erreicht = true;
+    z.ort = b.name;
+    if (z.phase === 'flug') zeigeOrt(b);
+  }
 
   // Ein Haus, das ganz am Schlitten vorbei ist und nichts bekommen hat, ist vergessen –
   // sein Geschenk ist dann verloren.
@@ -423,8 +588,30 @@ function schritt(dt) {
   }
 }
 
+/** Fällt ein Geschenk durch einen Wunschstern, gibt es Geschenke für den Sack. */
+function fangeWunschstern(g) {
+  const gx = SPIEL.abwurfX + g.dx;
+  for (const st of z.wunschsterne) {
+    if (st.gefangen) continue;
+    const sx = st.wx - z.versatz;
+    const sy = wunschsternY(st);
+    if (Math.abs(sx - gx) > 2.8 || Math.abs(sy - g.y) > 2.8) continue;
+    st.gefangen = true;
+    z.sack = Math.min(z.sack + SPIEL.wunschsternGeschenke, SPIEL.sackMax);
+    z.effekte.push({ art: 'funke', wx: st.wx, y: sy, t: 0, dauer: 0.9 });
+    z.effekte.push({ art: 'sacktext', text: `+${SPIEL.wunschsternGeschenke}`, t: 0, dauer: 1.1 });
+    zeigeText(st.wx, sy - 4, 'Wunschstern!', akzent(), 3.6);
+    zeigeAnzeige();
+  }
+}
+
+function wunschsternY(st) {
+  return st.y + Math.sin(st.wx * 0.07 + st.phase) * 1.2;
+}
+
 function treffer(g, h, dx) {
   h.beliefert = true;
+  h.beliefertZeit = z.zeit;
   g.zustand = 'rein';
   g.t = 0;
   g.wx = h.x + h.chX;
@@ -475,7 +662,10 @@ function daneben(g, h, wx, flaeche) {
   const ziel = h && !h.beliefert && !h.gezaehlt && !h.feuer
     ? h
     : z.haeuser.find((k) => !k.gezaehlt && !k.beliefert && !k.feuer && k.x + k.chX >= wx);
-  if (ziel) ziel.versucht = true;
+  if (ziel) {
+    ziel.versucht = true;
+    ziel.verfehltZeit ??= z.zeit; // der Wichtel dort duckt sich weg
+  }
 
   // Hinweis zum Lernen: Lag der nächste Schornstein noch vor oder schon hinter dem Schlitten?
   let naechster = null;
@@ -546,7 +736,7 @@ function beende() {
   $('ende-text').textContent =
     z.treffer === 0
       ? 'Der Sack ist leer. Wirf etwas früher, bevor der Schornstein unter dem Schlitten ist.'
-      : `Der Sack ist leer. ${geschenke} zugestellt${z.voll ? `, davon ${z.voll} genau in die Mitte` : ''}.`;
+      : `Gelandet in ${z.ort || 'der Ferne'}. ${geschenke} zugestellt${z.voll ? `, davon ${z.voll} genau in die Mitte` : ''}.`;
   const best = $('ende-best');
   best.classList.toggle('bestwert--neu', neu && z.punkte > 0);
   best.textContent = neu && z.punkte > 0 ? 'Neuer Bestwert für heute!' : `Dein Bestwert heute: ${Math.max(alt, z.punkte)}`;
@@ -565,6 +755,16 @@ const SACK_SYMBOL = `<svg viewBox="0 0 22 22" aria-hidden="true">
   <rect x="9.5" y="5" width="3" height="4" fill="${F.senf}"/>
   <path d="M11 5 C7 0 4 3 11 5 C18 3 15 0 11 5" fill="none" stroke="${F.senf}" stroke-width="1.8"/>
 </svg>`;
+
+/** „Willkommen in …“ kurz oben einblenden, wenn ein Ortsschild am Schlitten vorbei ist. */
+function zeigeOrt(schild) {
+  const feld = $('ort');
+  $('ort-nr').textContent = `${schild.nr}. ORT`;
+  $('ort-name').textContent = schild.name;
+  feld.classList.remove('ort--zeigen');
+  void feld.offsetWidth; // Animation neu starten
+  feld.classList.add('ort--zeigen');
+}
 
 function zeigeAnzeige() {
   $('punkte').textContent = String(z.punkte);
@@ -608,6 +808,26 @@ function rundesRechteck(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+// Text wird in zehnfacher Größe gesetzt und dann verkleinert: Bei Schriftgrößen von 2–4 „Pixeln“
+// (unsere Einheiten) rechnen Browser Abstände zwischen Buchstaben sonst ungenau.
+const TEXT_LUPE = 10;
+
+function textBreite(text, groesse) {
+  ctx.font = `600 ${groesse * TEXT_LUPE}px Jost, sans-serif`;
+  return ctx.measureText(text).width / TEXT_LUPE;
+}
+
+function schreibe(text, x, y, groesse, farbe, grundlinie = 'alphabetic') {
+  ctx.save();
+  ctx.scale(1 / TEXT_LUPE, 1 / TEXT_LUPE);
+  ctx.font = `600 ${groesse * TEXT_LUPE}px Jost, sans-serif`;
+  ctx.fillStyle = farbe;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = grundlinie;
+  ctx.fillText(text, x * TEXT_LUPE, y * TEXT_LUPE);
+  ctx.restore();
 }
 
 function kreis(x, y, r, farbe) {
@@ -776,10 +996,12 @@ function zeichneTanne(x, hoehe) {
   ctx.fill();
 }
 
-function zeichneHaus(h) {
+function zeichneHaus(h, zeit) {
   const x = h.x - z.versatz;
   if (x > masse.sicht + 20 || h.ende - z.versatz < -20) return;
-  if (h.tanne) zeichneTanne(x + h.tanne.x, h.tanne.hoehe);
+  if (h.luecke) zeichneLuecke(h.luecke, x, zeit);
+  if (x > masse.sicht + 10 || x + h.w < -10) return;
+  if (h.wichtel) zeichneWichtel(h, x);
   if (x > masse.sicht + 2 || x + h.w < -2) return;
 
   const b = SPIEL.schornsteinBreite;
@@ -827,10 +1049,363 @@ function zeichneHaus(h) {
   const fensterFarbe = h.farbe === F.senf ? F.schnee : F.senf;
   ctx.fillStyle = fensterFarbe;
   for (const f of h.fenster) ctx.fillRect(x + f.x, f.y, 3.2, 3.2);
+  if (!B.nacht) zeichneFensterInhalt(h, x);
   ctx.fillStyle = h.farbe === F.holz ? F.tanne : F.holz;
   rundesRechteck(x + h.tuer.x, BODEN - 6.5, 4, 6.5, 0.8);
   ctx.fill();
+  if (h.kranz) {
+    // Adventskranz an der Tür
+    const kx = x + h.tuer.x + 2;
+    ctx.strokeStyle = F.tanne === h.farbe || h.farbe === F.holz ? '#3d6b55' : F.tanne;
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    ctx.arc(kx, BODEN - 4.4, 1, 0, Math.PI * 2);
+    ctx.stroke();
+    kreis(kx, BODEN - 3.3, 0.35, F.rot);
+  }
+}
 
+/** Baum im Fenster und – nach der Zustellung – ein winkendes Kind. */
+function zeichneFensterInhalt(h, x) {
+  if (h.baumFenster != null) {
+    const f = h.fenster[h.baumFenster];
+    ctx.fillStyle = F.tanne;
+    ctx.beginPath();
+    ctx.moveTo(x + f.x + 0.7, f.y + 2.9);
+    ctx.lineTo(x + f.x + 2.5, f.y + 2.9);
+    ctx.lineTo(x + f.x + 1.6, f.y + 0.6);
+    ctx.closePath();
+    ctx.fill();
+    kreis(x + f.x + 1.6, f.y + 0.55, 0.3, F.rot);
+  }
+  if (h.kindFenster == null || h.beliefertZeit == null || h.feuer) return;
+  const t = z.zeit - h.beliefertZeit;
+  if (t < 0.25) return;
+  const f = h.fenster[h.kindFenster];
+  const still = bewegungAus();
+  const hoch = still ? 1 : Math.min((t - 0.25) / 0.3, 1); // taucht von unten auf
+  const fx = x + f.x;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(fx, f.y, 3.2, 3.2);
+  ctx.clip();
+  const ky = f.y + 1.5 + (1 - hoch) * 2.5;
+  ctx.fillStyle = F.rot;
+  ctx.fillRect(fx + 0.8, ky + 0.9, 1.6, 1.4);
+  kreis(fx + 1.6, ky + 0.3, 0.7, F.haut);
+  ctx.fillStyle = F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(fx + 0.9, ky - 0.1);
+  ctx.lineTo(fx + 2.3, ky - 0.1);
+  ctx.lineTo(fx + 1.4, ky - 1.2);
+  ctx.closePath();
+  ctx.fill();
+  // winkende Hand
+  const winken = !still && t < 3 ? Math.sin(t * 13) * 0.35 : 0;
+  kreis(fx + 2.65, ky - 0.1 + winken, 0.32, F.haut);
+  ctx.restore();
+}
+
+/** Wichtel guckt hinter der Hauswand hervor, winkt nach einem Treffer, duckt sich nach einem Fehlwurf weg. */
+function zeichneWichtel(h, x) {
+  const still = bewegungAus();
+  const seite = h.wichtel.seite;
+  const kante = seite > 0 ? x + h.w : x;
+  // Je weiter das Haus im Bild ist, desto weiter guckt er heraus
+  let raus = still ? 1 : Math.max(0, Math.min((masse.sicht - x - 6) / 14, 1));
+  if (h.verfehltZeit != null && !h.beliefert) raus *= Math.max(0, 1 - (z.zeit - h.verfehltZeit) / 0.25);
+  if (raus <= 0) return;
+  const t = h.beliefertZeit != null ? z.zeit - h.beliefertZeit : null;
+  const huepfen = t != null && t < 1.2 && !still ? Math.abs(Math.sin(t * 9)) * 1 : 0;
+  const wx = kante - seite * 2.4 + seite * raus * 4.2;
+  const boden = BODEN - huepfen;
+  ctx.save();
+  ctx.translate(wx, boden);
+  ctx.rotate(seite * 0.12 * raus);
+  // Körper
+  ctx.fillStyle = F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(-1.5, 0);
+  ctx.lineTo(1.5, 0);
+  ctx.lineTo(1, -3.6);
+  ctx.lineTo(-1, -3.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = F.senf;
+  ctx.fillRect(-1.25, -1.9, 2.5, 0.5);
+  // Kopf mit Ohren
+  kreis(0, -4.7, 1.25, F.haut);
+  kreis(-1.3, -4.8, 0.4, F.haut);
+  kreis(1.3, -4.8, 0.4, F.haut);
+  kreis(-0.45 + seite * 0.25, -4.75, 0.18, F.tanne);
+  kreis(0.45 + seite * 0.25, -4.75, 0.18, F.tanne);
+  // Mütze, Spitze nach außen geknickt
+  ctx.fillStyle = F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(-1.35, -5.4);
+  ctx.lineTo(1.35, -5.4);
+  ctx.quadraticCurveTo(seite * 0.6, -8, seite * 2.2, -7.6);
+  ctx.closePath();
+  ctx.fill();
+  kreis(seite * 2.3, -7.6, 0.5, F.rot);
+  // Arm: winkt nach dem Treffer
+  if (t != null && !h.feuer) {
+    const winkel = still || t > 3 ? -2.2 : -2.2 + Math.sin(t * 12) * 0.5;
+    const ax = seite * 0.9;
+    const hx = ax + Math.cos(winkel) * 2.2 * seite * -1;
+    const hy = -3 + Math.sin(winkel) * 2.2;
+    ctx.strokeStyle = F.tanne;
+    ctx.lineWidth = 0.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax, -3);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    kreis(hx, hy, 0.38, F.haut);
+  }
+  ctx.restore();
+}
+
+/** Was in der Lücke zwischen zwei Häusern steht. */
+function zeichneLuecke(l, x, zeit) {
+  const mx = x + l.x;
+  const still = bewegungAus();
+  if (l.art === 'tannen') {
+    if (l.zweite) {
+      zeichneTanne(mx - 3.5, l.hoehe);
+      zeichneTanne(mx + 3.5, l.zweite);
+    } else zeichneTanne(mx, l.hoehe);
+  } else if (l.art === 'schneemann') {
+    zeichneSchneemann(mx);
+  } else if (l.art === 'schneeball') {
+    const a = mx - l.breite / 2;
+    const b = mx + l.breite / 2;
+    zeichneKind(a, F.rot, 1, still ? 0 : Math.sin(zeit * 4 + l.phase) * 0.15);
+    zeichneKind(b, F.tanne, -1, still ? 0 : Math.sin(zeit * 4 + l.phase + 2) * 0.15);
+    if (!still) {
+      // Schneeball fliegt abwechselnd hin und her
+      const takt = (zeit * 0.7 + l.phase) % 2;
+      const hin = takt < 1;
+      const anteil = takt % 1;
+      const sx = hin ? a + 1 + (b - a - 2) * anteil : b - 1 - (b - a - 2) * anteil;
+      const sy = BODEN - 4.2 - Math.sin(anteil * Math.PI) * 3.5;
+      kreis(sx, sy, 0.55, F.schnee);
+      ctx.strokeStyle = F.frostDunkel;
+      ctx.lineWidth = 0.15;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (l.art === 'rodeln') {
+    // kleiner Hügel, ein Kind saust auf dem Schlitten hinunter
+    const a = mx - l.breite / 2;
+    const hoehe = 3.6;
+    ctx.fillStyle = F.schnee;
+    ctx.strokeStyle = F.frostDunkel;
+    ctx.lineWidth = 0.25;
+    ctx.beginPath();
+    ctx.moveTo(a, BODEN);
+    ctx.quadraticCurveTo(a + l.breite * 0.25, BODEN - hoehe * 2, a + l.breite * 0.45, BODEN - hoehe);
+    ctx.quadraticCurveTo(a + l.breite * 0.7, BODEN - 0.2, a + l.breite, BODEN);
+    ctx.fill();
+    ctx.stroke();
+    const anteil = still ? 0.35 : ((zeit * 0.4 + l.phase) % 1);
+    const px = a + l.breite * (0.3 + anteil * 0.65);
+    const py = BODEN - hoehe * Math.max(0, 1 - anteil * 1.3) - 0.3;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(0.25 * (1 - anteil));
+    ctx.strokeStyle = F.holz;
+    ctx.lineWidth = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(-1.6, 0);
+    ctx.lineTo(1.4, 0);
+    ctx.quadraticCurveTo(2, 0, 1.9, -0.6);
+    ctx.stroke();
+    ctx.fillStyle = F.rot;
+    ctx.fillRect(-1, -2.2, 1.8, 1.8);
+    kreis(0, -2.9, 0.75, F.haut);
+    ctx.fillStyle = F.tanne;
+    ctx.fillRect(-0.8, -3.7, 1.6, 0.6);
+    ctx.restore();
+  }
+}
+
+function zeichneSchneemann(x) {
+  ctx.fillStyle = F.schnee;
+  ctx.strokeStyle = F.frostDunkel;
+  ctx.lineWidth = 0.25;
+  for (const [y, r] of [[BODEN - 2, 2], [BODEN - 4.9, 1.5], [BODEN - 7.2, 1.1]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // Zylinder
+  ctx.fillStyle = F.tanne;
+  ctx.fillRect(x - 1.5, BODEN - 8.3, 3, 0.45);
+  ctx.fillRect(x - 0.95, BODEN - 10.3, 1.9, 2.1);
+  ctx.fillStyle = F.rot;
+  ctx.fillRect(x - 0.95, BODEN - 8.75, 1.9, 0.4);
+  // Gesicht, Nase, Schal, Arme
+  kreis(x - 0.4, BODEN - 7.4, 0.16, F.tanne);
+  kreis(x + 0.4, BODEN - 7.4, 0.16, F.tanne);
+  ctx.fillStyle = F.senf;
+  ctx.beginPath();
+  ctx.moveTo(x, BODEN - 7.1);
+  ctx.lineTo(x + 1.4, BODEN - 6.9);
+  ctx.lineTo(x, BODEN - 6.7);
+  ctx.fill();
+  ctx.fillStyle = F.rot;
+  ctx.fillRect(x - 1.1, BODEN - 6.3, 2.2, 0.55);
+  ctx.strokeStyle = F.holz;
+  ctx.lineWidth = 0.3;
+  ctx.beginPath();
+  ctx.moveTo(x - 1.4, BODEN - 5);
+  ctx.lineTo(x - 3, BODEN - 6.2);
+  ctx.moveTo(x + 1.4, BODEN - 5);
+  ctx.lineTo(x + 3, BODEN - 6.3);
+  ctx.stroke();
+}
+
+/** Kind (für die Schneeballschlacht), blickt in Richtung „seite“. */
+function zeichneKind(x, farbe, seite, wippen) {
+  ctx.save();
+  ctx.translate(x, BODEN);
+  ctx.rotate(wippen * seite);
+  ctx.fillStyle = farbe;
+  ctx.beginPath();
+  ctx.moveTo(-1, 0);
+  ctx.lineTo(1, 0);
+  ctx.lineTo(0.7, -2.8);
+  ctx.lineTo(-0.7, -2.8);
+  ctx.closePath();
+  ctx.fill();
+  kreis(0, -3.6, 0.85, F.haut);
+  ctx.fillStyle = farbe === F.rot ? F.tanne : F.rot;
+  ctx.beginPath();
+  ctx.arc(0, -3.9, 0.9, Math.PI, 0);
+  ctx.fill();
+  kreis(0, -4.85, 0.3, F.schnee);
+  // Wurfarm
+  ctx.strokeStyle = farbe;
+  ctx.lineWidth = 0.45;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0.4 * seite, -2.4);
+  ctx.lineTo(1.5 * seite, -3.2 - wippen * 6);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Ortsschild in Gelb, wie an der Straße. */
+function zeichneSchild(b) {
+  const x = b.x - z.versatz;
+  if (x < -20 || x > masse.sicht + 20) return;
+  const breite = textBreite(b.name, 2.2) + 2.4;
+  const oben = BODEN - 11;
+  ctx.fillStyle = B.nacht ? '#9aa5a1' : F.frostDunkel;
+  ctx.fillRect(x - breite / 2 + 1, oben + 3, 0.45, BODEN - oben - 3);
+  ctx.fillRect(x + breite / 2 - 1.45, oben + 3, 0.45, BODEN - oben - 3);
+  ctx.fillStyle = F.senf;
+  rundesRechteck(x - breite / 2, oben, breite, 3.6, 0.4);
+  ctx.fill();
+  ctx.strokeStyle = F.tanne;
+  ctx.lineWidth = 0.25;
+  rundesRechteck(x - breite / 2 + 0.35, oben + 0.35, breite - 0.7, 2.9, 0.25);
+  ctx.stroke();
+  schreibe(b.name, x, oben + 1.9, 2.2, F.tanne, 'middle');
+}
+
+/** Zugefrorener See mit zwei Schlittschuhläufern (Verschnaufpause). */
+function zeichneSee(b, zeit) {
+  const x = b.x - z.versatz;
+  if (x > masse.sicht + 5 || x + b.w < -5) return;
+  ctx.fillStyle = '#eef4f7';
+  ctx.strokeStyle = F.frostDunkel;
+  ctx.lineWidth = 0.25;
+  ctx.beginPath();
+  ctx.ellipse(x + b.w / 2, BODEN - 0.2, b.w / 2, 1.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  const still = bewegungAus();
+  [[0.32, F.rot, 0], [0.62, F.tanne, 2]].forEach(([anteil, farbe, phase]) => {
+    const sx = x + b.w * (anteil + (still ? 0 : Math.sin(zeit * 0.6 + phase) * 0.12));
+    const richtung = still ? 1 : Math.sign(Math.cos(zeit * 0.6 + phase)) || 1;
+    ctx.save();
+    ctx.translate(sx, BODEN - 0.6);
+    ctx.rotate(0.15 * richtung);
+    ctx.fillStyle = farbe;
+    ctx.beginPath();
+    ctx.moveTo(-0.9, -0.6);
+    ctx.lineTo(0.9, -0.6);
+    ctx.lineTo(0.6, -3.4);
+    ctx.lineTo(-0.6, -3.4);
+    ctx.closePath();
+    ctx.fill();
+    kreis(0, -4.2, 0.8, F.haut);
+    ctx.fillStyle = F.senf;
+    ctx.fillRect(-0.9, -3.6, 1.8, 0.45); // Schal
+    ctx.strokeStyle = F.tanne;
+    ctx.lineWidth = 0.3;
+    ctx.beginPath();
+    ctx.moveTo(-1.2, 0);
+    ctx.lineTo(1.2, 0);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+/** Lichterkette knapp unter der Dachkante, leicht funkelnd. */
+function zeichneLichter(h, x, zeit) {
+  const still = bewegungAus();
+  const farben = [F.rot, F.senf, F.schnee];
+  const b = SPIEL.schornsteinBreite;
+  const punkte = [
+    [x - UEBERSTAND + 0.8, h.wandOben + 0.9],
+    [x + h.w / 2, h.wandOben - h.dach + 1.9],
+    [x + h.w + UEBERSTAND - 0.8, h.wandOben + 0.9],
+  ];
+  let i = 0;
+  for (let teil = 0; teil < 2; teil++) {
+    const [ax, ay] = punkte[teil];
+    const [bx, by] = punkte[teil + 1];
+    const laenge = Math.hypot(bx - ax, by - ay);
+    const anzahl = Math.max(2, Math.floor(laenge / 1.7));
+    for (let k = teil === 0 ? 0 : 1; k <= anzahl; k++) {
+      const px = ax + ((bx - ax) * k) / anzahl;
+      const py = ay + ((by - ay) * k) / anzahl;
+      i += 1;
+      if (Math.abs(px - (x + h.chX)) < b / 2 + 0.5 && py > h.chTop) continue; // nicht über den Schornstein
+      const hell = still ? 1 : 0.55 + 0.45 * Math.sin(zeit * 3 + i * 1.7 + h.phase);
+      if (B.nacht) {
+        ctx.globalAlpha = 0.25 * hell;
+        kreis(px, py, 1, farben[i % 3]);
+      }
+      ctx.globalAlpha = B.nacht ? hell : 0.6 + 0.4 * hell;
+      kreis(px, py, 0.42, farben[i % 3]);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function zeichneWunschsterne(zeit) {
+  const still = bewegungAus();
+  for (const st of z.wunschsterne) {
+    if (st.gefangen) continue;
+    const x = st.wx - z.versatz;
+    if (x < -5 || x > masse.sicht + 5) continue;
+    const y = wunschsternY(st);
+    ctx.globalAlpha = 0.35;
+    kreis(x, y, 3.4, B.nacht ? '#f4ecd2' : F.frost);
+    ctx.globalAlpha = 1;
+    stern(x, y, 2.6, F.senf);
+    // kleine Funken drumherum
+    for (let i = 0; i < 3; i++) {
+      const w = (still ? 0 : zeit * 1.5) + (i * Math.PI * 2) / 3;
+      stern(x + Math.cos(w) * 3.6, y + Math.sin(w) * 3.6, 0.6, F.senf);
+    }
+  }
 }
 
 /** Was auch nachts zu sehen ist: Fenster, Schornsteinrand, Stapel, Goldstern, Rauch. */
@@ -840,9 +1415,11 @@ function zeichneMarken(h, zeit) {
   const b = SPIEL.schornsteinBreite;
   const cx = x + h.chX;
 
+  if (h.lichter) zeichneLichter(h, x, zeit);
   if (B.nacht) {
     ctx.fillStyle = F.senf;
     for (const f of h.fenster) ctx.fillRect(x + f.x, f.y, 3.2, 3.2);
+    zeichneFensterInhalt(h, x);
     // nur ein schwacher Schimmer am Schornsteinrand
     ctx.globalAlpha = h.beliefert ? 0.9 : 0.35;
     ctx.fillStyle = h.beliefert ? F.senf : F.frost;
@@ -885,24 +1462,29 @@ function zeichneMarken(h, zeit) {
   if (h.beliefert && !h.feuer) stern(cx, h.chTop - 3.2, 1.6, F.senf);
 }
 
-/** Fähnchen neben dem Schlitten: zeigt Richtung und Stärke des Winds. */
-function zeichneWind() {
+/** Fahnenmast unten links: Die Fahne zeigt Richtung und Stärke des Winds. */
+function zeichneWind(zeit) {
   if (!B.wind) return;
-  const anteil = windBei(z.versatz) / (SPIEL.windStaerke * B.wind); // −1 … 1
-  const x = SPIEL.abwurfX + 24;
-  const y = SPIEL.abwurfY - 1;
-  ctx.strokeStyle = B.nacht ? F.schnee : F.tanne;
-  ctx.lineWidth = 0.45;
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x, y - 7);
-  ctx.stroke();
-  const laenge = (1.2 + Math.abs(anteil) * 5) * Math.sign(anteil || 1) * B.wind;
+  const anteil = windBei(z.versatz) / SPIEL.windStaerke; // −1 … 1 (halber Wind: höchstens ±0,5)
+  const x = 11;
+  const oben = BODEN - 17;
+  // Mast mit Fuß
+  ctx.fillStyle = B.nacht ? F.schnee : F.tanne;
+  ctx.fillRect(x - 0.35, oben, 0.7, BODEN - oben);
+  ctx.fillRect(x - 1.6, BODEN - 0.8, 3.2, 0.8);
+  kreis(x, oben - 0.4, 0.7, F.senf);
+  // Fahne: je stärker der Wind, desto länger und gerader; bei Flaute hängt sie schlaff herunter
+  const staerke = Math.abs(anteil);
+  const richtung = Math.sign(anteil) || 1;
+  const laenge = (1.5 + staerke * 8) * richtung;
+  const flattern = bewegungAus() ? 0 : Math.sin(zeit * (6 + staerke * 10)) * (0.3 + staerke * 0.5);
+  const haengen = (1 - Math.min(staerke * 2.5, 1)) * 4; // schlaff bei wenig Wind
   ctx.fillStyle = F.rot;
   ctx.beginPath();
-  ctx.moveTo(x, y - 7);
-  ctx.lineTo(x + laenge, y - 6 + Math.abs(anteil) * 0.4);
-  ctx.lineTo(x, y - 4.6);
+  ctx.moveTo(x, oben + 0.2);
+  ctx.quadraticCurveTo(x + laenge * 0.5, oben + 0.6 + flattern + haengen * 0.4, x + laenge, oben + 1.6 + haengen);
+  ctx.lineTo(x + laenge * 0.92, oben + 3.4 + haengen);
+  ctx.quadraticCurveTo(x + laenge * 0.5, oben + 4.2 - flattern + haengen * 0.4, x, oben + 4.2);
   ctx.closePath();
   ctx.fill();
 }
@@ -1014,15 +1596,9 @@ function zeichneEffekte() {
       const ky = e.sy + (SACK.y - e.sy) * anteil - Math.sin(anteil * Math.PI) * 10;
       zeichneStapel(kx, ky, e.anzahl, 1 - anteil * 0.5);
     } else if (e.art === 'sacktext') {
-      ctx.fillStyle = akzent();
-      ctx.font = '600 4.4px Jost, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(e.text, SACK.x, SACK.y - 7 - (still ? 0 : anteil * 3));
+      schreibe(e.text, SACK.x, SACK.y - 7 - (still ? 0 : anteil * 3), 4.4, akzent());
     } else {
-      ctx.fillStyle = e.farbe;
-      ctx.font = `600 ${e.groesse}px Jost, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(e.text, x, e.y - (still ? 0 : anteil * 4));
+      schreibe(e.text, x, e.y - (still ? 0 : anteil * 4), e.groesse, e.farbe);
     }
   }
   ctx.globalAlpha = 1;
@@ -1051,9 +1627,13 @@ function zeichne(zeit, dt) {
   ctx.fillRect(0, 0, masse.breite, masse.hoehe);
   ctx.setTransform(dpr * e, 0, 0, dpr * e, 0, dpr * masse.oben);
 
-  if (!B.nacht) zeichneHimmel(zeit);
+  if (!B.nacht) {
+    zeichneHimmel(zeit);
+    zeichneHimmelsereignis(true);
+  }
   zeichneHuegel();
-  for (const h of z.haeuser) zeichneHaus(h);
+  for (const b of z.boden) if (b.art === 'see') zeichneSee(b, zeit);
+  for (const h of z.haeuser) zeichneHaus(h, zeit);
   if (B.nacht) {
     // Nacht: alles abdunkeln, dann leuchtet nur noch, was leuchten soll
     ctx.fillStyle = 'rgba(14, 33, 27, 0.78)';
@@ -1062,12 +1642,150 @@ function zeichne(zeit, dt) {
     zeichneHimmel(zeit);
   }
   for (const h of z.haeuser) zeichneMarken(h, zeit);
+  for (const b of z.boden) if (b.art === 'schild') zeichneSchild(b);
+  zeichneWunschsterne(zeit);
+  zeichneHimmelsereignis(false);
   zeichneSturm(dt);
 
   zeichneGeschenke();
   zeichneSchlitten(zeit);
-  zeichneWind();
+  zeichneWind(zeit);
   zeichneEffekte();
+}
+
+// ---------- Himmelsereignisse (nur Deko, immer nur eins zur selben Zeit) ----------
+
+const himmel = { ereignis: null, warten: 6 + Math.random() * 8 };
+
+function bewegeHimmel(dt) {
+  if (bewegungAus()) {
+    himmel.ereignis = null;
+    return;
+  }
+  const e = himmel.ereignis;
+  if (!e) {
+    himmel.warten -= dt;
+    if (himmel.warten > 0) return;
+    const wurf = Math.random();
+    const oben = Math.min(masse.himmel + 4, 4);
+    if (wurf < 0.4) {
+      himmel.ereignis = { art: 'eule', x: masse.sicht + 6, y: oben + 4 + Math.random() * 6, t: 0 };
+    } else if (wurf < 0.75 || B.nacht) {
+      himmel.ereignis = { art: 'schnuppe', x: masse.sicht * (0.45 + Math.random() * 0.5), y: oben + Math.random() * 8, t: 0 };
+    } else {
+      himmel.ereignis = { art: 'kollegen', x: -12, y: 62 + Math.random() * 6, t: 0 };
+    }
+    return;
+  }
+  e.t += dt;
+  if (e.art === 'eule') e.x -= 8 * dt;
+  if (e.art === 'kollegen') e.x += 5 * dt;
+  const fertig =
+    (e.art === 'eule' && e.x < -8) || (e.art === 'kollegen' && e.x > masse.sicht + 12) || (e.art === 'schnuppe' && e.t > 1.1);
+  if (fertig) {
+    himmel.ereignis = null;
+    himmel.warten = 12 + Math.random() * 16;
+  }
+}
+
+/** hinten = vor den Hügeln (die Kollegen); sonst Eule und Sternschnuppe. */
+function zeichneHimmelsereignis(hinten) {
+  const e = himmel.ereignis;
+  if (!e) return;
+  if (hinten !== (e.art === 'kollegen')) return;
+  if (e.art === 'eule') zeichneEule(e);
+  else if (e.art === 'schnuppe') zeichneSchnuppe(e);
+  else zeichneKollegen(e);
+}
+
+function zeichneEule(e) {
+  const fluegel = Math.sin(e.t * 7) * 1.6;
+  const koerper = B.nacht ? F.schnee : F.frost;
+  ctx.fillStyle = koerper;
+  ctx.strokeStyle = F.frostDunkel;
+  ctx.lineWidth = 0.25;
+  // Flügel
+  ctx.beginPath();
+  ctx.moveTo(e.x - 0.5, e.y);
+  ctx.quadraticCurveTo(e.x + 1.5, e.y - 2 - fluegel, e.x + 4, e.y - 1 - fluegel * 1.4);
+  ctx.quadraticCurveTo(e.x + 2, e.y + 0.4, e.x + 1, e.y + 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Körper und Kopf
+  ctx.beginPath();
+  ctx.ellipse(e.x, e.y + 0.4, 2.2, 1.4, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(e.x - 2, e.y - 0.3, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  kreis(e.x - 2.4, e.y - 0.5, 0.32, F.senf);
+  kreis(e.x - 2.45, e.y - 0.5, 0.13, F.tanne);
+  ctx.fillStyle = F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(e.x - 3.2, e.y - 0.1);
+  ctx.lineTo(e.x - 2.7, e.y + 0.1);
+  ctx.lineTo(e.x - 2.8, e.y - 0.4);
+  ctx.fill();
+  // ein paar Tupfen
+  kreis(e.x + 0.4, e.y + 0.2, 0.18, F.frostDunkel);
+  kreis(e.x + 1.1, e.y + 0.6, 0.18, F.frostDunkel);
+}
+
+function zeichneSchnuppe(e) {
+  const anteil = e.t / 1.1;
+  const kx = e.x - anteil * 22;
+  const ky = e.y + anteil * 9;
+  for (let i = 0; i < 8; i++) {
+    ctx.globalAlpha = (1 - anteil) * (1 - i / 8) * 0.8;
+    kreis(kx + i * 1.1, ky - i * 0.45, 0.45 - i * 0.04, F.senf);
+  }
+  ctx.globalAlpha = 1 - anteil * 0.6;
+  stern(kx, ky, 1.1, F.senf);
+  ctx.globalAlpha = 1;
+}
+
+/** Ein zweiter Schlitten weit hinten, nur als Schattenriss: „die Kollegen“. */
+function zeichneKollegen(e) {
+  const y = e.y + Math.sin(e.t * 2) * 0.3;
+  ctx.fillStyle = F.frostDunkel;
+  ctx.strokeStyle = F.frostDunkel;
+  ctx.lineWidth = 0.2;
+  ctx.lineCap = 'round';
+  // Schlitten mit Fahrer
+  ctx.beginPath();
+  ctx.moveTo(e.x - 2, y);
+  ctx.lineTo(e.x + 1.2, y);
+  ctx.lineTo(e.x + 1.6, y - 1);
+  ctx.lineTo(e.x - 1.8, y - 0.9);
+  ctx.closePath();
+  ctx.fill();
+  kreis(e.x - 0.4, y - 1.6, 0.55, F.frostDunkel);
+  ctx.beginPath();
+  ctx.moveTo(e.x - 2.2, y + 0.4);
+  ctx.lineTo(e.x + 1.8, y + 0.4);
+  ctx.stroke();
+  // zwei Rentiere
+  for (const dx of [3.2, 5.6]) {
+    ctx.beginPath();
+    ctx.ellipse(e.x + dx, y - 0.9, 0.9, 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+    kreis(e.x + dx + 1, y - 1.5, 0.3, F.frostDunkel);
+    ctx.beginPath();
+    ctx.moveTo(e.x + dx - 0.5, y - 0.6);
+    ctx.lineTo(e.x + dx - 0.9, y);
+    ctx.moveTo(e.x + dx + 0.5, y - 0.6);
+    ctx.lineTo(e.x + dx + 0.9, y - 0.1);
+    ctx.moveTo(e.x + dx + 1, y - 1.8);
+    ctx.lineTo(e.x + dx + 1.2, y - 2.4);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(e.x + 1.4, y - 0.9);
+  ctx.lineTo(e.x + 5.6, y - 0.9);
+  ctx.stroke();
 }
 
 // ---------- Takt ----------
@@ -1088,6 +1806,7 @@ function takt(jetzt) {
     }
   }
   bewegeFlocken(dt);
+  bewegeHimmel(dt);
   zeichne(deko, dt);
   requestAnimationFrame(takt);
 }
@@ -1146,11 +1865,36 @@ $('weiter').addEventListener('click', setzeFort);
 
 // ---------- Start ----------
 
+/** Vergangene Tage auf der Startkarte zum Nachspielen anbieten (zählen nicht für die Rangliste). */
+function baueTagwahl() {
+  const letzter = TAG.letzter;
+  $('tagwahl').hidden = !letzter || letzter <= ADVENT.ersterTag;
+  if ($('tagwahl').hidden) return;
+  const leiste = $('tagwahl-tage');
+  leiste.innerHTML = '';
+  for (let t = ADVENT.ersterTag; t <= letzter; t++) {
+    const parameter = new URLSearchParams(location.search);
+    if (t === TAG.heuteTag) parameter.delete('tag');
+    else parameter.set('tag', String(t));
+    const link = document.createElement('a');
+    link.className = 'chip chip--klein';
+    link.href = `?${parameter}`.replace(/\?$/, location.pathname);
+    link.textContent = t === TAG.heuteTag ? 'Heute' : `${t}.12.`;
+    link.title = BESONDERHEITEN[t].name;
+    if (t === TAG.tag) link.setAttribute('aria-current', 'true');
+    leiste.append(link);
+  }
+  $('tagwahl-hinweis').hidden = TAG.heute || TAG.probe;
+}
+
 function zeigeStartkarte() {
   const nummer = TAG.tag - ADVENT.ersterTag + 1;
   $('tag-info').textContent = TAG.probe
     ? 'PROBEFLUG · AB 16. DEZEMBER MIT RANGLISTE'
-    : `TAG ${nummer} · ${TAG.tag}. DEZEMBER`;
+    : TAG.heute
+      ? `TAG ${nummer} · ${TAG.tag}. DEZEMBER`
+      : `NACHSPIELEN · ${TAG.tag}. DEZEMBER`;
+  baueTagwahl();
   $('besonderheit-name').textContent = B.name;
   $('besonderheit-text').textContent = B.text;
   document.body.classList.toggle('nacht', Boolean(B.nacht));
@@ -1164,11 +1908,11 @@ window.addEventListener('resize', () => {
   if (z.phase === 'warten') neueStrecke();
 });
 
-if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei };
+if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei, himmel };
 
 messe();
 neueStrecke();
 zeigeStartkarte();
 // Gewertet wird nur der heutige Tag. Mit ?test zählt jeder Tag (die Datenbank nimmt das nur im Testbetrieb an).
-richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, wertbar: TAG.heute || TESTMODUS });
+richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, heuteTag: TAG.heuteTag, wertbar: TAG.heute || TESTMODUS });
 requestAnimationFrame(takt);

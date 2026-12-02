@@ -24,6 +24,10 @@
       <p class="anzeige__serie" id="serie" hidden></p>
       <p class="sack" id="sack" aria-label="Geschenke im Sack"></p>
     </header>
+    <p class="ort" id="ort" aria-live="polite">
+      <span class="ort__nr" id="ort-nr"></span>
+      <span class="ort__name" id="ort-name"></span>
+    </p>
 
     <!-- Start -->
     <div class="schicht" id="start">
@@ -45,6 +49,11 @@
           <button type="button" class="knopf knopf--zweit" data-rangliste hidden>Rangliste</button>
         </div>
         <p class="klein" id="start-best" hidden></p>
+        <div class="tagwahl" id="tagwahl" hidden>
+          <p class="tagwahl__titel">Andere Tage nachspielen</p>
+          <div class="chips chips--mitte" id="tagwahl-tage"></div>
+          <p class="tagwahl__hinweis" id="tagwahl-hinweis" hidden>Nachgespielte Tage zählen nicht für die Rangliste.</p>
+        </div>
       </div>
     </div>
 

@@ -680,3 +680,92 @@ body.nacht .schicht {
 body.nacht #rangliste {
   background: rgba(14, 33, 27, 0.8);
 }
+
+/* Tagwahl auf der Startkarte */
+.tagwahl {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--frost);
+}
+
+.tagwahl__titel {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.chips--mitte {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+a.chip {
+  text-decoration: none;
+}
+
+a.chip[aria-current="true"] {
+  background: var(--rot);
+  color: var(--schnee);
+}
+
+.tagwahl__hinweis {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--rot);
+}
+
+/* „Willkommen in …“ beim Erreichen eines neuen Orts */
+.ort {
+  position: absolute;
+  top: calc(clamp(64px, 12vh, 96px) + env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  padding: 6px 16px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.ort__nr {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--rot);
+}
+
+.ort__name {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.ort--zeigen {
+  animation: ort-zeigen 2.6s ease-in-out;
+}
+
+@keyframes ort-zeigen {
+  0% { opacity: 0; transform: translate(-50%, -6px); }
+  15%, 75% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+body.nacht .ort {
+  background: rgba(14, 33, 27, 0.7);
+  color: var(--schnee);
+}
+
+body.nacht .ort__nr {
+  color: var(--senf);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ort--zeigen {
+    animation-duration: 2.6s;
+    animation-timing-function: steps(1, end);
+  }
+}
