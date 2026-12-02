@@ -5,6 +5,14 @@ const TUERCHEN = { jahr: 2026, monat: 12, tag: 16 };
 
 const $ = (id) => document.getElementById(id);
 
+// Wer über den QR-Code der Karte hierher kommt, gehört zur Gruppe „Adventskalender“.
+// Das Spiel unter 16/ liest das beim Eintragen in die Rangliste.
+try {
+  localStorage.setItem('advent-gruppe', JSON.stringify('adventskalender'));
+} catch {
+  // ohne Speicher wählt man die Gruppe eben selbst
+}
+
 /** Heutiges Datum in deutscher Zeit, unabhängig von der Zeitzone des Geräts. */
 function heuteInDeutschland() {
   const teile = new Intl.DateTimeFormat('de-DE', {
@@ -28,6 +36,8 @@ function aktualisiere() {
   if (naechte <= 0) {
     $('countdown').hidden = true;
     $('offen').hidden = false;
+    $('zum-spiel').hidden = false;
+    document.querySelector('.spruch').textContent = 'Heute ist es so weit.';
     $('hinweis').textContent = 'Schön, dass du da bist. Viel Freude!';
     return false;
   }

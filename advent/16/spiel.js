@@ -1,11 +1,13 @@
 // Schornstein-Post: Der Schlitten fliegt über die Dächer, ein Tipp lässt ein Geschenk fallen.
 // Im Sack liegt für jedes Haus ein Geschenk. Geschenkestapel auf manchen Dächern füllen ihn wieder auf.
 // Ist der Sack leer, landet der Schlitten.
-// Prototyp ohne Rangliste.
+// Jeder Adventstag hat eine Besonderheit (siehe BESONDERHEITEN). Noch ohne Rangliste.
 //
 // Alle Maße sind „Einheiten“: Die Spielwelt ist 100 Einheiten hoch und mindestens 72 breit.
 // So fällt ein Geschenk auf jedem Gerät gleich lange, und die Häuser sind gleich weit weg.
 // Die Häuserreihe hängt nur vom Datum ab – am selben Tag fliegen alle dieselbe Strecke.
+
+import { meldeRunde, richteRanglisteEin } from './rangliste.js';
 
 // ---------- Anpassen ----------
 
@@ -35,7 +37,44 @@ const SPIEL = {
   stapelMin: 2, // … und am Ende
   stapelKleinerNach: 3, // nach je 3 Stapeln sinkt der Mittelwert um eins
   stapelStreuung: 2,
+  stapelAbstandMin: 3, // frühestens jedes 3. Haus hat einen Stapel …
+  stapelAbstandMax: 5, // … spätestens jedes 5.
+  stapelChance: 0.35,
   sackKnapp: 3, // ab hier wird die Anzeige rot
+
+  windStaerke: 34, // seitliche Beschleunigung der Geschenke bei vollem Wind (Einheiten pro Sekunde²)
+  goldFaktor: 3,
+  goldChance: 0.25, // Anteil der Häuser ohne Stapel
+  feuerChance: 0.28,
+  feuerAbzug: 5,
+};
+
+// Besonderheiten der Adventstage. „anpassung“ überschreibt Werte aus SPIEL.
+const BESONDERHEITEN = {
+  16: { name: 'Erster Flug', text: 'Noch ganz ohne Besonderheit. Gute Reise!' },
+  17: { name: 'Wind', text: 'Das Fähnchen am Schlitten zeigt, wohin der Wind die Geschenke treibt.', wind: 1 },
+  18: { name: 'Goldsterne', text: 'Schornsteine mit Goldstern zählen dreifach.', gold: true },
+  19: { name: 'Nacht', text: 'Es ist dunkel, nur die Fenster leuchten. Findest du die Schornsteine?', nacht: true },
+  20: {
+    name: 'Kaminfeuer',
+    text: 'Wo Rauch aufsteigt, brennt das Feuer. Diese Häuser auslassen, sie kosten kein Geschenk.',
+    feuer: true,
+  },
+  21: {
+    name: 'Wichtel-Werkstatt',
+    text: 'Viele große Geschenkestapel, aber das Rentier hat es eilig.',
+    anpassung: {
+      tempoStart: 26, tempoProTreffer: 0.5, tempoMax: 58,
+      stapelStart: 8, stapelMin: 3, stapelAbstandMin: 2, stapelAbstandMax: 3, stapelChance: 0.5,
+    },
+  },
+  22: { name: 'Hoch und tief', text: 'Hochhäuser neben Hütten: Die Geschenke fallen mal kurz, mal lang.', hochTief: true },
+  23: { name: 'Schneesturm', text: 'Dichtes Schneetreiben und dazu etwas Wind.', sturm: true, wind: 0.5 },
+  24: {
+    name: 'Heiligabend',
+    text: 'Nacht, Wind, Goldsterne und Kaminfeuer – ein bisschen von allem.',
+    nacht: true, wind: 0.5, gold: true, feuer: true,
+  },
 };
 
 const ADVENT = { jahr: 2026, monat: 12, ersterTag: 16, letzterTag: 24 };
@@ -79,10 +118,11 @@ function heuteInDeutschland() {
 function waehleTag() {
   const imAdvent = (t) => t >= ADVENT.ersterTag && t <= ADVENT.letzterTag;
   const wunsch = Number(new URLSearchParams(location.search).get('tag'));
-  if (imAdvent(wunsch)) return { tag: wunsch, probe: false };
   const h = heuteInDeutschland();
-  if (h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && imAdvent(h.tag)) return { tag: h.tag, probe: false };
-  return { tag: ADVENT.ersterTag, probe: true };
+  const heute = h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && imAdvent(h.tag) ? h.tag : null;
+  if (imAdvent(wunsch)) return { tag: wunsch, probe: false, heute: wunsch === heute };
+  if (heute) return { tag: heute, probe: false, heute: true };
+  return { tag: ADVENT.ersterTag, probe: true, heute: false };
 }
 
 function zahlAusText(text) {
@@ -108,6 +148,15 @@ function zufall(startwert) {
 const TAG = waehleTag();
 const TESTMODUS = new URLSearchParams(location.search).has('test');
 const TAG_SCHLUESSEL = `${ADVENT.jahr}-12-${TAG.tag}`;
+const B = BESONDERHEITEN[TAG.tag];
+Object.assign(SPIEL, B.anpassung);
+const WIND_PHASE = (zahlAusText(TAG_SCHLUESSEL) % 628) / 100;
+
+/** Wind an dieser Stelle der Strecke: hängt nur vom Weg ab, nicht vom Tempo – für alle gleich. */
+function windBei(versatz) {
+  if (!B.wind) return 0;
+  return SPIEL.windStaerke * B.wind * Math.sin(versatz * 0.011 + WIND_PHASE);
+}
 
 // ---------- Bildschirm ----------
 
@@ -172,7 +221,7 @@ function dachHoehe(h, xl) {
 function baueHaus(x) {
   const r = z.zufall;
   const w = 16 + r() * 10;
-  const wand = 12 + r() * 16;
+  const wand = B.hochTief ? (r() < 0.5 ? 8 + r() * 5 : 28 + r() * 10) : 12 + r() * 16;
   const dach = 7 + r() * 4;
   let farbe;
   do farbe = HAUSFARBEN[Math.floor(r() * HAUSFARBEN.length)];
@@ -180,6 +229,7 @@ function baueHaus(x) {
   z.letzteFarbe = farbe;
 
   const h = { x, w, wand, dach, farbe, wandOben: BODEN - wand };
+  h.phase = r() * 6; // für Rauch und Funkeln
   const links = r() < 0.5;
   h.chX = w * (links ? 0.28 : 0.72) + (r() - 0.5) * 2;
   const chHoehe = 4 + r() * 2.5;
@@ -189,7 +239,10 @@ function baueHaus(x) {
   // Etwa jedes vierte Haus hat einen Geschenkestapel auf dem Dach (spätestens jedes fünfte).
   const stapelWurf = r();
   z.seitStapel += 1;
-  if (z.seitStapel >= 3 && (stapelWurf < 0.35 || z.seitStapel >= 5)) {
+  if (
+    z.seitStapel >= SPIEL.stapelAbstandMin &&
+    (stapelWurf < SPIEL.stapelChance || z.seitStapel >= SPIEL.stapelAbstandMax)
+  ) {
     z.seitStapel = 0;
     const mittel = Math.max(SPIEL.stapelStart - Math.floor(z.stapelNr / SPIEL.stapelKleinerNach), SPIEL.stapelMin);
     const streuung = Math.floor(r() * (2 * SPIEL.stapelStreuung + 1)) - SPIEL.stapelStreuung;
@@ -199,12 +252,16 @@ function baueHaus(x) {
     const breite = stapelReihen(groesse)[0] * STAPEL_KISTE * 2.1;
     const px = h.chX + (links ? 1 : -1) * (b / 2 + 1 + breite / 2);
     h.stapel = { x: px, y: dachHoehe(h, px) ?? h.wandOben, groesse };
+  } else {
+    // Häuser ohne Stapel können einen Goldstern oder ein Kaminfeuer haben.
+    if (B.gold && r() < SPIEL.goldChance) h.gold = true;
+    else if (B.feuer && r() < SPIEL.feuerChance) h.feuer = true;
   }
 
   // Tür und Fenster
   const tuerLinks = r() < 0.5;
   h.tuer = { x: w * (tuerLinks ? 0.3 : 0.7) - 2 };
-  h.fenster = [{ x: w * (tuerLinks ? 0.72 : 0.28) - 1.6, y: BODEN - 7.5 }];
+  h.fenster = wand >= 10 ? [{ x: w * (tuerLinks ? 0.72 : 0.28) - 1.6, y: BODEN - 7.5 }] : [];
   if (wand > 21) {
     h.fenster.push({ x: w * 0.28 - 1.6, y: h.wandOben + 3 }, { x: w * 0.72 - 1.6, y: h.wandOben + 3 });
   }
@@ -284,6 +341,8 @@ function wirf() {
     zustand: 'fall',
     y: SPIEL.abwurfY + 1,
     vy: 0,
+    dx: 0, // seitlicher Versatz durch Wind
+    vx: 0,
     farbe: GESCHENKFARBEN[z.wuerfe % GESCHENKFARBEN.length],
     t: 0,
   });
@@ -305,17 +364,21 @@ function schritt(dt) {
   ergaenzeHaeuser();
 
   const wx = z.versatz + SPIEL.abwurfX;
+  const wind = windBei(z.versatz);
   for (const g of z.geschenke) {
     g.t += dt;
     if (g.zustand !== 'fall') continue;
     const vorher = g.y + G_HALB;
     g.vy += SPIEL.schwerkraft * dt;
     g.y += g.vy * dt;
+    g.vx += wind * dt;
+    g.dx += g.vx * dt;
     const unten = g.y + G_HALB;
+    const gx = wx + g.dx; // wo das Geschenk gerade über der Strecke ist
 
-    const h = hausBei(wx);
+    const h = hausBei(gx);
     if (h && !h.beliefert) {
-      const dx = wx - (h.x + h.chX);
+      const dx = gx - (h.x + h.chX);
       if (vorher < h.chTop && unten >= h.chTop && Math.abs(dx) <= SPIEL.schornsteinBreite / 2 + toleranz()) {
         treffer(g, h, dx);
         continue;
@@ -323,11 +386,11 @@ function schritt(dt) {
     }
     let flaeche = BODEN;
     if (h) {
-      const xl = wx - h.x;
+      const xl = gx - h.x;
       const imSchornstein = Math.abs(xl - h.chX) <= SPIEL.schornsteinBreite / 2;
       flaeche = imSchornstein ? h.chTop : dachHoehe(h, xl) ?? BODEN;
     }
-    if (unten >= flaeche) daneben(g, h, wx, flaeche);
+    if (unten >= flaeche) daneben(g, h, gx, flaeche);
   }
   z.geschenke = z.geschenke.filter((g) => g.zustand === 'fall' || g.t < 0.8);
 
@@ -337,8 +400,8 @@ function schritt(dt) {
     for (const h of z.haeuser) {
       if (h.gezaehlt || h.x + h.w + UEBERSTAND > wx - G_HALB) continue;
       h.gezaehlt = true;
-      if (!h.beliefert && !h.versucht) {
-        zeigeText(h.x + h.chX, h.chTop - 3, 'vergessen', F.tanne, 3);
+      if (!h.beliefert && !h.versucht && !h.feuer) {
+        zeigeText(h.x + h.chX, h.chTop - 3, 'vergessen', textFarbe(), 3);
         z.sack = Math.max(z.sack - 1, 0);
         z.serie = 0;
         zeigeAnzeige();
@@ -366,13 +429,24 @@ function treffer(g, h, dx) {
   g.t = 0;
   g.wx = h.x + h.chX;
   g.y = h.chTop;
-  if (z.phase !== 'flug') return; // wenn das Futter leer ist, zählt nichts mehr
+  if (z.phase !== 'flug') return; // nach der Landung zählt nichts mehr
+
+  // Kaminfeuer: Geschenk verbrannt, Punkte weg
+  if (h.feuer) {
+    h.verbrannt = true;
+    z.serie = 0;
+    const abzug = Math.min(SPIEL.feuerAbzug, z.punkte);
+    z.punkte -= abzug;
+    zeigeText(g.wx, h.chTop - 5, abzug ? `Heiß! −${abzug}` : 'Heiß!', akzent(), 3.6);
+    zeigeAnzeige();
+    return;
+  }
 
   z.serie += 1;
   z.treffer += 1;
   const voll = Math.abs(dx) <= SPIEL.schornsteinBreite * SPIEL.volltreffer;
   if (voll) z.voll += 1;
-  const punkte = (voll ? 2 : 1) * faktor();
+  const punkte = (voll ? 2 : 1) * faktor() * (h.gold ? SPIEL.goldFaktor : 1);
   z.punkte += punkte;
   z.tempo = Math.min(z.tempo + SPIEL.tempoProTreffer, SPIEL.tempoMax);
   if (h.stapel) {
@@ -383,7 +457,8 @@ function treffer(g, h, dx) {
   }
 
   z.effekte.push({ art: 'funke', wx: g.wx, y: h.chTop - 2, t: 0, dauer: 0.7 });
-  zeigeText(g.wx, h.chTop - 5, voll ? `Volltreffer +${punkte}` : `+${punkte}`, F.rot, voll ? 3.6 : 4.2);
+  const wort = h.gold ? 'Goldstern' : voll ? 'Volltreffer' : '';
+  zeigeText(g.wx, h.chTop - 5, wort ? `${wort} +${punkte}` : `+${punkte}`, akzent(), wort ? 3.6 : 4.2);
   zeigeAnzeige();
 }
 
@@ -397,22 +472,30 @@ function daneben(g, h, wx, flaeche) {
   if (z.phase !== 'flug') return;
 
   // Ein Fehlwurf zählt für das Haus, auf das er gezielt war – das Haus gilt dann nicht mehr als vergessen.
-  const ziel = h && !h.beliefert && !h.gezaehlt
+  const ziel = h && !h.beliefert && !h.gezaehlt && !h.feuer
     ? h
-    : z.haeuser.find((k) => !k.gezaehlt && !k.beliefert && k.x + k.chX >= wx);
+    : z.haeuser.find((k) => !k.gezaehlt && !k.beliefert && !k.feuer && k.x + k.chX >= wx);
   if (ziel) ziel.versucht = true;
 
   // Hinweis zum Lernen: Lag der nächste Schornstein noch vor oder schon hinter dem Schlitten?
   let naechster = null;
   for (const k of z.haeuser) {
-    if (k.beliefert) continue;
+    if (k.beliefert || k.feuer) continue;
     if (!naechster || Math.abs(k.x + k.chX - wx) < Math.abs(naechster.x + naechster.chX - wx)) naechster = k;
   }
   const text = !naechster ? 'daneben' : naechster.x + naechster.chX > wx ? 'zu früh' : 'zu spät';
-  zeigeText(wx, flaeche - 4, text, F.tanne, 3);
+  zeigeText(wx, flaeche - 4, text, textFarbe(), 3);
 
   z.serie = 0;
   zeigeAnzeige();
+}
+
+function akzent() {
+  return B.nacht ? F.senf : F.rot;
+}
+
+function textFarbe() {
+  return B.nacht ? F.schnee : F.tanne;
 }
 
 function zeigeText(wx, y, text, farbe, groesse) {
@@ -455,8 +538,10 @@ function beende() {
   const best = $('ende-best');
   best.classList.toggle('bestwert--neu', neu && z.punkte > 0);
   best.textContent = neu && z.punkte > 0 ? 'Neuer Bestwert für heute!' : `Dein Bestwert heute: ${Math.max(alt, z.punkte)}`;
+  $('ende-rangliste').hidden = true;
   $('ende').hidden = false;
   $('nochmal').focus();
+  meldeRunde({ tag: TAG.tag, punkte: z.punkte, treffer: z.treffer, wuerfe: z.wuerfe, dauer: z.zeit });
 }
 
 // ---------- Anzeige ----------
@@ -734,10 +819,113 @@ function zeichneHaus(h) {
   rundesRechteck(x + h.tuer.x, BODEN - 6.5, 4, 6.5, 0.8);
   ctx.fill();
 
+}
+
+/** Was auch nachts zu sehen ist: Fenster, Schornsteinrand, Stapel, Goldstern, Rauch. */
+function zeichneMarken(h, zeit) {
+  const x = h.x - z.versatz;
+  if (x > masse.sicht + 2 || x + h.w < -2) return;
+  const b = SPIEL.schornsteinBreite;
+  const cx = x + h.chX;
+
+  if (B.nacht) {
+    ctx.fillStyle = F.senf;
+    for (const f of h.fenster) ctx.fillRect(x + f.x, f.y, 3.2, 3.2);
+    // nur ein schwacher Schimmer am Schornsteinrand
+    ctx.globalAlpha = h.beliefert ? 0.9 : 0.35;
+    ctx.fillStyle = h.beliefert ? F.senf : F.frost;
+    ctx.fillRect(cx - b / 2 - 0.6, h.chTop, b + 1.2, 0.6);
+    ctx.globalAlpha = 1;
+  }
+
+  // Kaminfeuer: rote Glut am Rand, Flämmchen und Rauch
+  if (h.feuer) {
+    ctx.fillStyle = F.rot;
+    ctx.fillRect(cx - b / 2 - 0.6, h.chTop, b + 1.2, 1.5);
+    const still = bewegungAus();
+    for (let i = 0; i < 3; i++) {
+      const anteil = still ? i / 3 + 0.15 : (zeit * 0.55 + h.phase + i / 3) % 1;
+      ctx.globalAlpha = 0.8 * (1 - anteil);
+      kreis(cx - anteil * 3 + Math.sin(anteil * 4 + i) * 0.8, h.chTop - 1.5 - anteil * 10, 1.2 + anteil * 1.8,
+        B.nacht ? '#8d9a96' : F.frostDunkel);
+    }
+    ctx.globalAlpha = 1;
+    if (!h.verbrannt) {
+      ctx.fillStyle = F.senf;
+      ctx.beginPath();
+      ctx.moveTo(cx - 1.6, h.chTop);
+      ctx.lineTo(cx - 0.6, h.chTop - 2.2);
+      ctx.lineTo(cx + 0.2, h.chTop);
+      ctx.moveTo(cx + 0.2, h.chTop);
+      ctx.lineTo(cx + 1.2, h.chTop - 1.6);
+      ctx.lineTo(cx + 1.9, h.chTop);
+      ctx.fill();
+    }
+  }
+
   // Geschenkestapel auf dem Dach – wird mitgenommen, sobald der Schornstein getroffen ist
   if (h.stapel && !h.beliefert) zeichneStapel(x + h.stapel.x, h.stapel.y + 0.4, h.stapel.groesse);
 
-  if (h.beliefert) stern(cx, h.chTop - 3.2, 1.6, F.senf);
+  if (h.gold && !h.beliefert) {
+    const wippen = bewegungAus() ? 0 : Math.sin(zeit * 3 + h.phase) * 0.5;
+    stern(cx, h.chTop - 4.5 + wippen, 2.6, F.senf);
+  }
+  if (h.beliefert && !h.feuer) stern(cx, h.chTop - 3.2, 1.6, F.senf);
+}
+
+/** Fähnchen neben dem Schlitten: zeigt Richtung und Stärke des Winds. */
+function zeichneWind() {
+  if (!B.wind) return;
+  const anteil = windBei(z.versatz) / (SPIEL.windStaerke * B.wind); // −1 … 1
+  const x = SPIEL.abwurfX + 24;
+  const y = SPIEL.abwurfY - 1;
+  ctx.strokeStyle = B.nacht ? F.schnee : F.tanne;
+  ctx.lineWidth = 0.45;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y - 7);
+  ctx.stroke();
+  const laenge = (1.2 + Math.abs(anteil) * 5) * Math.sign(anteil || 1) * B.wind;
+  ctx.fillStyle = F.rot;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 7);
+  ctx.lineTo(x + laenge, y - 6 + Math.abs(anteil) * 0.4);
+  ctx.lineTo(x, y - 4.6);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Schneesturm: dichte Flocken vor den Häusern (nur Dekoration)
+const sturmFlocken = Array.from({ length: 150 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: 0.35 + Math.random() * 0.8,
+  v: 0.25 + Math.random() * 0.35,
+}));
+
+function zeichneSturm(dt) {
+  if (!B.sturm) return;
+  // leichter Dunst über allem
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.fillRect(0, masse.himmel, masse.sicht + 2, 102 - masse.himmel);
+  const still = bewegungAus();
+  sturmFlocken.forEach((f, i) => {
+    if (!still) {
+      f.x -= f.v * dt * 0.9;
+      f.y += f.v * dt * 0.5;
+      if (f.x < 0) f.x += 1;
+      if (f.y > 1) f.y -= 1;
+    }
+    // abwechselnd weiß (vor den Häusern) und frostgrau (vor dem hellen Himmel)
+    kreis(f.x * masse.sicht, masse.himmel + f.y * (100 - masse.himmel), f.r, i % 2 ? F.schnee : F.frostDunkel);
+  });
+}
+
+function zeichneMond() {
+  const x = masse.sicht * 0.82;
+  const y = Math.max(masse.himmel + 9, 6);
+  kreis(x, y, 4, '#f4ecd2');
+  kreis(x + 1.8, y - 1, 3.6, '#43524d');
 }
 
 function zeichneHuegel() {
@@ -787,8 +975,10 @@ function zeichneHimmel(zeit) {
 
 function bewegeFlocken(dt) {
   if (bewegungAus()) return;
+  const drift = windBei(z.versatz) / SPIEL.windStaerke;
   for (const f of flocken) {
     f.y += f.v * dt;
+    f.x = (f.x + drift * 0.08 * dt + 1) % 1;
     if (f.y > 1) {
       f.y = 0;
       f.x = Math.random();
@@ -812,7 +1002,7 @@ function zeichneEffekte() {
       const ky = e.sy + (SACK.y - e.sy) * anteil - Math.sin(anteil * Math.PI) * 10;
       zeichneStapel(kx, ky, e.anzahl, 1 - anteil * 0.5);
     } else if (e.art === 'sacktext') {
-      ctx.fillStyle = F.rot;
+      ctx.fillStyle = akzent();
       ctx.font = '600 4.4px Jost, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(e.text, SACK.x, SACK.y - 7 - (still ? 0 : anteil * 3));
@@ -829,7 +1019,7 @@ function zeichneEffekte() {
 function zeichneGeschenke() {
   for (const g of z.geschenke) {
     if (g.zustand === 'fall') {
-      zeichneGeschenk(SPIEL.abwurfX, g.y, g.farbe);
+      zeichneGeschenk(SPIEL.abwurfX + g.dx, g.y, g.farbe);
     } else if (g.zustand === 'rein') {
       const anteil = Math.min(g.t / 0.2, 1);
       if (anteil < 1) zeichneGeschenk(g.wx - z.versatz, g.y + anteil * 2, g.farbe, 1 - anteil);
@@ -842,19 +1032,29 @@ function zeichneGeschenke() {
   }
 }
 
-function zeichne(zeit) {
+function zeichne(zeit, dt) {
   const { dpr, e } = masse;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = F.schnee;
   ctx.fillRect(0, 0, masse.breite, masse.hoehe);
   ctx.setTransform(dpr * e, 0, 0, dpr * e, 0, dpr * masse.oben);
 
-  zeichneHimmel(zeit);
+  if (!B.nacht) zeichneHimmel(zeit);
   zeichneHuegel();
   for (const h of z.haeuser) zeichneHaus(h);
+  if (B.nacht) {
+    // Nacht: alles abdunkeln, dann leuchtet nur noch, was leuchten soll
+    ctx.fillStyle = 'rgba(14, 33, 27, 0.78)';
+    ctx.fillRect(0, masse.himmel, masse.sicht + 2, 102 - masse.himmel);
+    zeichneMond();
+    zeichneHimmel(zeit);
+  }
+  for (const h of z.haeuser) zeichneMarken(h, zeit);
+  zeichneSturm(dt);
 
   zeichneGeschenke();
   zeichneSchlitten(zeit);
+  zeichneWind();
   zeichneEffekte();
 }
 
@@ -876,7 +1076,7 @@ function takt(jetzt) {
     }
   }
   bewegeFlocken(dt);
-  zeichne(deko);
+  zeichne(deko, dt);
   requestAnimationFrame(takt);
 }
 
@@ -915,6 +1115,7 @@ $('buehne').addEventListener('pointerdown', (ereignis) => {
 document.addEventListener('keydown', (ereignis) => {
   const taste = ereignis.key;
   if (taste !== ' ' && taste !== 'Enter' && taste !== 'ArrowDown') return;
+  if (ereignis.target.closest?.('input, select, textarea, button')) return;
   if (z.phase === 'flug') {
     ereignis.preventDefault();
     if (!ereignis.repeat) wirf();
@@ -938,6 +1139,9 @@ function zeigeStartkarte() {
   $('tag-info').textContent = TAG.probe
     ? 'PROBEFLUG · AB 16. DEZEMBER MIT RANGLISTE'
     : `TAG ${nummer} · ${TAG.tag}. DEZEMBER`;
+  $('besonderheit-name').textContent = B.name;
+  $('besonderheit-text').textContent = B.text;
+  document.body.classList.toggle('nacht', Boolean(B.nacht));
   const best = leseBestwert();
   $('start-best').hidden = best === 0;
   $('start-best').textContent = `Dein Bestwert heute: ${best}`;
@@ -948,9 +1152,11 @@ window.addEventListener('resize', () => {
   if (z.phase === 'warten') neueStrecke();
 });
 
-if (TESTMODUS) window.schornstein = { z, SPIEL, wirf };
+if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei };
 
 messe();
 neueStrecke();
 zeigeStartkarte();
+// Gewertet wird nur der heutige Tag. Mit ?test zählt jeder Tag (die Datenbank nimmt das nur im Testbetrieb an).
+richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, wertbar: TAG.heute || TESTMODUS });
 requestAnimationFrame(takt);

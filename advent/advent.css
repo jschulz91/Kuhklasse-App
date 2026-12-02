@@ -178,6 +178,22 @@ body {
   font-weight: 500;
 }
 
+.zum-spiel {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--rot);
+  color: var(--schnee);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.zum-spiel:focus-visible {
+  outline: 3px solid var(--senf);
+  outline-offset: 3px;
+}
+
 .hinweis {
   max-width: 34ch;
   margin-top: 26px;

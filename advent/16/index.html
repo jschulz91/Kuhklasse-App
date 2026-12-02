@@ -30,6 +30,10 @@
       <div class="karte">
         <p class="etikett" id="tag-info">ADVENTSKALENDER</p>
         <h1 class="titel">Schornstein-Post</h1>
+        <p class="besonderheit">
+          <span class="besonderheit__name" id="besonderheit-name"></span>
+          <span id="besonderheit-text"></span>
+        </p>
         <p class="text">Tippe, damit ein Geschenk aus dem Schlitten fällt, und triff die Schornsteine.
           Wirf früh genug, denn die Häuser ziehen weiter.</p>
         <ul class="regeln">
@@ -39,7 +43,10 @@
           <li>Treffer hintereinander zählen mehr, genau in die Mitte doppelt.</li>
           <li>Ist der Sack leer, landet der Schlitten.</li>
         </ul>
-        <button type="button" class="knopf" id="los">Losfliegen</button>
+        <div class="knoepfe">
+          <button type="button" class="knopf" id="los">Losfliegen</button>
+          <button type="button" class="knopf knopf--zweit" data-rangliste hidden>Rangliste</button>
+        </div>
         <p class="klein" id="start-best" hidden></p>
         <p class="klein klein--leise">Am Laptop: Leertaste oder Klick.</p>
       </div>
@@ -53,7 +60,11 @@
         <p class="ergebnis__name">PUNKTE</p>
         <p class="text" id="ende-text"></p>
         <p class="bestwert" id="ende-best"></p>
-        <button type="button" class="knopf" id="nochmal">Nochmal fliegen</button>
+        <p class="ende-rangliste" id="ende-rangliste" aria-live="polite" hidden></p>
+        <div class="knoepfe">
+          <button type="button" class="knopf" id="nochmal">Nochmal fliegen</button>
+          <button type="button" class="knopf knopf--zweit" id="ende-rangliste-knopf" data-rangliste hidden>Rangliste</button>
+        </div>
       </div>
     </div>
 
@@ -63,6 +74,70 @@
         <p class="etikett">PAUSE</p>
         <p class="text">Der Schlitten wartet auf dich.</p>
         <button type="button" class="knopf" id="weiter">Weiterfliegen</button>
+      </div>
+    </div>
+
+    <!-- Rangliste -->
+    <div class="schicht" id="rangliste" hidden>
+      <div class="karte karte--liste" role="dialog" aria-labelledby="rl-titel">
+        <button type="button" class="schliessen" id="rl-schliessen" aria-label="Rangliste schließen">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15"/></svg>
+        </button>
+        <p class="etikett" id="rl-titel">RANGLISTE</p>
+
+        <!-- Eintragen oder Name ändern -->
+        <form class="eintragen" id="eintragen" hidden novalidate>
+          <p class="eintragen__titel">In die Rangliste eintragen</p>
+          <p class="eintragen__klein">Bitte einen freundlichen Namen oder Spitznamen wählen: Die Rangliste
+            sehen alle, auch Kinder. Der Name lässt sich später nicht mehr ändern.</p>
+          <label class="feld">
+            <span>Name</span>
+            <input id="ein-name" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="done">
+          </label>
+          <fieldset class="gruppenwahl">
+            <legend id="ein-gruppe-legende">Gruppe</legend>
+            <label><input type="radio" name="gruppe" value="adventskalender" checked><span>Adventskalender</span></label>
+            <label><input type="radio" name="gruppe" value="kuhklasse"><span>Kuhklasse</span></label>
+            <label><input type="radio" name="gruppe" value="gast"><span>Gast</span></label>
+          </fieldset>
+          <label class="feld" id="ein-nummer-feld">
+            <span>Deine Zahl im Adventskalender (freiwillig)</span>
+            <select id="ein-nummer"><option value="">keine Angabe</option></select>
+          </label>
+          <p class="eintragen__fehler" id="ein-fehler" role="alert"></p>
+          <div class="knoepfe">
+            <button type="submit" class="knopf">Speichern</button>
+          </div>
+          <button type="button" class="textknopf" id="ein-code-zeigen">Ich spiele schon auf einem anderen Gerät</button>
+          <div class="eintragen__code" id="ein-code-bereich" hidden>
+            <label class="feld">
+              <span>Code vom anderen Gerät</span>
+              <input id="ein-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+            <button type="button" class="knopf knopf--zweit" id="ein-code-los">Code einlösen</button>
+          </div>
+          <button type="button" class="textknopf" id="ein-nur-ansehen">Erst mal nur die Rangliste ansehen</button>
+          <p class="eintragen__klein">Gespeichert werden nur Name, Gruppe, Zahl und Punkte.
+            <a href="../../datenschutz.html#advent" target="_blank" rel="noopener">Datenschutz</a></p>
+        </form>
+
+        <div class="ich" id="rl-ich" hidden>
+          <p>Du spielst als <strong id="rl-ich-name"></strong> in der Gruppe <strong id="rl-ich-gruppe"></strong>.</p>
+          <p class="ich__knoepfe">
+            <button type="button" class="textknopf" id="rl-geraet">Auf weiterem Gerät spielen</button>
+          </p>
+          <p class="ich__code" id="rl-code-anzeige" hidden></p>
+        </div>
+
+        <div class="rl-bereich" id="rl-bereich">
+        <div class="chips" id="rl-tage" aria-label="Wertung"></div>
+        <div class="chips" id="rl-gruppen" aria-label="Gruppe"></div>
+        <p class="rl-hinweis" id="rl-hinweis"></p>
+        <div class="liste__kopf" aria-hidden="true">
+          <span>Platz</span><span>Name</span><span id="rl-kopf-punkte">Punkte</span>
+        </div>
+        <ol class="liste" id="rl-liste"></ol>
+        </div>
       </div>
     </div>
   </div>

@@ -254,6 +254,406 @@ button {
   color: var(--rot);
 }
 
+/* ---------- Knöpfe nebeneinander ---------- */
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.knoepfe .knopf {
+  margin-top: 0;
+}
+
+.knopf--zweit {
+  background: var(--schnee);
+  color: var(--rot);
+  box-shadow: inset 0 0 0 2px var(--rot);
+}
+
+.textknopf {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--tanne);
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ende-rangliste {
+  margin-top: 10px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+/* ---------- Ranglisten-Fenster ---------- */
+
+.karte--liste {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  height: min(100%, 680px);
+  padding: 20px 16px 12px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.karte--liste > .etikett {
+  text-align: center;
+}
+
+.schliessen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.schliessen svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--tanne);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.schliessen:focus-visible,
+.chip:focus-visible,
+.textknopf:focus-visible {
+  outline: 3px solid var(--senf);
+  outline-offset: 2px;
+}
+
+.karte--kompakt {
+  height: auto;
+  max-height: 100%;
+}
+
+.rl-bereich {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Eintragen */
+.eintragen {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--frost);
+}
+
+.eintragen__titel {
+  font-weight: 600;
+  color: var(--rot);
+}
+
+.feld {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.feld input,
+.feld select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--schnee);
+  border-radius: 8px;
+  background: var(--schnee);
+  color: var(--tanne);
+  font: inherit;
+  font-size: 1rem; /* ab 16px zoomt iOS nicht hinein */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.feld input:focus,
+.feld select:focus {
+  outline: none;
+  border-color: var(--senf);
+}
+
+.gruppenwahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.gruppenwahl legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.gruppenwahl input {
+  position: absolute;
+  opacity: 0;
+}
+
+.gruppenwahl span {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--schnee);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.gruppenwahl input:checked + span {
+  background: var(--tanne);
+  color: var(--schnee);
+}
+
+.gruppenwahl input:focus-visible + span {
+  outline: 3px solid var(--senf);
+  outline-offset: 2px;
+}
+
+.eintragen__fehler {
+  min-height: 1.2em;
+  margin-top: 8px;
+  color: var(--rot);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.eintragen .knoepfe {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.eintragen .textknopf {
+  margin-top: 8px;
+}
+
+.eintragen__code {
+  margin-top: 4px;
+}
+
+.eintragen__code .knopf {
+  margin-top: 10px;
+}
+
+.eintragen__klein {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.eintragen__klein a {
+  color: inherit;
+}
+
+/* Wer bin ich */
+.ich {
+  flex-shrink: 0;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--frost);
+  font-size: 0.92rem;
+}
+
+.ich small {
+  opacity: 0.75;
+}
+
+.ich__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.ich__code {
+  margin-top: 6px;
+  font-size: 0.88rem;
+}
+
+.ich__code strong {
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  color: var(--rot);
+}
+
+/* Auswahl: Gesamt / Tage und Gruppen */
+.chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chips + .chips {
+  margin-top: 8px;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--frost);
+  color: var(--tanne);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.chip--klein {
+  padding: 5px 11px;
+  font-size: 0.82rem;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--rot);
+  color: var(--schnee);
+}
+
+.chip--klein[aria-pressed="true"] {
+  background: var(--tanne);
+}
+
+.rl-hinweis {
+  flex-shrink: 0;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* Liste */
+.liste__kopf {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr auto;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 10px;
+  padding: 0 6px 6px;
+  border-bottom: 2px solid var(--frost);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.liste {
+  flex: 1;
+  min-height: 80px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.zeile {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--frost);
+}
+
+.zeile--ich {
+  border-radius: 8px;
+  background: #fbf1dc;
+}
+
+.zeile__platz {
+  font-weight: 600;
+  color: var(--rot);
+  font-variant-numeric: tabular-nums;
+}
+
+.zeile__name {
+  display: grid;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.zeile__gruppe {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.zeile__punkte {
+  display: grid;
+  justify-items: end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zeile__punkte small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.liste__leer {
+  padding: 18px 4px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* Besonderheit des Tages */
+.besonderheit {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--frost);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.besonderheit__name {
+  display: block;
+  font-weight: 600;
+  color: var(--rot);
+}
+
+/* Nacht: Anzeige hell auf dunklem Himmel */
+body.nacht {
+  background: #2c3d37;
+}
+
+body.nacht .anzeige .etikett {
+  color: var(--schnee);
+}
+
+body.nacht .anzeige__zahl {
+  color: var(--senf);
+}
+
+body.nacht .schicht {
+  background: rgba(14, 33, 27, 0.35);
+}
+
 /* Kleine Bildschirme quer (Handy im Querformat) */
 @media (max-height: 460px) {
   .karte {
@@ -270,4 +670,13 @@ button {
     margin-top: 12px;
     padding: 10px 26px;
   }
+}
+
+/* Ranglisten-Fenster liegt über Start- oder Endkarte: Hintergrund deckender */
+#rangliste {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+body.nacht #rangliste {
+  background: rgba(14, 33, 27, 0.8);
 }
