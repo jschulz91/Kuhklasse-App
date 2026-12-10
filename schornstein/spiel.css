@@ -769,3 +769,56 @@ body.nacht .ort__nr {
     animation-timing-function: steps(1, end);
   }
 }
+
+/* ---------- Ton an/aus ---------- */
+
+.tonknopf {
+  position: absolute;
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(36, 72, 58, 0.25);
+}
+
+.tonknopf svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--tanne);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tonknopf__lautsprecher {
+  fill: var(--tanne);
+}
+
+.tonknopf[aria-pressed="true"] .tonknopf__aus,
+.tonknopf[aria-pressed="false"] .tonknopf__wellen {
+  display: none;
+}
+
+.tonknopf:focus-visible {
+  outline: 3px solid var(--senf);
+  outline-offset: 2px;
+}
+
+body.nacht .tonknopf {
+  background: rgba(14, 33, 27, 0.7);
+}
+
+body.nacht .tonknopf svg {
+  stroke: var(--schnee);
+}
+
+body.nacht .tonknopf__lautsprecher {
+  fill: var(--schnee);
+}

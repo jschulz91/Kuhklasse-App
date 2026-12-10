@@ -8,6 +8,7 @@
 // Die Häuserreihe hängt nur vom Datum ab – am selben Tag fliegen alle dieselbe Strecke.
 
 import { meldeRunde, richteRanglisteEin } from './rangliste.js';
+import { ton, wecke, schalte, istAn, halteAn, laufWeiter } from './klang.js';
 
 // ---------- Anpassen ----------
 
@@ -501,6 +502,7 @@ function wirf() {
     farbe: GESCHENKFARBEN[z.wuerfe % GESCHENKFARBEN.length],
     t: 0,
   });
+  ton.wurf();
 }
 
 function toleranz() {
@@ -556,7 +558,10 @@ function schritt(dt) {
     if (b.art !== 'schild' || b.erreicht || b.x > wx) continue;
     b.erreicht = true;
     z.ort = b.name;
-    if (z.phase === 'flug') zeigeOrt(b);
+    if (z.phase === 'flug') {
+      zeigeOrt(b);
+      ton.ort();
+    }
   }
 
   // Ein Haus, das ganz am Schlitten vorbei ist und nichts bekommen hat, ist vergessen –
@@ -567,6 +572,7 @@ function schritt(dt) {
       h.gezaehlt = true;
       if (!h.beliefert && !h.versucht && !h.feuer) {
         zeigeText(h.x + h.chX, h.chTop - 3, 'vergessen', textFarbe(), 3);
+        ton.vergessen();
         z.sack = Math.max(z.sack - 1, 0);
         z.serie = 0;
         zeigeAnzeige();
@@ -601,6 +607,7 @@ function fangeWunschstern(g) {
     z.effekte.push({ art: 'funke', wx: st.wx, y: sy, t: 0, dauer: 0.9 });
     z.effekte.push({ art: 'sacktext', text: `+${SPIEL.wunschsternGeschenke}`, t: 0, dauer: 1.1 });
     zeigeText(st.wx, sy - 4, 'Wunschstern!', akzent(), 3.6);
+    ton.wunschstern();
     zeigeAnzeige();
   }
 }
@@ -625,6 +632,7 @@ function treffer(g, h, dx) {
     const abzug = Math.min(SPIEL.feuerAbzug, z.punkte);
     z.punkte -= abzug;
     zeigeText(g.wx, h.chTop - 5, abzug ? `Heiß! −${abzug}` : 'Heiß!', akzent(), 3.6);
+    ton.heiss();
     zeigeAnzeige();
     return;
   }
@@ -641,7 +649,10 @@ function treffer(g, h, dx) {
     z.stapel += 1;
     z.effekte.push({ art: 'stapel', sx: h.x + h.stapel.x - z.versatz, sy: h.stapel.y, anzahl: h.stapel.groesse, t: 0, dauer: 0.7 });
     z.effekte.push({ art: 'sacktext', text: `+${h.stapel.groesse}`, t: 0, dauer: 1.1 });
+    ton.stapel();
   }
+  ton.treffer(z.serie, voll);
+  if (h.gold) ton.gold();
 
   z.effekte.push({ art: 'funke', wx: g.wx, y: h.chTop - 2, t: 0, dauer: 0.7 });
   const wort = h.gold ? 'Goldstern' : voll ? 'Volltreffer' : '';
@@ -675,6 +686,7 @@ function daneben(g, h, wx, flaeche) {
   }
   const text = !naechster ? 'daneben' : naechster.x + naechster.chX > wx ? 'zu früh' : 'zu spät';
   zeigeText(wx, flaeche - 4, text, textFarbe(), 3);
+  ton.daneben();
 
   z.serie = 0;
   zeigeAnzeige();
@@ -730,6 +742,7 @@ function beende() {
   const alt = leseBestwert();
   const neu = z.punkte > alt;
   if (neu) merkeBestwert(z.punkte);
+  ton.landung(neu && z.punkte > 0);
 
   $('ende-punkte').textContent = String(z.punkte);
   const geschenke = z.treffer === 1 ? '1 Geschenk' : `${z.treffer} Geschenke`;
@@ -1817,6 +1830,7 @@ function pausiere() {
   if (z.phase !== 'flug' && z.phase !== 'auslauf') return;
   z.vorPause = z.phase;
   z.phase = 'pause';
+  halteAn();
   $('pause').hidden = false;
   $('weiter').focus();
 }
@@ -1825,16 +1839,37 @@ function setzeFort() {
   if (z.phase !== 'pause') return;
   z.phase = z.vorPause;
   rest = 0;
+  laufWeiter();
   $('pause').hidden = true;
   if (document.activeElement) document.activeElement.blur();
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pausiere();
+  if (document.hidden) {
+    pausiere();
+    halteAn();
+  } else if (z.phase !== 'pause') {
+    laufWeiter();
+  }
 });
 window.addEventListener('blur', pausiere);
 
 // ---------- Eingabe ----------
+
+// Ton geht erst nach dem ersten Tipp (so wollen es die Browser).
+document.addEventListener('pointerdown', wecke, true);
+document.addEventListener('keydown', wecke, true);
+
+function zeigeTonKnopf() {
+  const knopf = $('ton');
+  knopf.setAttribute('aria-pressed', String(istAn()));
+  knopf.setAttribute('aria-label', istAn() ? 'Ton ausschalten' : 'Ton einschalten');
+}
+$('ton').addEventListener('click', () => {
+  schalte();
+  zeigeTonKnopf();
+});
+zeigeTonKnopf();
 
 $('buehne').addEventListener('pointerdown', (ereignis) => {
   if (ereignis.target.closest('button, .karte')) return;
