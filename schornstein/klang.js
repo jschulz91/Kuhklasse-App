@@ -1,4 +1,5 @@
-// Klang für die Schornstein-Post: leise Spieluhr-Musik und kurze Geräusche.
+// Klang für die Schornstein-Post: leise Flöten-Musik und kurze Geräusche.
+// Die Musik liegt tief und klingt weich, die Geräusche sind hohe Glöckchen – so mischen sie sich nicht.
 // Alles wird im Browser erzeugt (Web Audio), es gibt keine Audiodateien.
 // Die Lieder sind alte, gemeinfreie Weihnachtslieder.
 //
@@ -8,8 +9,9 @@
 // ---------- Anpassen ----------
 
 const LAUT = {
-  musik: 0.22, // Spieluhr-Musik, bewusst leise
+  musik: 0.3, // Flöten-Musik, bewusst leise
   geraeusche: 0.5,
+  ducken: 0.4, // bei einem Geräusch wird die Musik kurz auf diesen Anteil leiser
 };
 const SPEICHER = 'schornstein-ton';
 
@@ -73,7 +75,8 @@ function lies(text) {
 
 for (const lied of LIEDER) {
   lied.stimmen = [
-    { noten: lies(lied.melodie), art: 'spieluhr' },
+    // Die Melodie klingt eine Oktave tiefer als notiert, unterhalb der Glöckchen-Geräusche.
+    { noten: lies(lied.melodie).map((n) => ({ ...n, f: n.f / 2 })), art: 'floete' },
     { noten: lies(lied.bass), art: 'bass' },
   ];
 }
@@ -83,6 +86,7 @@ for (const lied of LIEDER) {
 let ctx = null;
 let haupt; // alles läuft hier durch (an/aus)
 let musikBus;
+let ducker; // macht die Musik leiser, während ein Geräusch klingt
 let geraeuschBus;
 let rauschen; // ein Stück weißes Rauschen für Wind, Plopp und Zischen
 let an = true;
@@ -102,7 +106,9 @@ function baue() {
   haupt.gain.value = an ? 1 : 0;
   haupt.connect(ctx.destination);
 
-  // Musik mit einem leisen Echo, damit die Spieluhr nach Raum klingt
+  // Musik mit einem leisen, dumpfen Echo, damit sie nach Raum klingt
+  ducker = ctx.createGain();
+  ducker.connect(haupt);
   musikBus = ctx.createGain();
   musikBus.gain.value = LAUT.musik;
   const echo = ctx.createDelay(1);
@@ -111,13 +117,14 @@ function baue() {
   rueck.gain.value = 0.28;
   const echoFilter = ctx.createBiquadFilter();
   echoFilter.type = 'lowpass';
-  echoFilter.frequency.value = 2400;
-  musikBus.connect(haupt);
+  echoFilter.frequency.value = 1400;
+  rueck.gain.value = 0.22;
+  musikBus.connect(ducker);
   musikBus.connect(echo);
   echo.connect(echoFilter);
   echoFilter.connect(rueck);
   rueck.connect(echo);
-  rueck.connect(haupt);
+  rueck.connect(ducker);
 
   geraeuschBus = ctx.createGain();
   geraeuschBus.gain.value = LAUT.geraeusche;
@@ -236,6 +243,45 @@ function spieluhr(ziel, f, t, laut = 1, nachklang = 1.4) {
   }
 }
 
+/** Weicher Flötenton für die Melodie: sanft an, hält die Note, leichtes Vibrato, ohne helle Obertöne. */
+function floete(ziel, f, t, dauer) {
+  const halten = Math.max(dauer * 0.9, 0.12);
+  const ende = t + halten + 0.25;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1500;
+  const huelle = ctx.createGain();
+  huelle.gain.setValueAtTime(0, t);
+  huelle.gain.linearRampToValueAtTime(0.42, t + 0.05);
+  huelle.gain.setTargetAtTime(0.32, t + 0.05, 0.15);
+  huelle.gain.setValueAtTime(0.32, t + halten);
+  huelle.gain.exponentialRampToValueAtTime(0.001, ende);
+  filter.connect(huelle);
+  huelle.connect(ziel);
+
+  const vibrato = ctx.createOscillator();
+  vibrato.frequency.value = 5;
+  const tiefe = ctx.createGain();
+  tiefe.gain.setValueAtTime(0, t);
+  tiefe.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(halten, 0.4));
+  vibrato.connect(tiefe);
+  vibrato.start(t);
+  vibrato.stop(ende);
+
+  for (const [faktor, anteil, form] of [[1, 1, 'sine'], [2, 0.12, 'sine'], [1, 0.18, 'triangle']]) {
+    const o = ctx.createOscillator();
+    o.type = form;
+    o.frequency.value = f * faktor;
+    tiefe.connect(o.frequency);
+    const g = ctx.createGain();
+    g.gain.value = anteil;
+    o.connect(g);
+    g.connect(filter);
+    o.start(t);
+    o.stop(ende + 0.05);
+  }
+}
+
 /** Weicher, tiefer Ton unter der Melodie. */
 function bass(ziel, f, t, dauer) {
   const o = ctx.createOscillator();
@@ -324,7 +370,7 @@ function plane() {
       const n = s.noten[s.i];
       const dauer = n.dauer * lied.schlag;
       if (n.f && s.t > ctx.currentTime - 0.05) {
-        if (s.art === 'spieluhr') spieluhr(musikBus, n.f, s.t, 1, Math.min(1.6, 0.5 + dauer * 1.5));
+        if (s.art === 'floete') floete(musikBus, n.f, s.t, dauer);
         else bass(musikBus, n.f, s.t, dauer);
       }
       s.t += dauer;
@@ -345,7 +391,13 @@ function plane() {
 const TREFFER_TOENE = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7'];
 
 function bereit() {
-  return ctx && ctx.state === 'running' && an;
+  if (!ctx || ctx.state !== 'running' || !an) return false;
+  // Musik kurz leiser, damit das Geräusch frei klingt
+  const jetzt = ctx.currentTime;
+  ducker.gain.cancelScheduledValues(jetzt);
+  ducker.gain.setTargetAtTime(LAUT.ducken, jetzt, 0.02);
+  ducker.gain.setTargetAtTime(1, jetzt + 0.35, 0.3);
+  return true;
 }
 
 export const ton = {
