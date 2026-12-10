@@ -1857,8 +1857,9 @@ window.addEventListener('blur', pausiere);
 // ---------- Eingabe ----------
 
 // Ton geht erst nach dem ersten Tipp (so wollen es die Browser).
-document.addEventListener('pointerdown', wecke, true);
-document.addEventListener('keydown', wecke, true);
+for (const art of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  document.addEventListener(art, wecke, true);
+}
 
 function zeigeTonKnopf() {
   const knopf = $('ton');

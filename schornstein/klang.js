@@ -130,10 +130,18 @@ function baue() {
   return true;
 }
 
-/** Beim ersten Tipp aufrufen: Browser erlauben Ton erst danach. */
+/** Bei jedem Tipp aufrufen, bis der Ton läuft: Browser erlauben Ton erst danach.
+ *  Safari auf dem iPhone gibt den Ton erst beim Loslassen frei (touchend/click), nicht beim Berühren. */
 export function wecke() {
   if (!ctx && !baue()) return;
-  if (!angehalten && ctx.state !== 'running') ctx.resume();
+  if (!angehalten && ctx.state !== 'running') {
+    // Ein winziger stiller Ton im selben Tipp schaltet Safari den Ton frei.
+    const stumm = ctx.createBufferSource();
+    stumm.buffer = ctx.createBuffer(1, 1, 22050);
+    stumm.connect(ctx.destination);
+    stumm.start(0);
+    ctx.resume().catch(() => {});
+  }
   if (!musik.laeuft) starteMusik();
 }
 
