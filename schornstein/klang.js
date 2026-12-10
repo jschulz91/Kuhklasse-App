@@ -134,6 +134,7 @@ function baue() {
  *  Safari auf dem iPhone gibt den Ton erst beim Loslassen frei (touchend/click), nicht beim Berühren. */
 export function wecke() {
   if (!ctx && !baue()) return;
+  wiedergabeModus();
   if (!angehalten && ctx.state !== 'running') {
     // Ein winziger stiller Ton im selben Tipp schaltet Safari den Ton frei.
     const stumm = ctx.createBufferSource();
@@ -143,6 +144,42 @@ export function wecke() {
     ctx.resume().catch(() => {});
   }
   if (!musik.laeuft) starteMusik();
+}
+
+// iPhone: Ton aus Webseiten gilt sonst als „Umgebung“ und ist stumm, solange das Telefon auf lautlos
+// steht. Als „Wiedergabe“ (wie ein Video) ist er hörbar. Neuere iOS-Versionen können das direkt;
+// sonst hilft ein stilles <audio>, das in Schleife läuft und die Wiedergabe-Einstellung mitbringt.
+let stillesAudio = null;
+
+function stilleWav() {
+  const proben = 4410; // 0,1 s bei 44,1 kHz, 8 Bit Mono
+  const daten = new Uint8Array(44 + proben);
+  const v = new DataView(daten.buffer);
+  const text = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); v.setUint32(4, 36 + proben, true); text(8, 'WAVE');
+  text(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 44100, true); v.setUint32(28, 44100, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  text(36, 'data'); v.setUint32(40, proben, true);
+  daten.fill(128, 44); // 8-Bit-Stille liegt bei 128
+  return URL.createObjectURL(new Blob([daten], { type: 'audio/wav' }));
+}
+
+function wiedergabeModus() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  } catch {
+    // ältere Browser kennen das nicht
+  }
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return;
+  if (!an || angehalten) return;
+  if (!stillesAudio) {
+    stillesAudio = document.createElement('audio');
+    stillesAudio.src = stilleWav();
+    stillesAudio.loop = true;
+    stillesAudio.setAttribute('playsinline', '');
+    stillesAudio.setAttribute('x-webkit-airplay', 'deny');
+  }
+  if (stillesAudio.paused) stillesAudio.play().catch(() => {});
 }
 
 export function istAn() {
@@ -156,7 +193,9 @@ export function schalte(neu = !an) {
   } catch {
     // dann eben nur für diesen Besuch
   }
+  if (!an && stillesAudio) stillesAudio.pause();
   if (!ctx) return an;
+  if (an) wiedergabeModus();
   haupt.gain.cancelScheduledValues(ctx.currentTime);
   haupt.gain.setTargetAtTime(an ? 1 : 0, ctx.currentTime, 0.05);
   return an;
@@ -165,12 +204,14 @@ export function schalte(neu = !an) {
 /** Pause im Spiel oder Seite versteckt: alles anhalten, auch die Musik. */
 export function halteAn() {
   angehalten = true;
+  if (stillesAudio) stillesAudio.pause();
   if (ctx && ctx.state === 'running') ctx.suspend();
 }
 
 export function laufWeiter() {
   angehalten = false;
-  if (ctx && ctx.state !== 'running') ctx.resume();
+  if (ctx) wiedergabeModus();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 
 // ---------- Instrumente ----------
