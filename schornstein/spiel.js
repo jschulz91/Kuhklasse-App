@@ -501,6 +501,8 @@ function wirf() {
     dx: 0, // seitlicher Versatz durch Wind
     vx: 0,
     farbe: GESCHENKFARBEN[z.wuerfe % GESCHENKFARBEN.length],
+    taumel: z.wuerfe * 1.7, // nur fürs Aussehen: jedes Geschenk taumelt etwas anders
+    spur: [], // Glitzerspur beim Fallen (Bildschirm-Einheiten)
     t: 0,
   });
   ton.wurf();
@@ -656,6 +658,7 @@ function treffer(g, h, dx) {
   if (h.gold) ton.gold();
 
   z.effekte.push({ art: 'funke', wx: g.wx, y: h.chTop - 2, t: 0, dauer: 0.7 });
+  sternwolke(g.wx, h.chTop - 1, voll ? 9 : 5, h.gold || voll);
   const wort = h.gold ? 'Goldstern' : voll ? 'Volltreffer' : '';
   zeigeText(g.wx, h.chTop - 5, wort ? `${wort} +${punkte}` : `+${punkte}`, akzent(), wort ? 3.6 : 4.2);
   zeigeAnzeige();
@@ -687,10 +690,34 @@ function daneben(g, h, wx, flaeche) {
   }
   const text = !naechster ? 'daneben' : naechster.x + naechster.chX > wx ? 'zu früh' : 'zu spät';
   zeigeText(wx, flaeche - 4, text, textFarbe(), 3);
+  schneewolke(wx, flaeche);
   ton.daneben();
 
   z.serie = 0;
   zeigeAnzeige();
+}
+
+/** Kleine Sterne, die aus dem Schornstein steigen. Zufall nur fürs Aussehen (nicht der Strecken-Zufall). */
+function sternwolke(wx, y, anzahl, gross) {
+  for (let i = 0; i < anzahl; i++) {
+    const winkel = -Math.PI / 2 + (i / (anzahl - 1 || 1) - 0.5) * 2.2 + (Math.random() - 0.5) * 0.3;
+    const tempo = (gross ? 16 : 12) * (0.7 + Math.random() * 0.5);
+    z.effekte.push({
+      art: 'sternchen', wx, y, vx: Math.cos(winkel) * tempo, vy: Math.sin(winkel) * tempo,
+      r: (gross ? 1.5 : 1.15) * (0.7 + Math.random() * 0.5), farbe: i % 3 === 2 ? F.rot : F.senf, t: 0, dauer: 0.8,
+    });
+  }
+}
+
+/** Ein Geschenk plumpst in den Schnee: weiße Wölkchen. */
+function schneewolke(wx, y) {
+  for (let i = 0; i < 6; i++) {
+    const seite = (i / 5 - 0.5) * 2;
+    z.effekte.push({
+      art: 'schnee', wx: wx + seite * 1.2, y: y - 0.3, vx: seite * 8, vy: -4 - Math.random() * 5,
+      r: 0.8 + Math.random() * 0.6, t: 0, dauer: 0.55,
+    });
+  }
 }
 
 function akzent() {
@@ -1178,23 +1205,32 @@ function zeichneHaus(h, zeit) {
 
   // Schornstein: sitzt auf dem Dach, unten der Dachschräge folgend
   const links = cx - b / 2;
+  // Beim Treffer hüpft der Schornstein kurz (nur fürs Auge, die Trefferhöhe bleibt gleich)
+  const seitTreffer = h.beliefertZeit != null && !h.feuer ? z.zeit - h.beliefertZeit : 9;
+  const hopp = seitTreffer < 0.35 && !bewegungAus() ? -Math.sin((seitTreffer / 0.35) * Math.PI) * 1.3 : 0;
+  const oben = h.chTop + hopp;
   const rechts = cx + b / 2;
   ctx.fillStyle = h.farbe === F.holz ? F.rot : F.holz;
   ctx.beginPath();
-  ctx.moveTo(links, h.chTop + 1);
-  ctx.lineTo(rechts, h.chTop + 1);
+  ctx.moveTo(links, oben + 1);
+  ctx.lineTo(rechts, oben + 1);
   ctx.lineTo(rechts, dachHoehe(h, rechts - x) + 0.6);
   ctx.lineTo(links, dachHoehe(h, links - x) + 0.6);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = h.beliefert ? F.senf : F.tanne;
-  ctx.fillRect(links - 0.6, h.chTop, b + 1.2, 1.5);
+  ctx.fillRect(links - 0.6, oben, b + 1.2, 1.5);
 
   // Fenster und Tür
   const fensterFarbe = h.farbe === F.senf ? F.schnee : F.senf;
   ctx.fillStyle = fensterFarbe;
   for (const f of h.fenster) ctx.fillRect(x + f.x, f.y, 3.2, 3.2);
   if (!B.nacht) zeichneFensterInhalt(h, x);
+  // Nach einem Treffer gehen im Haus kurz alle Lichter an
+  if (seitTreffer < 0.9) {
+    ctx.fillStyle = `rgba(255, 226, 140, ${0.75 * (1 - seitTreffer / 0.9)})`;
+    for (const f of h.fenster) ctx.fillRect(x + f.x - 0.5, f.y - 0.5, 4.2, 4.2);
+  }
   ctx.fillStyle = h.farbe === F.holz ? F.tanne : F.holz;
   rundesRechteck(x + h.tuer.x, BODEN - 6.5, 4, 6.5, 0.8);
   ctx.fill();
@@ -1731,7 +1767,22 @@ function zeichneEffekte() {
     const anteil = e.t / e.dauer;
     const x = e.wx - z.versatz;
     ctx.globalAlpha = 1 - anteil * anteil;
-    if (e.art === 'funke') {
+    if (e.art === 'sternchen' || e.art === 'schnee') {
+      const t = still ? 0 : e.t;
+      const ex = x + e.vx * t;
+      const ey = e.y + e.vy * t + (e.art === 'schnee' ? 22 : 10) * t * t;
+      if (e.art === 'sternchen') {
+        stern(ex, ey, e.r * (1 - anteil * 0.4), e.farbe);
+      } else {
+        const rr = e.r * (1 + anteil);
+        kreis(ex, ey, rr, F.schnee);
+        ctx.strokeStyle = F.frostDunkel;
+        ctx.lineWidth = 0.2;
+        ctx.beginPath();
+        ctx.arc(ex, ey, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (e.art === 'funke') {
       const r = 1.2 + anteil * 2.4;
       stern(x, e.y - (still ? 0 : anteil * 4), r, F.senf);
     } else if (e.art === 'stapel') {
@@ -1749,17 +1800,43 @@ function zeichneEffekte() {
   ctx.globalAlpha = 1;
 }
 
+const G_ZEICHNEN = 1.25; // Geschenke etwas größer zeichnen, als sie für Treffer zählen
+
+/** Glitzerspur: wo das Geschenk gerade war, bleiben kurz kleine Punkte stehen. */
+function zeichneSpur(g) {
+  const jetzt = deko;
+  g.spur = g.spur.filter((p) => jetzt - p.t < 0.3);
+  for (const p of g.spur) {
+    const a = 1 - (jetzt - p.t) / 0.3;
+    ctx.globalAlpha = a * 0.8;
+    kreis(p.x, p.y, 0.25 + 0.45 * a, B.nacht ? F.senf : F.frostDunkel);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function zeichneGeschenke() {
+  const still = bewegungAus();
   for (const g of z.geschenke) {
+    zeichneSpur(g);
     if (g.zustand === 'fall') {
-      zeichneGeschenk(SPIEL.abwurfX + g.dx, g.y, g.farbe);
+      const x = SPIEL.abwurfX + g.dx;
+      const letzte = g.spur[g.spur.length - 1];
+      if (!still && (!letzte || Math.hypot(letzte.x - x, letzte.y - g.y) > 1.1)) g.spur.push({ x, y: g.y - 1, t: deko });
+      const drehung = still ? 0 : Math.sin(g.t * 11 + g.taumel) * 0.3;
+      zeichneGeschenk(x, g.y, g.farbe, G_ZEICHNEN, drehung);
     } else if (g.zustand === 'rein') {
       const anteil = Math.min(g.t / 0.2, 1);
-      if (anteil < 1) zeichneGeschenk(g.wx - z.versatz, g.y + anteil * 2, g.farbe, 1 - anteil);
+      if (anteil < 1) zeichneGeschenk(g.wx - z.versatz, g.y + anteil * 2, g.farbe, G_ZEICHNEN * (1 - anteil));
     } else {
       const anteil = Math.min(g.t / 0.8, 1);
+      // Im Schnee hopst es einmal kurz auf, auf dem Dach rutscht es zur Seite herunter
+      const hops = g.seite === 0 && !still ? Math.max(0, Math.sin((g.t / 0.3) * Math.PI)) * 1.4 * (g.t < 0.3 ? 1 : 0) : 0;
       ctx.globalAlpha = 1 - anteil;
-      zeichneGeschenk(g.wx - z.versatz + g.seite * anteil * 4, g.y + anteil * 1.5, g.farbe, 1, g.seite * anteil * 1.2);
+      zeichneGeschenk(
+        g.wx - z.versatz + g.seite * anteil * 4,
+        g.y + anteil * 1.5 - hops - (G_ZEICHNEN - 1) * G_HALB,
+        g.farbe, G_ZEICHNEN, g.seite * anteil * 1.2,
+      );
       ctx.globalAlpha = 1;
     }
   }
