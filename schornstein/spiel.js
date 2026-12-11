@@ -506,6 +506,7 @@ function wirf() {
     t: 0,
   });
   ton.wurf();
+  geste('wurf');
 }
 
 function toleranz() {
@@ -636,6 +637,7 @@ function treffer(g, h, dx) {
     z.punkte -= abzug;
     zeigeText(g.wx, h.chTop - 5, abzug ? `Heiß! −${abzug}` : 'Heiß!', akzent(), 3.6);
     ton.heiss();
+    geste('heiss');
     zeigeAnzeige();
     return;
   }
@@ -655,6 +657,7 @@ function treffer(g, h, dx) {
     ton.stapel();
   }
   ton.treffer(z.serie, voll);
+  if (voll || h.gold) geste('jubel');
   if (h.gold) ton.gold();
 
   z.effekte.push({ art: 'funke', wx: g.wx, y: h.chTop - 2, t: 0, dauer: 0.7 });
@@ -692,6 +695,7 @@ function daneben(g, h, wx, flaeche) {
   zeigeText(wx, flaeche - 4, text, textFarbe(), 3);
   schneewolke(wx, flaeche);
   ton.daneben();
+  geste('kratzen');
 
   z.serie = 0;
   zeigeAnzeige();
@@ -902,7 +906,43 @@ const GESPANN = [
   { dx: 38, dy: 0, farbe: F.holz }, // ab ×3
   { dx: 35, dy: -5.5, farbe: F.holzDunkel }, // ab ×4
 ];
-const anim = { rentiere: 1, sack: SPIEL.sackStart, lauf: 0 };
+const anim = { rentiere: 1, sack: SPIEL.sackStart, lauf: 0, geste: null };
+
+// Gesten des Weihnachtsmanns: Dauer in Sekunden. Ein Wurf unterbricht Jubel oder Kopfkratzen nicht.
+const GESTEN = { wurf: 0.3, jubel: 0.9, kratzen: 0.8, heiss: 0.7 };
+
+function geste(art) {
+  if (art === 'wurf' && anim.geste && anim.geste.art !== 'wurf' && deko - anim.geste.start < GESTEN[anim.geste.art]) return;
+  anim.geste = { art, start: deko };
+}
+
+/** Armwinkel (um die Schulter, negativ = nach oben) und Hüpfen für die laufende Geste. */
+function gestenHaltung(still) {
+  const g = anim.geste;
+  if (!g) return { arm: 0, hops: 0, kopf: 0 };
+  const t = deko - g.start;
+  const dauer = GESTEN[g.art];
+  if (t >= dauer) {
+    anim.geste = null;
+    return { arm: 0, hops: 0, kopf: 0 };
+  }
+  const a = t / dauer;
+  // weich hinein und wieder heraus
+  const huelle = Math.min(a / 0.2, 1, (1 - a) / 0.25);
+  const wackeln = (frequenz, staerke) => (still ? 0 : Math.sin(t * frequenz) * staerke);
+  switch (g.art) {
+    case 'wurf': // kurz nach unten schwingen, als würde er das Geschenk herausreichen
+      return { arm: Math.sin(a * Math.PI) * 0.35, hops: 0, kopf: Math.sin(a * Math.PI) * 0.06 };
+    case 'jubel': // Arm hoch, hüpfen
+      return { arm: -1.2 * huelle + wackeln(16, 0.2) * huelle, hops: still ? 0 : -Math.abs(Math.sin(t * 11)) * 2.2 * huelle, kopf: -0.08 * huelle };
+    case 'kratzen': // Hand an die Mütze, Kopf schief
+      return { arm: -1.79 * huelle + wackeln(24, 0.12) * huelle, hops: 0, kopf: 0.14 * huelle };
+    case 'heiss': // Hand ausschütteln
+      return { arm: -0.5 * huelle + wackeln(30, 0.35) * huelle, hops: 0, kopf: 0 };
+    default:
+      return { arm: 0, hops: 0, kopf: 0 };
+  }
+}
 
 function zielRentiere() {
   return Math.min(faktor(), GESPANN.length);
@@ -1058,20 +1098,46 @@ function zeichneSchlitten(zeit, dt = 0) {
   }
   ctx.globalAlpha = 1;
 
-  // Zügel
+  // Haltung des Weihnachtsmanns: Der Arm dreht sich um die Schulter, die Hand hält die Zügel
+  const haltung = gestenHaltung(still);
+  const SCHULTER = { x: 44, y: 17 };
+  const cw = Math.cos(haltung.arm);
+  const sw = Math.sin(haltung.arm);
+  const handX = SCHULTER.x + (58 - SCHULTER.x) * cw - (23 - SCHULTER.y) * sw;
+  const handY = SCHULTER.y + (58 - SCHULTER.x) * sw + (23 - SCHULTER.y) * cw + haltung.hops;
+
+  // Zügel (hängen locker durch, wenn die Hand oben ist)
   ctx.strokeStyle = F.tanne;
   ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.moveTo(58, 23);
-  ctx.quadraticCurveTo(85, 30, 111, 26);
+  ctx.moveTo(handX, handY);
+  ctx.quadraticCurveTo(85, 30 + Math.max(0, 23 - handY) * 0.5, 111, 26);
   ctx.stroke();
 
   // Sack und Weihnachtsmann
   zeichneSack();
+  ctx.save();
+  ctx.translate(0, haltung.hops);
   ctx.fillStyle = F.rot;
   ctx.fill(P.koerper);
-  ctx.fill(P.arm);
-  kreis(58, 23, 2.6, F.tanne);
+  const armZeichnen = () => {
+    ctx.save();
+    ctx.translate(SCHULTER.x, SCHULTER.y);
+    ctx.rotate(haltung.arm);
+    ctx.translate(-SCHULTER.x, -SCHULTER.y);
+    ctx.fillStyle = F.rot;
+    ctx.fill(P.arm);
+    ctx.restore();
+    kreis(handX, handY - haltung.hops, 2.6, F.tanne);
+  };
+  // Erhobener Arm liegt vor dem Kopf, sonst dahinter
+  const armVorn = haltung.arm < -0.8;
+  if (!armVorn) armZeichnen();
+  ctx.save();
+  // Kopf mit Mütze neigt sich je nach Geste
+  ctx.translate(41, 11);
+  ctx.rotate(haltung.kopf);
+  ctx.translate(-41, -11);
   kreis(41, 6, 6, F.haut);
   ctx.fillStyle = F.schnee;
   ctx.strokeStyle = F.frostDunkel;
@@ -1090,6 +1156,9 @@ function zeichneSchlitten(zeit, dt = 0) {
   ctx.beginPath();
   ctx.arc(29, -4.5, 2.6, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.restore();
+  if (armVorn) armZeichnen();
+  ctx.restore();
 
   // Schlitten
   ctx.fillStyle = F.rot;
@@ -2153,7 +2222,7 @@ window.addEventListener('resize', () => {
   if (z.phase === 'warten') neueStrecke();
 });
 
-if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei, himmel };
+if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei, himmel, geste };
 
 messe();
 neueStrecke();
