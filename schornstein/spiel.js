@@ -118,6 +118,7 @@ const F = {
   frost: '#dde7ec',
   frostDunkel: '#c7d3da',
   holz: '#7a5a3a',
+  holzDunkel: '#5e4630', // Rentiere in der hinteren Reihe
   haut: '#f1d3bf',
 };
 const HAUSFARBEN = [F.rot, F.tanne, F.holz, F.senf];
@@ -866,35 +867,153 @@ function stern(x, y, r, farbe) {
   ctx.fill();
 }
 
-function zeichneSchlitten(zeit) {
+// Gespann: Je höher der Serien-Faktor, desto mehr Rentiere ziehen (bis zu vier, in zwei Paaren).
+// Versatz in Schlitten-Einheiten; das hintere Tier jedes Paars ist etwas dunkler und versetzt.
+const GESPANN = [
+  { dx: 0, dy: 0, farbe: F.holz }, // immer da
+  { dx: -3, dy: -5.5, farbe: F.holzDunkel }, // ab ×2
+  { dx: 38, dy: 0, farbe: F.holz }, // ab ×3
+  { dx: 35, dy: -5.5, farbe: F.holzDunkel }, // ab ×4
+];
+const anim = { rentiere: 1, sack: SPIEL.sackStart, lauf: 0 };
+
+function zielRentiere() {
+  return Math.min(faktor(), GESPANN.length);
+}
+
+/** Ein Bein aus Ober- und Unterschenkel, Winkel von senkrecht unten aus (positiv = nach vorn). */
+function bein(hx, hy, oben, unten) {
+  const kx = hx + Math.sin(oben) * 6;
+  const ky = hy + Math.cos(oben) * 6;
+  ctx.moveTo(hx, hy);
+  ctx.lineTo(kx, ky);
+  ctx.lineTo(kx + Math.sin(unten) * 4.5, ky + Math.cos(unten) * 4.5);
+}
+
+/** Ein Rentier im Galopp. lauf: Phase 0…1 des Galoppsprungs, null = stehende Flugpose. */
+function zeichneRentier(farbe, lauf, gold) {
+  let hopsen = 0;
+  ctx.strokeStyle = farbe;
+  ctx.lineWidth = 2.6;
+  if (lauf === null) {
+    ctx.stroke(P.beine);
+  } else {
+    const w = lauf * Math.PI * 2;
+    hopsen = Math.sin(w) * 0.9;
+    ctx.beginPath();
+    // [Hüfte x, vorn?, Versatz im Galopp]
+    for (const [hx, vorn, versatz] of [[100, false, 0], [104, false, 0.5], [108, true, 2.4], [113, true, 2.9]]) {
+      const a = Math.sin(w + versatz);
+      const oben = (vorn ? 0.45 : -0.45) + a * 0.6;
+      const knick = Math.max(0, Math.sin(w + versatz + 0.9)) * 0.9;
+      bein(hx, 31 + hopsen * 0.5, oben, vorn ? oben - knick : oben + knick);
+    }
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(0, hopsen);
+  ctx.fillStyle = farbe;
+  rundesRechteck(94, 22, 25, 10, 5);
+  ctx.fill();
+  // Kopf nickt im Galopp leicht mit
+  ctx.translate(117, 27);
+  ctx.rotate(lauf === null ? 0 : Math.sin(lauf * Math.PI * 2 + 1) * 0.06);
+  ctx.translate(-117, -27);
+  ctx.fill(P.hals);
+  ctx.beginPath();
+  ctx.ellipse(121, 12, 4.8, 3.6, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  kreis(125.6, 13.6, 2.5, farbe);
+  kreis(127.8, 13, 1.1, F.tanne);
+  kreis(121.5, 10.8, 0.85, F.tanne);
+  ctx.strokeStyle = F.tanne;
+  ctx.lineWidth = 1.3;
+  ctx.stroke(P.geweih);
+  ctx.restore();
+  kreis(93.5, 23.5 + hopsen, 2.2, F.schnee);
+  ctx.fillStyle = gold ? F.senf : F.rot;
+  ctx.fillRect(110, 21.5 + hopsen, 3, 11);
+}
+
+/** Der Sack wächst mit den Geschenken darin und hängt fast leer schlaff herunter. */
+function zeichneSack() {
+  const f = Math.min(Math.max(anim.sack / SPIEL.sackMax, 0), 1);
+  const sx = 0.7 + 0.55 * f;
+  const sy = f <= 0.5 ? 0.35 + 1.3 * f : 1 + 0.8 * (f - 0.5);
+  const oben = 30 - 22 * sy; // Oberkante des Sacks
+  // Ist der Sack gut gefüllt, schauen oben Geschenke heraus.
+  if (anim.sack >= 7) geschenkImSack(14, oben + 1.5, -0.25, [F.senf, F.rot]);
+  if (anim.sack >= 13) geschenkImSack(22.5, oben + 0.5, 0.2, [F.tanne, F.senf]);
+  ctx.save();
+  ctx.translate(19, 30);
+  ctx.scale(sx, sy);
+  ctx.translate(-19, -30);
+  ctx.fillStyle = F.holz;
+  ctx.fill(P.sack);
+  ctx.fillStyle = F.tanne;
+  ctx.fillRect(16.5, 6.5, 7, 3);
+  ctx.restore();
+}
+
+function geschenkImSack(x, y, drehung, [farbe, band]) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(drehung);
+  ctx.fillStyle = farbe;
+  ctx.fillRect(-3.2, -3.2, 6.4, 6.4);
+  ctx.fillStyle = band;
+  ctx.fillRect(-0.7, -3.2, 1.4, 6.4);
+  ctx.fillRect(-3.2, -0.7, 6.4, 1.4);
+  ctx.restore();
+}
+
+function zeichneSchlitten(zeit, dt = 0) {
   const s = SCHLITTEN_MASS;
-  const wippen = bewegungAus() ? 0 : Math.sin(zeit * 2.2) * 0.5;
+  const still = bewegungAus();
+  const wippen = still ? 0 : Math.sin(zeit * 2.2) * 0.5;
+
+  // Rentiere kommen dazu oder fliegen davon, der Sack füllt sich: sanft statt sprunghaft
+  const ziel = zielRentiere();
+  if (still) anim.rentiere = ziel;
+  else if (anim.rentiere < ziel) anim.rentiere = Math.min(anim.rentiere + dt * 2.5, ziel);
+  else anim.rentiere = Math.max(anim.rentiere - dt * 2, ziel);
+  anim.sack = still ? z.sack : anim.sack + (z.sack - anim.sack) * Math.min(dt * 8, 1);
+  // Galopp: schneller, je schneller der Schlitten fliegt
+  if (z.phase !== 'pause') anim.lauf = (anim.lauf + dt * (0.9 + z.tempo / 22)) % 1;
+
   ctx.save();
   ctx.translate(SPIEL.abwurfX - SCHLITTEN_ABWURF.x * s, SPIEL.abwurfY - SCHLITTEN_ABWURF.y * s + wippen);
   ctx.scale(s, s);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Rentier
-  ctx.strokeStyle = F.holz;
-  ctx.lineWidth = 2.6;
-  ctx.stroke(P.beine);
-  ctx.fillStyle = F.holz;
-  rundesRechteck(94, 22, 25, 10, 5);
-  ctx.fill();
-  ctx.fill(P.hals);
-  ctx.beginPath();
-  ctx.ellipse(121, 12, 4.8, 3.6, -0.2, 0, Math.PI * 2);
-  ctx.fill();
-  kreis(125.6, 13.6, 2.5, F.holz);
-  kreis(127.8, 13, 1.1, F.tanne);
-  kreis(121.5, 10.8, 0.85, F.tanne);
-  kreis(93.5, 23.5, 2.2, F.schnee);
-  ctx.strokeStyle = F.tanne;
-  ctx.lineWidth = 1.3;
-  ctx.stroke(P.geweih);
-  ctx.fillStyle = F.rot;
-  ctx.fillRect(110, 21.5, 3, 11);
+  // Rentiere: erst die hintere Reihe, dann die vordere; Zügel dazwischen
+  const gold = faktor() >= SPIEL.faktorMax;
+  const sichtbar = GESPANN.map((_, i) => (i === 0 ? 1 : Math.min(Math.max(anim.rentiere - i, 0), 1)));
+  const reihenfolge = [1, 3, 0, 2];
+  for (const i of reihenfolge) {
+    const v = sichtbar[i];
+    if (v <= 0) continue;
+    const r = GESPANN[i];
+    if (i === 2) {
+      // Leine vom ersten zum vorderen Paar
+      ctx.globalAlpha = v;
+      ctx.strokeStyle = F.tanne;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(113, 26);
+      ctx.quadraticCurveTo(122, 30, 111 + r.dx - (1 - v) * 14, 26 - (1 - v) * 10);
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.globalAlpha = v;
+    // Neue Rentiere fliegen von hinten oben heran, gehende fliegen dorthin davon
+    ctx.translate(r.dx - (1 - v) * 14, r.dy - (1 - v) * 10);
+    // Jedes Tier springt etwas versetzt
+    zeichneRentier(r.farbe, still ? null : (anim.lauf + i * 0.17) % 1, gold);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
 
   // Zügel
   ctx.strokeStyle = F.tanne;
@@ -905,10 +1024,7 @@ function zeichneSchlitten(zeit) {
   ctx.stroke();
 
   // Sack und Weihnachtsmann
-  ctx.fillStyle = F.holz;
-  ctx.fill(P.sack);
-  ctx.fillStyle = F.tanne;
-  ctx.fillRect(16.5, 6.5, 7, 3);
+  zeichneSack();
   ctx.fillStyle = F.rot;
   ctx.fill(P.koerper);
   ctx.fill(P.arm);
@@ -1661,7 +1777,7 @@ function zeichne(zeit, dt) {
   zeichneSturm(dt);
 
   zeichneGeschenke();
-  zeichneSchlitten(zeit);
+  zeichneSchlitten(zeit, dt);
   zeichneWind(zeit);
   zeichneEffekte();
 }
