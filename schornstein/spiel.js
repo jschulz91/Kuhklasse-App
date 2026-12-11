@@ -924,7 +924,8 @@ function zeichneRentier(farbe, lauf, gold) {
   ctx.ellipse(121, 12, 4.8, 3.6, -0.2, 0, Math.PI * 2);
   ctx.fill();
   kreis(125.6, 13.6, 2.5, farbe);
-  kreis(127.8, 13, 1.1, F.tanne);
+  if (B.nacht) leuchtnase(127.8, 13, lauf);
+  else kreis(127.8, 13, 1.1, F.tanne);
   kreis(121.5, 10.8, 0.85, F.tanne);
   ctx.strokeStyle = F.tanne;
   ctx.lineWidth = 1.3;
@@ -933,6 +934,21 @@ function zeichneRentier(farbe, lauf, gold) {
   kreis(93.5, 23.5 + hopsen, 2.2, F.schnee);
   ctx.fillStyle = gold ? F.senf : F.rot;
   ctx.fillRect(110, 21.5 + hopsen, 3, 11);
+}
+
+/** Nachts leuchten die Rentiernasen rot und weisen den Weg; sie pulsieren sanft. */
+function leuchtnase(x, y, lauf) {
+  const puls = lauf === null ? 1 : 0.85 + 0.15 * Math.sin(deko * 3.2);
+  const schein = ctx.createRadialGradient(x, y, 0, x, y, 12 * puls);
+  schein.addColorStop(0, 'rgba(255, 96, 72, 0.75)');
+  schein.addColorStop(0.35, 'rgba(255, 80, 60, 0.28)');
+  schein.addColorStop(1, 'rgba(255, 80, 60, 0)');
+  ctx.fillStyle = schein;
+  ctx.beginPath();
+  ctx.arc(x, y, 12 * puls, 0, Math.PI * 2);
+  ctx.fill();
+  kreis(x, y, 1.9, '#e8503c');
+  kreis(x - 0.6, y - 0.6, 0.6, 'rgba(255, 255, 255, 0.85)');
 }
 
 /** Der Sack wächst mit den Geschenken darin und hängt fast leer schlaff herunter. */
