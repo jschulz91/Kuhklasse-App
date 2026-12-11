@@ -119,7 +119,7 @@ async function sende(runde) {
   });
   const alt = lies(SPEICHER.ausstehend);
   if (alt && alt.tag === runde.tag && alt.punkte <= runde.punkte) schreib(SPEICHER.ausstehend, null);
-  return antwort; // { bestwert, platz, von }
+  return antwort; // { bestwert, platz, von, naechster_punkte, naechster_platz }
 }
 
 /** Ausstehendes Ergebnis nachholen. Gibt die Antwort zurück oder null. */
@@ -145,6 +145,15 @@ function zeigeStatus(text) {
   feld.hidden = !text;
 }
 
+/** „Platz 5 von 23 · Noch 12 Punkte bis Platz 4“ (der Abstand nur, wenn die Datenbank ihn liefert). */
+function platzText({ platz, von, bestwert, naechster_punkte: naechster, naechster_platz: naechsterPlatz }) {
+  const text = `In der Rangliste heute: Platz ${platz} von ${von}`;
+  if (platz === 1) return von > 1 ? `${text} – ganz vorn!` : text;
+  if (naechster == null || bestwert == null) return text;
+  const fehlt = naechster - bestwert;
+  return `${text} · Noch ${fehlt} ${fehlt === 1 ? 'Punkt' : 'Punkte'} bis Platz ${naechsterPlatz}`;
+}
+
 /** Vom Spiel nach jeder Runde aufgerufen. */
 export async function meldeRunde(runde) {
   if (!eingeschaltet) return;
@@ -161,7 +170,7 @@ export async function meldeRunde(runde) {
   zeigeStatus('Wird an die Rangliste gesendet …');
   try {
     const antwort = await sende(runde);
-    zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
+    zeigeStatus(platzText(antwort));
   } catch (fehler) {
     if (fehler.message === 'unbekannt') {
       merkeProfil(null);
@@ -169,6 +178,8 @@ export async function meldeRunde(runde) {
       zeigeStatus('Bitte trag dich noch einmal in die Rangliste ein.');
     } else if (fehler.message === 'zu_schnell') {
       zeigeStatus('');
+    } else if (fehler.message === 'unplausibel') {
+      zeigeStatus('Diese Runde konnte nicht gewertet werden.');
     } else {
       merkeAusstehend(runde);
       zeigeStatus('Die Rangliste ist gerade nicht erreichbar. Dein Bestwert wird später nachgeholt.');
@@ -271,6 +282,16 @@ async function ladeListe() {
     liste.innerHTML = '';
     if (!daten.length) liste.innerHTML = '<li class="liste__leer">Noch keine Ergebnisse.</li>';
     for (const eintrag of daten) liste.append(zeile(eintrag, gesamt));
+    // Zur eigenen Zeile springen, damit man sich in einer langen Liste nicht suchen muss
+    // (nur die Liste selbst scrollen, nicht die Karte drumherum)
+    const ich = liste.querySelector('.zeile--ich');
+    if (ich) {
+      const l = liste.getBoundingClientRect();
+      const z = ich.getBoundingClientRect();
+      liste.scrollTop += z.top - l.top - (l.height - z.height) / 2;
+    } else {
+      liste.scrollTop = 0;
+    }
   } catch {
     if (nummer !== ladeNummer) return;
     liste.innerHTML = '<li class="liste__leer">Die Rangliste ist gerade nicht erreichbar.</li>';
@@ -333,7 +354,7 @@ async function nachAnmeldung(neu) {
   $('eintragen').hidden = true;
   zeigeIch();
   const antwort = await holeNach();
-  if (antwort) zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
+  if (antwort) zeigeStatus(platzText(antwort));
   $('ende-rangliste-knopf').textContent = 'Rangliste';
   zeigeListe(true);
 }
