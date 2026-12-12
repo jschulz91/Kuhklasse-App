@@ -10,7 +10,7 @@ export const ANLAUT_AUSWAHL = ['M', 'L', 'T', 'S', 'R', 'N', 'F', 'H', 'W', 'D',
 
 const ANLAUT = /^[A-ZÄÖÜ][a-zäöüß]{0,2}$/;
 const SILBE = /^[A-Za-zÄÖÜäöüß]{1,6}$/;
-const MAX_EINTRAEGE = 100;
+const MAX_EINTRAEGE = 200;
 
 /** Felder für den Set-Editor. Typ "liste": durch Komma oder Leerzeichen getrennt. */
 export const felder = [

@@ -1,0 +1,38 @@
+{
+  "spiel": "kuhmaschine",
+  "jahr": 2026,
+  "kw": 50,
+  "titel": "Leseblatt 7: Dd",
+  "daten": {
+    "anlaute": ["L", "M", "S", "T", "N", "D"],
+    "vokale": ["a", "o", "i", "e"],
+    "silben": [
+      "Ma", "Mo", "Mi", "Me", "La", "Lo", "Li", "Le", "Sa", "So", "Si", "Se",
+      "Ta", "To", "Ti", "Te", "Na", "No", "Ni", "Ne", "Da", "Do", "Di", "De"
+    ],
+    "woerter": [
+      "Li-sa", "La-den", "Di-no", "Man-deln", "O-ma", "I-mo", "Ma-mi", "le-sen",
+      "Na-men", "Do-se", "En-de", "A-na-nas", "To-ma-ten", "Do-sen", "Lin-sen", "Sa-lat",
+      "al-le", "Me-lo-nen", "Tan-te", "Da-na", "es-sen", "An-ton", "Me-lo-ne", "Son-ne",
+      "Ma-ma", "Tan-ne", "Ni-na", "I-sa", "E-nes", "An-na", "sol-len", "En-te",
+      "ma-len", "Le-o-na", "Ne-na", "Ni-no", "Len-ni", "mes-sen", "Le-na-lo-ni", "En-an-in-te",
+      "Sa-lo-me", "Sa-la-te", "Lot-te", "E-mil", "sam-melt", "al-te", "Tas-sen", "Le-o",
+      "Lis-ten", "E-sel", "Tas-te", "Lis-te", "Ses-sel", "Sa-la-mi", "Mat-tis", "O-mas",
+      "Em-ma", "li-la", "O-mi", "A-mi", "Lo-la", "La-mas", "Mi-lo", "Si-mi",
+      "Li-mo", "Li-li", "Si-ma", "Si-la-mi-so", "So-ma-si", "Mi-sa-mi-la", "La-mi-so-mi", "Mi-la",
+      "Mi-mi", "Li-lo", "Ma-la", "A-li", "Mi-la-mo-mi", "O-la-la-lo", "Mi-am-al-la", "Mo-mo",
+      "La-ma", "Mo-la", "A-mo", "Lo-lo-mo", "La-ma-la", "Ma-lo-ma", "Mo-lo-la", "A-la-lo"
+    ],
+    "flugsilben": [
+      "do", "di", "de", "da", "ti", "ta", "to", "te", "so", "si", "se", "sa",
+      "del", "ma", "im", "in", "om", "on", "am", "an", "at", "la", "li", "lo",
+      "no", "mo", "me", "em", "es", "et", "man", "na", "le", "al", "den", "das",
+      "sol", "ton", "nat", "tan", "tel", "las", "nes", "sen", "nan", "sal", "tin", "lan",
+      "nas", "ne", "nim", "lon", "ana", "len", "nal", "nos", "ans", "ins", "ina", "min",
+      "nel", "sin", "mi", "ol", "il", "ot", "el", "it", "set", "ses", "Ta", "To",
+      "Ti", "Sa", "So", "Si", "Mo", "Ma", "Mi", "La", "Lo", "Li", "As", "Ot",
+      "Im", "alt", "mos", "ist", "lat", "Ast", "Tim", "als", "los", "lam", "mol", "som",
+      "til", "Am", "Is", "os", "Al", "is", "Om", "Ol"
+    ]
+  }
+}
