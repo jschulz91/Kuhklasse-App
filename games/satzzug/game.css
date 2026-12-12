@@ -388,13 +388,34 @@ body[data-lesekuh="aus"] .lesekuh {
   margin-bottom: clamp(16px, 3vh, 32px);
 }
 
+/* Mitte: Haken und Co. – rechts: Pfeil für die Kuh. Wird es eng, rückt die Mitte nach links
+   statt unter den Pfeil zu rutschen. */
 .knoepfe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  /* so hoch wie der große Knopf, auch wenn gerade keiner zu sehen ist (Ankunft) */
+  min-height: clamp(104px, 12vw, 136px);
+}
+
+.knoepfe__mitte {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(24px, 5vw, 64px);
-  /* so hoch wie der große Knopf, auch wenn gerade keiner zu sehen ist (Ankunft) */
-  min-height: clamp(104px, 12vw, 136px);
+}
+
+.rund-knopf--weiter {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* letztes Wort erreicht */
+.rund-knopf--weiter[data-ende] {
+  opacity: 0.35;
 }
 
 .rund-knopf {
@@ -489,6 +510,26 @@ body[data-lesekuh="aus"] .lesekuh {
 
   .ankunft__zug {
     width: clamp(170px, 46vw, 340px);
+  }
+}
+
+/* sehr schmal (kleine Handys): Knöpfe etwas kleiner, damit der Pfeil daneben passt */
+@media (max-width: 380px) {
+  .knoepfe {
+    column-gap: 8px;
+    min-height: 92px;
+  }
+
+  .knoepfe__mitte {
+    gap: 14px;
+  }
+
+  .rund-knopf--gross {
+    width: 92px;
+  }
+
+  .rund-knopf--klein {
+    width: 64px;
   }
 }
 

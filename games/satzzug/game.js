@@ -56,6 +56,7 @@ const dom = {
   stimmt: $('stimmt'),
   quatsch: $('quatsch'),
   neueRunde: $('neue-runde'),
+  weiter: $('weiter'),
   woche: $('woche'),
   wocheInfo: $('woche-info'),
   wocheFehler: $('woche-fehler'),
@@ -196,6 +197,7 @@ function setzeKuh({ huepfen }) {
   lesekuh.style.left = `${ziel.offsetLeft + kasten.offsetLeft + kasten.offsetWidth / 2}px`;
   lesekuh.style.top = `${ziel.offsetTop + kasten.offsetTop}px`;
   if (huepfen) spiele(lesekuh, 'huepft');
+  aktualisiereWeiter();
 }
 
 /** Kurze Bewegung einmal abspielen (z. B. hüpfen). */
@@ -206,6 +208,14 @@ function spiele(element, klasse) {
   element.classList.add(klasse);
   element.addEventListener('animationend', () => element.classList.remove(klasse), { once: true });
 }
+
+dom.weiter.addEventListener('click', () => {
+  if (zustand.unterwegs || einst.get('lesekuh') !== 'an') return;
+  const anzahl = dom.zug.querySelectorAll('.wagen').length;
+  if (zustand.wort >= anzahl - 1) return;
+  zustand.wort += 1;
+  setzeKuh({ huepfen: true });
+});
 
 dom.zug.addEventListener('click', (ereignis) => {
   if (zustand.unterwegs || einst.get('lesekuh') !== 'an') return;
@@ -276,6 +286,15 @@ function setzeKnoepfe() {
   dom.quatsch.hidden = !fahrbereit || !stimmtModus;
   dom.neueRunde.hidden = !zustand.angekommen || zustand.unterwegs;
   for (const knopf of [dom.gelesen, dom.nochmal, dom.stimmt, dom.quatsch]) knopf.disabled = zustand.unterwegs;
+  dom.weiter.hidden = !fahrbereit || einst.get('lesekuh') !== 'an';
+  aktualisiereWeiter();
+}
+
+/** Pfeil „Kuh weiter“: am letzten Wort blass, bis der nächste Satz kommt. */
+function aktualisiereWeiter() {
+  const amEnde = zustand.wort >= dom.zug.querySelectorAll('.wagen').length - 1;
+  dom.weiter.toggleAttribute('data-ende', amEnde);
+  dom.weiter.disabled = zustand.unterwegs || amEnde;
 }
 
 async function zugKommt() {
@@ -497,6 +516,7 @@ function wendeLesehilfeAn() {
   document.body.dataset.silben = einst.get('silben');
   document.body.dataset.lesekuh = einst.get('lesekuh');
   passeGroesseAn();
+  setzeKnoepfe();
 }
 
 function richteElternEin() {

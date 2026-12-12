@@ -34,7 +34,8 @@ wartet schon.
 
 Zum Lesen ganzer Sätze: Eine kleine Lok bringt einen Satz vom Leseblatt, jedes Wort fährt
 auf einem eigenen Wagen, mit Silbenabstand wie auf dem Blatt. Oben auf dem Zug sitzt eine kleine
-Kuh. Tippt das Kind ein Wort an, hüpft die Kuh dorthin, so kann es beim Lesen mitzeigen.
+Kuh. Mit dem Pfeil unten rechts hüpft sie ein Wort weiter, oder das Kind tippt ein Wort direkt
+an. So kann es beim Lesen mitzeigen.
 Merkwörter wie „der“ sind hohl geschrieben wie auf dem Blatt.
 
 Es gibt zwei Spielarten:

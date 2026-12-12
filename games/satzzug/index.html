@@ -97,54 +97,64 @@
     </svg>
 
     <div class="knoepfe">
-      <!-- Vorlesen: gelesen, der Satz zählt -->
-      <button type="button" class="rund-knopf rund-knopf--gross" id="gelesen" aria-label="Gelesen, nächster Satz">
-        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <path class="f-wiese strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
-          <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
-          <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
-        </svg>
-      </button>
+      <div class="knoepfe__mitte">
+        <!-- Vorlesen: gelesen, der Satz zählt -->
+        <button type="button" class="rund-knopf rund-knopf--gross" id="gelesen" aria-label="Gelesen, nächster Satz">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path class="f-wiese strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+            <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
+            <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
+          </svg>
+        </button>
 
-      <!-- Vorlesen: nochmal, der Satz kommt später wieder und zählt nicht -->
-      <button type="button" class="rund-knopf rund-knopf--klein" id="nochmal" aria-label="Nochmal, Satz kommt später wieder">
-        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <path class="f-creme strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
-          <path fill="none" stroke="var(--fleck)" stroke-width="7" stroke-linecap="round" d="M82,44 A26,26 0 1 0 86,66"/>
-          <path class="f-fleck" d="M76,30 L92,44 L72,50 Z"/>
-        </svg>
-      </button>
+        <!-- Vorlesen: nochmal, der Satz kommt später wieder und zählt nicht -->
+        <button type="button" class="rund-knopf rund-knopf--klein" id="nochmal" aria-label="Nochmal, Satz kommt später wieder">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path class="f-creme strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+            <path fill="none" stroke="var(--fleck)" stroke-width="7" stroke-linecap="round" d="M82,44 A26,26 0 1 0 86,66"/>
+            <path class="f-fleck" d="M76,30 L92,44 L72,50 Z"/>
+          </svg>
+        </button>
 
-      <!-- Stimmt das? Das Kind entscheidet selbst -->
-      <button type="button" class="rund-knopf rund-knopf--gross" id="stimmt" aria-label="Stimmt" hidden>
-        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <path class="f-wiese strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
-          <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
-          <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
-        </svg>
-      </button>
+        <!-- Stimmt das? Das Kind entscheidet selbst -->
+        <button type="button" class="rund-knopf rund-knopf--gross" id="stimmt" aria-label="Stimmt" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path class="f-wiese strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+            <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
+            <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M35,62 L52,79 L86,42"/>
+          </svg>
+        </button>
 
-      <button type="button" class="rund-knopf rund-knopf--gross" id="quatsch" aria-label="Quatsch, stimmt nicht" hidden>
-        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <path class="f-himmel strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
-          <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" d="M40,40 L80,80 M80,40 L40,80"/>
-          <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" d="M40,40 L80,80 M80,40 L40,80"/>
-        </svg>
-      </button>
+        <button type="button" class="rund-knopf rund-knopf--gross" id="quatsch" aria-label="Quatsch, stimmt nicht" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path class="f-himmel strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+            <path fill="none" stroke="var(--fleck)" stroke-width="20" stroke-linecap="round" d="M40,40 L80,80 M80,40 L40,80"/>
+            <path fill="none" stroke="var(--creme)" stroke-width="13" stroke-linecap="round" d="M40,40 L80,80 M80,40 L40,80"/>
+          </svg>
+        </button>
 
-      <!-- nach der Ankunft -->
-      <button type="button" class="rund-knopf rund-knopf--gross" id="neue-runde" aria-label="Noch eine Runde fahren" hidden>
+        <!-- nach der Ankunft -->
+        <button type="button" class="rund-knopf rund-knopf--gross" id="neue-runde" aria-label="Noch eine Runde fahren" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path class="f-himmel strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+            <g class="strich">
+              <path class="f-wiese" d="M50,56 L82,56 C88,56 91,60 91,65 C91,70 88,74 82,74 L50,74 Z"/>
+              <path class="f-wiese" d="M30,40 L52,40 L52,74 L30,74 Z"/>
+              <path class="f-creme" d="M26,40 C26,36 28,34 32,34 L50,34 C54,34 56,36 56,40 Z"/>
+              <path class="f-fleck" d="M71,56 L72,46 L84,46 L82,56 Z"/>
+              <circle class="f-fleck" cx="40" cy="78" r="8"/>
+              <circle class="f-fleck" cx="66" cy="80" r="6"/>
+              <circle class="f-fleck" cx="82" cy="80" r="6"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <!-- unten rechts: die Kuh hüpft ein Wort weiter -->
+      <button type="button" class="rund-knopf rund-knopf--klein rund-knopf--weiter" id="weiter" aria-label="Kuh ein Wort weiter" hidden>
         <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <path class="f-himmel strich" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
-          <g class="strich">
-            <path class="f-wiese" d="M50,56 L82,56 C88,56 91,60 91,65 C91,70 88,74 82,74 L50,74 Z"/>
-            <path class="f-wiese" d="M30,40 L52,40 L52,74 L30,74 Z"/>
-            <path class="f-creme" d="M26,40 C26,36 28,34 32,34 L50,34 C54,34 56,36 56,40 Z"/>
-            <path class="f-fleck" d="M71,56 L72,46 L84,46 L82,56 Z"/>
-            <circle class="f-fleck" cx="40" cy="78" r="8"/>
-            <circle class="f-fleck" cx="66" cy="80" r="6"/>
-            <circle class="f-fleck" cx="82" cy="80" r="6"/>
-          </g>
+          <path class="strich" style="fill: var(--wiese-hell)" d="M60,6 C90,5 115,28 114,60 C114,90 90,115 60,114 C29,115 6,91 6,60 C6,29 30,6 60,6 Z"/>
+          <path fill="none" stroke="var(--fleck)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M32,60 L84,60 M64,39 L86,60 L64,81"/>
         </svg>
       </button>
     </div>
@@ -200,8 +210,8 @@
     <section class="eltern__abschnitt">
       <h3>So geht der Satzzug</h3>
       <p class="hinweis">Ein Zug bringt einen Satz vom Leseblatt, jedes Wort fährt auf einem eigenen Wagen.
-        Oben auf dem Zug sitzt eine kleine Kuh. Tippt das Kind ein Wort an, hüpft die Kuh dorthin.
-        So kann es beim Lesen mitzeigen wie mit dem Finger.</p>
+        Oben auf dem Zug sitzt eine kleine Kuh. Mit dem Pfeil unten rechts hüpft sie ein Wort weiter,
+        oder das Kind tippt ein Wort direkt an. So kann es beim Lesen mitzeigen wie mit dem Finger.</p>
       <p class="hinweis"><strong>Vorlesen:</strong> Das Kind liest den Satz laut vor, danach tippen Sie auf den grünen Haken.
         Klappt es noch nicht, tippen Sie auf den Pfeil im Kreis. Der Satz kommt dann etwas später noch einmal.</p>
       <p class="hinweis"><strong>Stimmt das?</strong> Zwischen den Sätzen vom Blatt kommen Quatschsätze.

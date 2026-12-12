@@ -131,6 +131,10 @@ voreingestellt. „Stimmt das?“ braucht zusätzlich `quatschsaetze`, sonst lä
 - **Stimmt das?** Sätze und Quatschsätze werden gemischt, höchstens zwei derselben Sorte
   hintereinander. Falsch: Die gewählte Antwort wackelt, die richtige wird umrandet, der Satz
   kommt drei Sätze später wieder.
+- Lesekuh: Der Pfeil unten rechts (`#weiter`) setzt sie ein Wort weiter, ein Tipp auf einen Wagen
+  setzt sie direkt dorthin. Am letzten Wort ist der Pfeil blass. Ist die Kuh im Elternbereich aus,
+  fehlt auch der Pfeil. Die Knopfreihe ist ein Raster mit drei Spalten (Mitte: Haken usw., rechts:
+  Pfeil), damit sich auf schmalen Handys nichts überdeckt.
 - Die Schriftgröße passt `passeGroesseAn()` in `games/satzzug/game.js` an den Platz an: so groß wie
   möglich, der ganze Zug muss auf die Strecke passen. Alle Maße im Zug sind in `em`.
 - Die Sätze zerlegt `zerlegeSatz()` aus `games/kuhmaschine/schema.js` (dort wird auch geprüft).
