@@ -403,7 +403,9 @@ async function zeigeCode() {
     stark.textContent = code;
     feld.append(
       'Dein Code: ', stark,
-      '. Auf dem anderen Gerät beim Eintragen „Ich spiele schon auf einem anderen Gerät“ wählen. Der Code gilt 15 Minuten.',
+      '. Damit spielst du auf dem anderen Gerät mit deinem Namen weiter, deine Punkte zählen zusammen. '
+        + 'Dort in der Rangliste „Ich bin auf einem anderen Gerät schon eingetragen“ wählen und den Code eingeben. '
+        + 'Der Code gilt 15 Minuten.',
     );
   } catch (fehler) {
     feld.textContent = fehler.message === 'unbekannt' ? 'Dieses Gerät ist nicht mehr eingetragen.' : FEHLER_ALLGEMEIN;
