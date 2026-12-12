@@ -12,7 +12,7 @@ const SUPABASE = {
 
 const GRUPPEN = {
   adventskalender: 'Adventskalender',
-  kuhklasse: 'Kuhklasse',
+  kuhklasse: 'Kuhklasse', // nur noch für ältere Einträge, neu wählbar sind Adventskalender und Gast
   gast: 'Gast',
 };
 
@@ -119,7 +119,7 @@ async function sende(runde) {
   });
   const alt = lies(SPEICHER.ausstehend);
   if (alt && alt.tag === runde.tag && alt.punkte <= runde.punkte) schreib(SPEICHER.ausstehend, null);
-  return antwort; // { bestwert, platz, von }
+  return antwort; // { bestwert, platz, von, naechster_punkte, naechster_platz }
 }
 
 /** Ausstehendes Ergebnis nachholen. Gibt die Antwort zurück oder null. */
@@ -145,6 +145,15 @@ function zeigeStatus(text) {
   feld.hidden = !text;
 }
 
+/** „Platz 5 von 23 · Noch 12 Punkte bis Platz 4“ (der Abstand nur, wenn die Datenbank ihn liefert). */
+function platzText({ platz, von, bestwert, naechster_punkte: naechster, naechster_platz: naechsterPlatz }) {
+  const text = `In der Rangliste heute: Platz ${platz} von ${von}`;
+  if (platz === 1) return von > 1 ? `${text} – ganz vorn!` : text;
+  if (naechster == null || bestwert == null) return text;
+  const fehlt = naechster - bestwert;
+  return `${text} · Noch ${fehlt} ${fehlt === 1 ? 'Punkt' : 'Punkte'} bis Platz ${naechsterPlatz}`;
+}
+
 /** Vom Spiel nach jeder Runde aufgerufen. */
 export async function meldeRunde(runde) {
   if (!eingeschaltet) return;
@@ -161,7 +170,7 @@ export async function meldeRunde(runde) {
   zeigeStatus('Wird an die Rangliste gesendet …');
   try {
     const antwort = await sende(runde);
-    zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
+    zeigeStatus(platzText(antwort));
   } catch (fehler) {
     if (fehler.message === 'unbekannt') {
       merkeProfil(null);
@@ -169,6 +178,8 @@ export async function meldeRunde(runde) {
       zeigeStatus('Bitte trag dich noch einmal in die Rangliste ein.');
     } else if (fehler.message === 'zu_schnell') {
       zeigeStatus('');
+    } else if (fehler.message === 'unplausibel') {
+      zeigeStatus('Diese Runde konnte nicht gewertet werden.');
     } else {
       merkeAusstehend(runde);
       zeigeStatus('Die Rangliste ist gerade nicht erreichbar. Dein Bestwert wird später nachgeholt.');
@@ -201,7 +212,7 @@ function baueReiter() {
   }
   const gruppen = $('rl-gruppen');
   gruppen.innerHTML = '';
-  for (const [wert, text] of [['', 'Alle'], ['adventskalender', 'Adventskalender'], ['kuhklasse', 'Kuhklasse'], ['gast', 'Gäste']]) {
+  for (const [wert, text] of [['', 'Alle'], ['adventskalender', 'Adventskalender'], ['gast', 'Gäste']]) {
     const knopf = document.createElement('button');
     knopf.type = 'button';
     knopf.className = 'chip chip--klein';
@@ -271,6 +282,16 @@ async function ladeListe() {
     liste.innerHTML = '';
     if (!daten.length) liste.innerHTML = '<li class="liste__leer">Noch keine Ergebnisse.</li>';
     for (const eintrag of daten) liste.append(zeile(eintrag, gesamt));
+    // Zur eigenen Zeile springen, damit man sich in einer langen Liste nicht suchen muss
+    // (nur die Liste selbst scrollen, nicht die Karte drumherum)
+    const ich = liste.querySelector('.zeile--ich');
+    if (ich) {
+      const l = liste.getBoundingClientRect();
+      const z = ich.getBoundingClientRect();
+      liste.scrollTop += z.top - l.top - (l.height - z.height) / 2;
+    } else {
+      liste.scrollTop = 0;
+    }
   } catch {
     if (nummer !== ladeNummer) return;
     liste.innerHTML = '<li class="liste__leer">Die Rangliste ist gerade nicht erreichbar.</li>';
@@ -291,18 +312,18 @@ function zeigeIch() {
 
 /**
  * Gruppe im Formular: Wer über die Karte (QR-Code → Warteseite → ?von=karte) kam, sieht alle drei
- * Gruppen, „Adventskalender“ ist vorgewählt. Alle anderen wählen zwischen Kuhklasse und Gast
- * (?gruppe=kuhklasse wählt Kuhklasse vor).
+ * Gruppen, „Adventskalender“ ist vorgewählt. Alle anderen spielen als Gast; die Gruppenwahl
+ * ist dann ausgeblendet, weil es nichts zu wählen gibt.
  */
 function richteGruppenwahlEin() {
   const ueberKarte = lies(SPEICHER.ueberKarte) === true;
-  const wunsch = new URLSearchParams(location.search).get('gruppe');
-  const vorwahl = wunsch === 'kuhklasse' ? 'kuhklasse' : ueberKarte ? 'adventskalender' : 'gast';
+  const vorwahl = ueberKarte ? 'adventskalender' : 'gast';
   for (const radio of $('eintragen').querySelectorAll('input[name="gruppe"]')) {
     radio.closest('label').hidden = radio.value === 'adventskalender' && !ueberKarte;
     radio.checked = radio.value === vorwahl;
   }
   $('ein-gruppe-hinweis').hidden = !ueberKarte;
+  $('ein-gruppen').hidden = !ueberKarte;
 }
 
 /** Liste ein- oder ausblenden. Ohne Liste wird das Fenster so klein wie das Formular. */
@@ -333,7 +354,7 @@ async function nachAnmeldung(neu) {
   $('eintragen').hidden = true;
   zeigeIch();
   const antwort = await holeNach();
-  if (antwort) zeigeStatus(`In der Rangliste heute: Platz ${antwort.platz} von ${antwort.von}`);
+  if (antwort) zeigeStatus(platzText(antwort));
   $('ende-rangliste-knopf').textContent = 'Rangliste';
   zeigeListe(true);
 }
@@ -382,7 +403,9 @@ async function zeigeCode() {
     stark.textContent = code;
     feld.append(
       'Dein Code: ', stark,
-      '. Auf dem anderen Gerät beim Eintragen „Ich spiele schon auf einem anderen Gerät“ wählen. Der Code gilt 15 Minuten.',
+      '. Damit spielst du auf dem anderen Gerät mit deinem Namen weiter, deine Punkte zählen zusammen. '
+        + 'Dort in der Rangliste „Ich bin auf einem anderen Gerät schon eingetragen“ wählen und den Code eingeben. '
+        + 'Der Code gilt 15 Minuten.',
     );
   } catch (fehler) {
     feld.textContent = fehler.message === 'unbekannt' ? 'Dieses Gerät ist nicht mehr eingetragen.' : FEHLER_ALLGEMEIN;
