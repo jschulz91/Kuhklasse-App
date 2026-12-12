@@ -12,7 +12,7 @@ const SUPABASE = {
 
 const GRUPPEN = {
   adventskalender: 'Adventskalender',
-  kuhklasse: 'Kuhklasse',
+  kuhklasse: 'Kuhklasse', // nur noch für ältere Einträge, neu wählbar sind Adventskalender und Gast
   gast: 'Gast',
 };
 
@@ -212,7 +212,7 @@ function baueReiter() {
   }
   const gruppen = $('rl-gruppen');
   gruppen.innerHTML = '';
-  for (const [wert, text] of [['', 'Alle'], ['adventskalender', 'Adventskalender'], ['kuhklasse', 'Kuhklasse'], ['gast', 'Gäste']]) {
+  for (const [wert, text] of [['', 'Alle'], ['adventskalender', 'Adventskalender'], ['gast', 'Gäste']]) {
     const knopf = document.createElement('button');
     knopf.type = 'button';
     knopf.className = 'chip chip--klein';
@@ -312,18 +312,18 @@ function zeigeIch() {
 
 /**
  * Gruppe im Formular: Wer über die Karte (QR-Code → Warteseite → ?von=karte) kam, sieht alle drei
- * Gruppen, „Adventskalender“ ist vorgewählt. Alle anderen wählen zwischen Kuhklasse und Gast
- * (?gruppe=kuhklasse wählt Kuhklasse vor).
+ * Gruppen, „Adventskalender“ ist vorgewählt. Alle anderen spielen als Gast; die Gruppenwahl
+ * ist dann ausgeblendet, weil es nichts zu wählen gibt.
  */
 function richteGruppenwahlEin() {
   const ueberKarte = lies(SPEICHER.ueberKarte) === true;
-  const wunsch = new URLSearchParams(location.search).get('gruppe');
-  const vorwahl = wunsch === 'kuhklasse' ? 'kuhklasse' : ueberKarte ? 'adventskalender' : 'gast';
+  const vorwahl = ueberKarte ? 'adventskalender' : 'gast';
   for (const radio of $('eintragen').querySelectorAll('input[name="gruppe"]')) {
     radio.closest('label').hidden = radio.value === 'adventskalender' && !ueberKarte;
     radio.checked = radio.value === vorwahl;
   }
   $('ein-gruppe-hinweis').hidden = !ueberKarte;
+  $('ein-gruppen').hidden = !ueberKarte;
 }
 
 /** Liste ein- oder ausblenden. Ohne Liste wird das Fenster so klein wie das Formular. */
