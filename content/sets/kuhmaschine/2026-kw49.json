@@ -1,0 +1,37 @@
+{
+  "spiel": "kuhmaschine",
+  "jahr": 2026,
+  "kw": 49,
+  "titel": "Leseblatt 6: Nn",
+  "daten": {
+    "anlaute": ["L", "M", "S", "T", "N"],
+    "vokale": ["a", "o", "i", "e"],
+    "silben": [
+      "Ma", "Mo", "Mi", "Me", "La", "Lo", "Li", "Le", "Sa", "So", "Si", "Se",
+      "Ta", "To", "Ti", "Te", "Na", "No", "Ni", "Ne"
+    ],
+    "woerter": [
+      "An-ton", "Me-lo-ne", "Son-ne", "O-ma", "A-na-nas", "Ma-ma", "Tan-ne", "Tan-te",
+      "Ni-na", "I-sa", "E-nes", "An-na", "sol-len", "le-sen", "En-te", "es-sen",
+      "ma-len", "Le-o-na", "Ne-na", "Ni-no", "Len-ni", "mes-sen", "Le-na-lo-ni", "En-an-in-te",
+      "Sa-lo-me", "Sa-la-te", "Lot-te", "E-mil", "sam-melt", "al-te", "Tas-sen", "Le-o",
+      "Lis-ten", "al-le", "E-sel", "Tas-te", "Lis-te", "Ses-sel", "Sa-la-mi", "Mat-tis",
+      "O-mas", "Em-ma", "li-la", "O-mi", "Li-sa", "Ma-mi", "Sa-lat", "A-mi",
+      "Lo-la", "La-mas", "Mi-lo", "Si-mi", "Li-mo", "Li-li", "Si-ma", "Si-la-mi-so",
+      "So-ma-si", "Mi-sa-mi-la", "La-mi-so-mi", "Mi-la", "I-mo", "Mi-mi", "Li-lo", "Ma-la",
+      "A-li", "Mi-la-mo-mi", "O-la-la-lo", "Mi-am-al-la", "Mo-mo", "La-ma", "Mo-la", "A-mo",
+      "Lo-lo-mo", "La-ma-la", "Ma-lo-ma", "Mo-lo-la", "A-la-lo"
+    ],
+    "flugsilben": [
+      "sol", "ton", "nat", "tan", "tel", "mo", "las", "an", "in", "nes", "sen", "nan",
+      "sal", "las", "tin", "lan", "nas", "ne", "nim", "lon", "ana", "len", "nal", "na",
+      "nos", "ans", "ins", "lan", "sen", "tan", "ina", "min", "me", "nel", "sin", "tan",
+      "la", "lo", "li", "le", "ma", "mi", "sa", "so", "si", "ol", "il", "se",
+      "ta", "to", "es", "at", "et", "te", "em", "ot", "el", "it", "set", "ses",
+      "Ta", "To", "Ti", "Sa", "So", "Si", "Mo", "Ma", "Mi", "La", "Lo", "Li",
+      "ti", "al", "am", "As", "Ot", "Im", "alt", "mos", "ist", "lat", "Ast", "Tim",
+      "als", "los", "lam", "mol", "som", "til", "om", "Am", "im", "Is", "os", "Al",
+      "is", "Om", "Ol"
+    ]
+  }
+}
