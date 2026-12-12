@@ -1,0 +1,845 @@
+/* Verliebte Zahlen – zwei Zahlen, die zusammen 10 ergeben */
+
+:root {
+  /* Herzen: aus Scheunenrot und Creme gemischt (erste Zeile jeweils für ältere Browser) */
+  --herz: #d38e80;
+  --herz: color-mix(in srgb, var(--scheune) 55%, var(--creme));
+  --herz-hell: #ebccbe;
+  --herz-hell: color-mix(in srgb, var(--scheune) 22%, var(--creme));
+
+  /* Perlen wie die Stifte auf dem Arbeitsblatt: erste Zahl rot, zweite blau.
+     Ausnahme von der Palette (wie die Tripel-Kartenfarben), damit das Kind die Rechenkette wiedererkennt. */
+  --perle-rot: #d9584a;
+  --perle-blau: #4f7fc4;
+  --perle-rot-text: #b94f41;
+  --perle-rot-text: color-mix(in srgb, var(--perle-rot) 80%, var(--fleck));
+  --perle-blau-text: #4b6ea3;
+  --perle-blau-text: color-mix(in srgb, var(--perle-blau) 80%, var(--fleck));
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Herzen oben (Fortschritt, öffnet den Verlauf) ---------- */
+
+.herzen {
+  min-height: var(--touch);
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--rund-mittel);
+  background: none;
+  touch-action: manipulation;
+}
+
+.herzen__reihe {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 0.6vw, 6px);
+  max-width: min(44vw, 400px);
+}
+
+.herzen__platz {
+  flex: 0 1 clamp(28px, 4.4vw, 46px);
+  min-width: 14px;
+}
+
+.herzen__platz svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.herz-klein__flaeche {
+  fill: transparent;
+  stroke: var(--fleck-hell);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.herz-klein__riss {
+  fill: none;
+  stroke: var(--fleck-hell);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.herzen__platz[data-voll="ja"] .herz-klein__flaeche,
+.herzchen .herz-klein__flaeche {
+  fill: var(--herz);
+  stroke: var(--fleck);
+}
+
+.herzen__platz[data-voll="ja"] .herz-klein__riss,
+.herzchen .herz-klein__riss {
+  display: none;
+}
+
+.herzen__platz[data-voll="ja"] svg {
+  animation: herz-pop 420ms ease-out;
+}
+
+@keyframes herz-pop {
+  0% { scale: 0.6; }
+  60% { scale: 1.25; }
+  100% { scale: 1; }
+}
+
+/* ---------- Bühne ---------- */
+
+.buehne {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.weide {
+  position: relative;
+  min-height: 0;
+  margin: 0 clamp(8px, 2.4vw, 32px);
+  border: var(--linie);
+  border-radius: var(--rund-gross);
+  background:
+    radial-gradient(ellipse 60% 40% at 18% 100%, color-mix(in srgb, var(--wiese) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 0%, color-mix(in srgb, var(--creme) 50%, transparent), transparent 70%),
+    var(--wiese-hell);
+}
+
+.plaetze {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  padding: clamp(6px, 1.4vw, 18px);
+}
+
+/* Während sich ein Pärchen in der Mitte verliebt, treten die anderen zurück */
+.plaetze {
+  transition: opacity 300ms ease;
+}
+
+.weide[data-liebe="ja"] .plaetze {
+  opacity: 0.3;
+}
+
+/* ---------- Ein Platz: Kuh mit Ballon, im Versteck-Spiel mit Busch davor ---------- */
+
+.platz {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--zelle-b, 200px);
+  height: var(--zelle-h, 240px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rund-gross);
+  background: none;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.platz:disabled {
+  cursor: default;
+}
+
+.platz:focus-visible {
+  outline-offset: -6px;
+}
+
+.platz__stand {
+  position: relative;
+  width: var(--b, 160px);
+  aspect-ratio: 1 / 1.12;
+  transform: translate(var(--x, 0), var(--y, 0));
+}
+
+/* Schatten auf der Wiese; bei der gewählten Kuh ein heller Kreis */
+.platz__stand::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -3%;
+  height: 12%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wiese) 40%, transparent);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.platz[data-gewaehlt="ja"] .platz__stand::before {
+  background: color-mix(in srgb, var(--creme) 85%, transparent);
+  box-shadow: 0 0 0 3px var(--herz);
+}
+
+.platz[data-leer="ja"] .platz__stand::before,
+.weide[data-modus="verstecken"] .platz__stand::before {
+  display: none;
+}
+
+.plaetze[data-kommt="ja"] .platz__stand {
+  animation: kommt 520ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes kommt {
+  from { opacity: 0; translate: 0 16%; scale: 0.85; }
+}
+
+.figur {
+  position: absolute;
+  inset: 0;
+  transition: opacity 260ms ease, translate 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+
+.effekte .figur {
+  inset: auto;
+  z-index: 1;
+}
+
+.kuh-bild {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 270 / 220;
+  transform-origin: 50% 100%;
+  transition: rotate 300ms ease;
+}
+
+.kuh-bild svg {
+  width: 100%;
+  height: 100%;
+}
+
+.figur[data-blick="links"] .kuh-bild svg {
+  transform: scaleX(-1);
+}
+
+/* Der Ballon hängt an einer Schnur am Rücken der Kuh. Die Schnur endet genau auf dem Rücken:
+   41 % von links (bei Blick nach links 59 %) und 48,9 % über dem Boden der Figur
+   (Figur 1 : 1,12, Kuh 270 : 220, Rücken bei y = 72). */
+.ballon-gruppe {
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 120 / 114;
+  left: calc(41% - 34%);
+  bottom: 48.9%;
+  z-index: 1;
+  transition: left 300ms ease;
+}
+
+.figur[data-blick="links"] .ballon-gruppe {
+  left: calc(59% - 34%);
+}
+
+.ballon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: schaukeln 3.4s ease-in-out infinite alternate;
+  animation-delay: var(--schaukeln, 0s);
+  transition: scale 220ms cubic-bezier(0.2, 0.8, 0.3, 1.4);
+}
+
+@keyframes schaukeln {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+
+.ballon__schnur {
+  fill: none;
+  stroke: var(--fleck);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 200ms ease;
+}
+
+.ballon__haelfte {
+  fill: var(--herz-hell);
+  stroke: var(--fleck);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 200ms ease;
+}
+
+.ballon__glanz {
+  fill: none;
+  stroke: var(--creme);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.ballon text,
+.herz-ganz text,
+.mini-herz__svg text {
+  font-family: var(--schrift-lesen);
+  fill: var(--fleck);
+  stroke: none;
+}
+
+/* gewählt: Ballon größer und kräftiger, wie die roten Perlen */
+.platz[data-gewaehlt="ja"] .ballon {
+  scale: 1.14;
+}
+
+.platz[data-gewaehlt="ja"] .ballon__haelfte {
+  fill: var(--herz);
+}
+
+.platz[data-gewaehlt="ja"] .ballon__haelfte,
+.platz[data-daneben="ja"] .ballon__haelfte {
+  stroke-width: 4;
+}
+
+/* zweite Kuh, die noch nicht passt: blau wie die zweiten Perlen */
+.platz[data-daneben="ja"] .ballon__haelfte {
+  fill: color-mix(in srgb, var(--perle-blau) 35%, var(--creme));
+}
+
+.figur.huepft .kuh-bild {
+  animation: huepf 340ms ease-out;
+}
+
+@keyframes huepf {
+  40% { translate: 0 -9%; }
+  100% { translate: 0 0; }
+}
+
+/* „nein“: Kuh schüttelt sich, Ballon wackelt */
+.figur.nein .kuh-bild,
+.figur.nein .ballon {
+  animation: nein 560ms ease-in-out;
+}
+
+@keyframes nein {
+  20% { rotate: -5deg; }
+  40% { rotate: 5deg; }
+  60% { rotate: -4deg; }
+  80% { rotate: 2deg; }
+  100% { rotate: 0deg; }
+}
+
+.figur.laeuft .kuh-bild {
+  animation: schritt 240ms ease-in-out infinite alternate;
+}
+
+@keyframes schritt {
+  from { translate: 0 0; rotate: -1.5deg; }
+  to { translate: 0 -3%; rotate: 1.5deg; }
+}
+
+.figur.kuschelt[data-blick="rechts"] .kuh-bild { rotate: 5deg; }
+.figur.kuschelt[data-blick="links"] .kuh-bild { rotate: -5deg; }
+
+/* fliegende Herzhälften: ohne Schnur, ohne Schaukeln */
+.ballon-gruppe.fliegt {
+  z-index: 2;
+}
+
+.ballon-gruppe.fliegt .ballon {
+  animation: none;
+  scale: 1;
+}
+
+.ballon-gruppe.fliegt .ballon__schnur {
+  opacity: 0;
+}
+
+.ballon-gruppe.fliegt .ballon__haelfte {
+  fill: var(--herz);
+}
+
+/* ---------- Verstecken: Büsche ---------- */
+
+.busch {
+  position: absolute;
+  left: -3%;
+  bottom: -2%;
+  z-index: 2;
+  width: 106%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transition: scale 340ms cubic-bezier(0.2, 0.8, 0.3, 1.2), opacity 300ms ease;
+}
+
+.busch__umriss {
+  fill: var(--wiese);
+  stroke: var(--fleck);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.busch__flaeche {
+  fill: var(--wiese);
+  stroke: none;
+}
+
+.busch__bogen {
+  fill: none;
+  stroke: color-mix(in srgb, var(--wiese) 55%, var(--fleck));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.busch__beere {
+  fill: var(--herz);
+  stroke: var(--fleck);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.busch__linie {
+  fill: none;
+  stroke: var(--fleck);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.busch__quaste {
+  fill: var(--fleck);
+  stroke: none;
+}
+
+/* versteckt: Kuh unsichtbar hinter dem Busch */
+.platz[data-versteckt="ja"] .figur {
+  opacity: 0;
+  translate: 0 8%;
+}
+
+/* aufgedeckt: Die Kuh guckt über den Busch, der Busch raschelt. Ihr Ballon liegt über den Nachbarn. */
+.platz[data-versteckt="nein"] {
+  z-index: 1;
+}
+
+/* aufgedeckt: Die Kuh guckt über den Busch, der Busch raschelt */
+.weide[data-modus="verstecken"] .platz[data-versteckt="nein"] .figur {
+  translate: 0 -12%;
+}
+
+.platz[data-versteckt="nein"] .busch {
+  animation: raschel-auf 420ms ease-out;
+}
+
+.platz[data-versteckt="ja"] .busch {
+  animation: raschel-zu 420ms ease-out;
+}
+
+.platz[data-versteckt="nein"] .busch__schwanz {
+  opacity: 0;
+}
+
+@keyframes raschel-auf {
+  30% { rotate: -3deg; scale: 1.04 0.94; }
+  65% { rotate: 2deg; }
+}
+
+@keyframes raschel-zu {
+  30% { rotate: 3deg; scale: 1.03 0.96; }
+  65% { rotate: -2deg; }
+}
+
+.platz[data-versteckt="ja"]:not(:disabled):active .busch {
+  scale: 0.97 0.94;
+}
+
+.platz[data-leer="ja"] .busch {
+  scale: 0.2;
+  opacity: 0;
+}
+
+/* ---------- Blume, wo ein Pärchen stand ---------- */
+
+.platz .blume {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: min(48%, calc(var(--b, 160px) * 0.6));
+  height: auto;
+  translate: -50% 0;
+  scale: 0;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transition: scale 500ms cubic-bezier(0.2, 0.8, 0.3, 1.3) 900ms, opacity 300ms ease 900ms;
+}
+
+.platz[data-leer="ja"] .blume {
+  scale: 1;
+  opacity: 1;
+}
+
+.blume__blatt {
+  fill: var(--herz);
+}
+
+/* ---------- Effekte (über allem) ---------- */
+
+.effekte {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.herz-flug,
+.herzchen {
+  position: fixed;
+  z-index: 3;
+}
+
+.herz-flug svg,
+.herzchen svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.herz-ganz__flaeche {
+  fill: var(--herz);
+  stroke: var(--fleck);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.herz-ganz__naht {
+  fill: none;
+  stroke: var(--fleck);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Finale: alle Pärchen kommen zurück ---------- */
+
+.finale {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: clamp(8px, 2vh, 20px);
+  padding: clamp(10px, 2vh, 24px) clamp(10px, 2vw, 24px);
+}
+
+.finale__paare {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: clamp(4px, 1.4vh, 14px) clamp(8px, 2vw, 28px);
+  width: 100%;
+  min-height: 0;
+}
+
+.paar {
+  display: grid;
+  justify-items: center;
+  width: var(--paar-b, 200px);
+  animation: paar-kommt 1000ms cubic-bezier(0.25, 0.7, 0.35, 1) backwards;
+  animation-delay: calc(var(--i) * 240ms);
+}
+
+@keyframes paar-kommt {
+  from { translate: -70vw 0; opacity: 0; }
+  30% { opacity: 1; }
+  to { translate: 0 0; }
+}
+
+.paar__herz {
+  position: relative;
+  z-index: 1;
+  width: 48%;
+  margin-bottom: -4%;
+  animation: herz-pop 520ms ease-out backwards;
+  animation-delay: calc(var(--i) * 240ms + 900ms);
+}
+
+.paar__herz svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.paar__kuehe {
+  display: flex;
+  width: 100%;
+  animation: schritt 250ms ease-in-out 4 alternate;
+  animation-delay: calc(var(--i) * 240ms);
+}
+
+.paar__kuh {
+  width: 56%;
+  aspect-ratio: 270 / 220;
+  flex: none;
+}
+
+.paar__kuh + .paar__kuh {
+  margin-left: -12%;
+}
+
+.paar__kuh svg {
+  width: 100%;
+  height: 100%;
+}
+
+.paar__kuh[data-blick="links"] svg {
+  transform: scaleX(-1);
+}
+
+.paar__aufgabe {
+  margin-top: 2%;
+  font-family: var(--schrift-lesen);
+  font-size: calc(var(--paar-b, 200px) * 0.13);
+  line-height: 1.1;
+  white-space: nowrap;
+  animation: erscheinen 400ms ease-out backwards;
+  animation-delay: calc(var(--i) * 240ms + 1100ms);
+}
+
+/* im Finale ist die Hilfe unten nicht nötig */
+.buehne[data-finale="ja"] .unten {
+  visibility: hidden;
+}
+
+.finale .weiter-knopf {
+  width: clamp(110px, 14vw, 150px);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  animation: erscheinen 400ms ease-out backwards;
+  animation-delay: calc(var(--paare, 4) * 240ms + 1300ms);
+}
+
+.finale .weiter-knopf svg {
+  width: 100%;
+  height: auto;
+}
+
+.finale .weiter-knopf:active svg {
+  transform: translateY(3px);
+}
+
+@keyframes erscheinen {
+  from { opacity: 0; scale: 0.8; }
+}
+
+/* ---------- Unten: Rechenkette und Plusaufgabe ---------- */
+
+.unten {
+  --perle: clamp(20px, 3vw, 34px);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px clamp(20px, 4vw, 48px);
+  padding: clamp(10px, 1.8vh, 18px) 16px clamp(12px, 2.4vh, 24px);
+}
+
+.kette {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kette__rahmen {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--perle) * 0.14);
+  padding: calc(var(--perle) * 0.22) calc(var(--perle) * 0.3);
+  border: 2px solid var(--fleck);
+  border-radius: var(--rund-klein);
+  background: var(--creme);
+}
+
+.perle {
+  flex: none;
+  width: var(--perle);
+  height: var(--perle);
+  border: 2px solid var(--fleck);
+  border-radius: var(--rund-kreis);
+  background: var(--creme);
+  transition: background-color 160ms ease;
+}
+
+.perle[data-art="rot"] { background: var(--perle-rot); }
+.perle[data-art="blau"] { background: var(--perle-blau); }
+
+.kette__trenner {
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  margin: 0 calc(var(--perle) * 0.12);
+  background: var(--fleck);
+}
+
+/* Perlen, die nicht mehr in die Kette passen, purzeln daneben */
+.kette__ueber {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: calc(var(--perle) * 3 + 6px);
+}
+
+.kette__ueber:empty {
+  display: none;
+}
+
+.kette__ueber .perle {
+  animation: purzeln 420ms cubic-bezier(0.3, 0.6, 0.4, 1.4) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+  rotate: 12deg;
+}
+
+@keyframes purzeln {
+  from { translate: -40% -60%; opacity: 0; }
+}
+
+/* noch leere Perlen nach einem Versuch, der nicht passt: gestrichelt, damit die Lücke auffällt */
+.kette[data-zustand="luecke"] .perle[data-art="leer"] {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--fleck) 8%, var(--creme));
+}
+
+.aufgabe {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  font-family: var(--schrift-lesen);
+  font-size: clamp(1.8rem, 4.4vw, 2.7rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.aufgabe__zahl,
+.aufgabe__summe {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35em;
+  height: 1.3em;
+  padding: 0 0.12em;
+  border: 3px solid transparent;
+  border-radius: var(--rund-klein);
+}
+
+#zahl-a { color: var(--perle-rot-text); }
+#zahl-b { color: var(--perle-blau-text); }
+
+.aufgabe__zahl[data-leer="ja"] {
+  border: 3px dashed var(--fleck);
+  background: color-mix(in srgb, var(--creme) 60%, transparent);
+}
+
+.aufgabe__summe[data-zustand="richtig"] {
+  border-color: var(--fleck);
+  background: var(--wiese);
+}
+
+.aufgabe__summe[data-zustand="daneben"] {
+  border: 3px solid var(--fleck-hell);
+}
+
+/* ---------- Kopfleiste ---------- */
+
+.vollbild-knopf[data-vollbild="an"] .vollbild-an,
+.vollbild-knopf:not([data-vollbild="an"]) .vollbild-aus {
+  display: none;
+}
+
+/* ---------- Elternbereich ---------- */
+
+.anleitung p + p {
+  margin-top: 10px;
+}
+
+.anleitung__aufgaben {
+  font-family: var(--schrift-lesen);
+}
+
+/* kleines Herz im Verlauf */
+.mini-herz {
+  display: inline-block;
+  width: 58px;
+}
+
+.mini-herz__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+
+@media (max-width: 480px) {
+  .herzen {
+    padding-inline: 2px;
+  }
+
+  .herzen__platz {
+    flex-basis: 24px;
+  }
+
+  .unten {
+    --perle: min(24px, calc((100vw - 90px) / 10.6));
+    gap: 8px;
+  }
+}
+
+/* sehr flach (Handy quer): Hilfe rechts neben der Weide */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .leiste {
+    padding-block: 6px;
+  }
+
+  .buehne {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .weide {
+    margin: 0 0 10px clamp(8px, 2vw, 24px);
+  }
+
+  .unten {
+    --perle: clamp(16px, 4.6vh, 24px);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding: 0 12px 10px;
+  }
+
+  .aufgabe {
+    font-size: clamp(1.4rem, 8vh, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ballon {
+    animation: none;
+  }
+}

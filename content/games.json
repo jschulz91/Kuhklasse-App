@@ -25,6 +25,14 @@
       "sets": false
     },
     {
+      "id": "verliebte-zahlen",
+      "titel": "Verliebte Zahlen",
+      "fach": "mathe",
+      "pfad": "games/verliebte-zahlen/",
+      "bild": "assets/svg/kachel-verliebte-zahlen.svg",
+      "sets": false
+    },
+    {
       "id": "mischmasch",
       "titel": "Mischmasch",
       "fach": "kunst",
