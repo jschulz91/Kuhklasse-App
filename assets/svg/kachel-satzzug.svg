@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170">
+  <!-- Kachelbild Satzzug: Lok zieht zwei Wagen mit Wörtern. Farben = Palette -->
+  <g stroke="#3b2a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#86a95a" d="M0,150 C40,146 80,153 120,149 C160,145 200,152 240,148 L240,170 L0,170 Z"/>
+    <path fill="none" stroke="#9b8a7c" stroke-width="2" d="M40,40 C35,40 34,35 37,33 C37,29 42,27 45,29 C46,25 53,25 54,30 C58,29 61,33 58,36 C60,39 57,41 55,40 Z"/>
+    <path fill="none" d="M4,138 L236,138"/>
+    <path fill="none" d="M74,122 L84,122 M140,122 L150,122"/>
+    <path fill="#fbf5e7" d="M12,96 L70,95 C74,95 76,97 76,101 L76,124 C76,128 74,129 70,129 L13,130 C9,130 7,128 7,124 L7,101 C7,98 9,96 12,96 Z"/>
+    <circle fill="#3b2a1f" cx="22" cy="132" r="5"/>
+    <circle fill="#3b2a1f" cx="62" cy="132" r="5"/>
+    <path fill="#fbf5e7" d="M90,96 L134,95 C138,95 140,97 140,101 L140,124 C140,128 138,129 134,129 L91,130 C87,130 85,128 85,124 L85,101 C85,98 87,96 90,96 Z"/>
+    <circle fill="#3b2a1f" cx="99" cy="132" r="5"/>
+    <circle fill="#3b2a1f" cx="126" cy="132" r="5"/>
+    <path fill="#fbf5e7" d="M206,74 C202,74 201,69 204,67 C204,63 209,61 212,63 C213,59 220,59 221,64 C225,63 228,67 225,70 C227,73 224,75 222,74 Z"/>
+    <path fill="#3b2a1f" d="M150,124 L226,124 L226,130 L150,130 Z"/>
+    <path fill="#86a95a" d="M180,102 L218,102 C224,102 227,107 227,113 C227,119 224,124 218,124 L180,124 Z"/>
+    <path fill="#3b2a1f" d="M206,102 L207,90 L204,86 L218,86 L215,90 L216,102 Z"/>
+    <path fill="#86a95a" d="M153,82 L181,82 L181,124 L153,124 Z"/>
+    <path fill="#3b2a1f" d="M149,82 C149,78 151,77 155,77 L179,77 C183,77 185,78 185,82 Z"/>
+    <path fill="#d3e8ef" d="M159,88 L175,88 L175,102 L159,102 Z"/>
+    <circle fill="#3b2a1f" cx="166" cy="130" r="8"/>
+    <circle fill="#3b2a1f" cx="198" cy="132" r="6"/>
+    <circle fill="#3b2a1f" cx="214" cy="132" r="6"/>
+  </g>
+  <text x="41" y="120" fill="#3b2a1f" font-family="sans-serif" font-size="22" text-anchor="middle">O ma</text>
+  <text x="112" y="120" fill="#3b2a1f" font-family="sans-serif" font-size="22" text-anchor="middle">malt</text>
+</svg>

@@ -33,6 +33,27 @@
       "Ti", "Sa", "So", "Si", "Mo", "Ma", "Mi", "La", "Lo", "Li", "As", "Ot",
       "Im", "alt", "mos", "ist", "lat", "Ast", "Tim", "als", "los", "lam", "mol", "som",
       "til", "Am", "Is", "os", "Al", "is", "Om", "Ol"
+    ],
+    "saetze": [
+      "Li-sa und Tim sind im La-den.",
+      "Di-no isst Man-deln.",
+      "O-ma malt den Mond.",
+      "Da im Sand ist I-mo.",
+      "Ma-mi und Li-sa le-sen den Na-men.",
+      "Tim nimmt A-na-nas und To-ma-ten in Do-sen.",
+      "O-ma isst Lin-sen mit Sa-lat.",
+      "Di-no isst am En-de al-le Me-lo-nen.",
+      "Tan-te Da-na und Tim es-sen Do-sen-a-na-nas."
+    ],
+    "quatschsaetze": [
+      "Da-na isst den Mond.",
+      "Li-sa und Tim sind im Sa-lat.",
+      "*Der Mond malt O-ma.",
+      "To-ma-ten le-sen den Na-men.",
+      "Tim isst Lin-sen mit Sand.",
+      "Ma-mi und Li-sa le-sen den Sa-lat.",
+      "Al-le Me-lo-nen sind im Mond.",
+      "Mond und Son-ne es-sen Sa-lat."
     ]
   }
 }

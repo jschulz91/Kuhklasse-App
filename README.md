@@ -30,6 +30,23 @@ nicht, kommt sie mit dem Pfeil im Kreis ein paar Flüge später noch einmal. Wol
 wie viele Flüge geschafft sind. Nach 20 Flügen landet das Flugzeug auf der Wiese, und eine Kuh
 wartet schon.
 
+### Satzzug (Lesen)
+
+Zum Lesen ganzer Sätze: Eine kleine Lok bringt einen Satz vom Leseblatt, jedes Wort fährt
+auf einem eigenen Wagen, mit Silbenabstand wie auf dem Blatt. Oben auf dem Zug sitzt eine kleine
+Kuh. Tippt das Kind ein Wort an, hüpft die Kuh dorthin, so kann es beim Lesen mitzeigen.
+Merkwörter wie „der“ sind hohl geschrieben wie auf dem Blatt.
+
+Es gibt zwei Spielarten:
+
+- **Vorlesen:** Das Kind liest den Satz vor, die Begleitperson tippt auf den grünen Haken.
+  Klappt ein Satz noch nicht, kommt er mit dem Pfeil im Kreis später noch einmal.
+- **Stimmt das?** Zwischen den Sätzen vom Blatt kommen Quatschsätze wie „Ma ma ist in der
+  Me lo ne.“ Das Kind tippt selbst auf Haken oder Kreuz. So übt es auch, ob es den Satz verstanden hat.
+
+Kleine Wagen oben zeigen, wie viele Sätze geschafft sind. Am Ende hält der Zug an der Weide, und
+die Kühe kommen.
+
 ### Tripel (Mathe)
 
 Übt das Zerlegen im Zahlenraum bis 10 mit Tripel-Karten: Oben steht der „Boss“, unten zwei
@@ -65,7 +82,7 @@ drei Stufen: Grundmischungen, Mengen sowie Hell und dunkel. Als zweite Spielart 
 ## Elternbereich
 
 Jedes Spiel hat oben rechts den Knopf **Eltern**. Dort lässt sich einstellen, was geübt wird,
-z. B. welches Leseblatt, welche Buchstaben, wie viele Silben oder welche Tripel-Karten.
+z. B. welches Leseblatt, welche Buchstaben, wie viele Silben, welche Spielart oder welche Tripel-Karten.
 Außerdem gibt es eine Vollbild-Ansicht und die Wahl zwischen Druckschrift und Grundschrift.
 
 ## Datenschutz

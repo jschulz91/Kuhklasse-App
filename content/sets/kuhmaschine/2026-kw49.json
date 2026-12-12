@@ -32,6 +32,28 @@
       "ti", "al", "am", "As", "Ot", "Im", "alt", "mos", "ist", "lat", "Ast", "Tim",
       "als", "los", "lam", "mol", "som", "til", "om", "Am", "im", "Is", "os", "Al",
       "is", "Om", "Ol"
+    ],
+    "saetze": [
+      "An-ton isst Me-lo-ne in *der Son-ne.",
+      "O-ma nimmt *Pizza mit A-na-nas.",
+      "Ma-ma ist an *der Tan-ne.",
+      "Tan-te Ni-na malt Tan-te I-sa.",
+      "E-nes und An-na sol-len lesen.",
+      "A-nas-ta-si-a ist nett.",
+      "Le-o-na ♥ es-sen.",
+      "Ne-na ♥ ma-len.",
+      "Ni-no ♥ le-sen.",
+      "Len-ni ♥ mes-sen."
+    ],
+    "quatschsaetze": [
+      "An-ton isst Son-ne in *der Me-lo-ne.",
+      "Ma-ma ist in *der Me-lo-ne.",
+      "Tan-nen sol-len le-sen.",
+      "E-nes isst Tan-nen.",
+      "O-ma nimmt Son-ne mit A-na-nas.",
+      "Me-lo-nen ma-len Tan-nen.",
+      "*Die Son-ne isst A-na-nas.",
+      "En-ten sol-len ma-len."
     ]
   }
 }

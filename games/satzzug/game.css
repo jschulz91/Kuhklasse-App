@@ -1,0 +1,520 @@
+/* Satzzug – ein ganzer Satz, jedes Wort auf einem Wagen */
+
+body {
+  display: flex;
+  flex-direction: column;
+  /* feste Höhe: der Zug passt sich dem Platz an, nicht umgekehrt */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Fortschritt: ein kleiner Wagen pro Satz ---------- */
+
+.fortschritt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: min(46vw, 620px);
+}
+
+.fortschritt svg {
+  width: clamp(18px, 2.4vw, 30px);
+  height: auto;
+}
+
+.fortschritt path,
+.fortschritt circle {
+  fill: transparent;
+  stroke: var(--fleck-hell);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.fortschritt svg[data-geschafft="ja"] .kasten {
+  fill: var(--wiese);
+  stroke: var(--fleck);
+}
+
+.fortschritt svg[data-geschafft="ja"] .rad {
+  fill: var(--fleck);
+  stroke: var(--fleck);
+}
+
+/* ---------- Landschaft und Strecke ---------- */
+
+.landschaft {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  padding: 0 clamp(16px, 3vw, 40px) clamp(16px, 4vh, 40px);
+  overflow: hidden;
+}
+
+.strecke {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.strecke > * {
+  grid-area: 1 / 1;
+}
+
+/* ---------- Der Zug ---------- */
+
+.zug {
+  /* alles in em: game.js passt die Schriftgröße an den Platz an */
+  --luecke: 0.42em;
+  --zeilenluft: 1.2em; /* Platz für die Kuh über den Wagen */
+  --silbenluft: 0.3em;
+  --schiene: 0.14em;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  column-gap: var(--luecke);
+  row-gap: var(--zeilenluft);
+  width: 100%;
+  padding-top: var(--zeilenluft);
+  font-family: var(--schrift-lesen);
+  font-size: 48px;
+  line-height: 1.2;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body[data-lesekuh="aus"] .zug {
+  --zeilenluft: 0.5em;
+}
+
+body[data-silben="zusammen"] .zug {
+  --silbenluft: 0;
+}
+
+.zug.kommt {
+  animation: zug-kommt 1400ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.zug.geht {
+  animation: zug-geht 1000ms cubic-bezier(0.55, 0, 0.8, 0.45) forwards;
+}
+
+@keyframes zug-kommt {
+  from { transform: translateX(-115vw); }
+  to { transform: none; }
+}
+
+@keyframes zug-geht {
+  from { transform: none; }
+  to { transform: translateX(115vw); }
+}
+
+/* Ein Glied ist ein Wagen oder die Lok. Darunter liegt ein Stück Schiene. */
+.glied {
+  position: relative;
+  padding-bottom: calc(var(--schiene) + 0.28em);
+}
+
+.glied::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--luecke) / -2);
+  right: calc(var(--luecke) / -2);
+  bottom: 0;
+  height: var(--schiene);
+  border-top: 3px solid var(--fleck);
+  /* Schwellen */
+  background: repeating-linear-gradient(90deg, var(--fleck-hell) 0 3px, transparent 3px 0.36em);
+}
+
+/* Kupplung zum Glied davor (nicht am Zeilenanfang) */
+.glied:not([data-anfang])::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: calc(var(--schiene) + 0.36em);
+  width: var(--luecke);
+  border-top: 3px solid var(--fleck);
+}
+
+.wagen__kasten {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.06em 0.32em 0.14em;
+  background: var(--creme);
+  border: var(--linie);
+  border-radius: var(--rund-klein);
+  color: var(--fleck);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+
+.silbe + .silbe {
+  margin-left: var(--silbenluft);
+}
+
+/* Wagen mit der Kuh drauf */
+body[data-lesekuh="an"] .wagen[data-aktiv] .wagen__kasten {
+  background: var(--wiese-hell);
+}
+
+body[data-lesekuh="aus"] .wagen__kasten {
+  cursor: default;
+}
+
+/* Merkwort: hohl geschrieben wie auf dem Leseblatt */
+.wagen__kasten--merk {
+  color: var(--creme);
+  -webkit-text-stroke: 0.07em var(--fleck);
+  paint-order: stroke fill;
+}
+
+.herz {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  vertical-align: -0.12em;
+}
+
+.rad {
+  position: absolute;
+  bottom: var(--schiene);
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fleck-hell) 0 26%, var(--fleck) 29%);
+}
+
+.rad--hinten {
+  left: 0.3em;
+}
+
+.rad--vorn {
+  right: 0.3em;
+}
+
+/* Lok: steht direkt auf der Schiene, die Räder sind Teil des Bildes */
+.lok {
+  padding-bottom: var(--schiene);
+}
+
+.lok svg {
+  width: 2.6em;
+  height: auto;
+  overflow: visible;
+}
+
+.dampf {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+}
+
+.zug.kommt .dampf,
+.zug.geht .dampf {
+  animation: dampf 700ms ease-out infinite;
+}
+
+@keyframes dampf {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-60%, -90%) scale(1.3); }
+}
+
+/* ---------- Lesekuh: sitzt auf dem Wagen, den das Kind antippt ---------- */
+
+.lesekuh {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 1.35em;
+  /* Füße stehen auf dem Wagendach */
+  transform: translate(-50%, -93%);
+  transition: left 420ms cubic-bezier(0.3, 0.7, 0.4, 1), top 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  pointer-events: none;
+}
+
+.lesekuh.sofort {
+  transition: none;
+}
+
+.lesekuh svg {
+  width: 100%;
+  height: auto;
+}
+
+body[data-lesekuh="aus"] .lesekuh {
+  display: none;
+}
+
+.lesekuh.huepft svg {
+  animation: kuh-huepft 420ms ease-in-out;
+}
+
+.lesekuh.freut svg {
+  animation: kuh-huepft 360ms ease-in-out 2;
+}
+
+@keyframes kuh-huepft {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-30%); }
+}
+
+/* ---------- Ankunft und Kuhherde ---------- */
+
+.ankunft {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  height: clamp(200px, 44vh, 440px);
+  /* Füße und Räder stehen im Gras */
+  margin-bottom: -24px;
+}
+
+.ankunft__zug {
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  width: clamp(240px, 38vw, 480px);
+  height: auto;
+  overflow: visible;
+}
+
+/* Einfahrt von links, langsamer werden, kurz nachwippen */
+.ankunft.kommt .ankunft__zug {
+  animation: einfahren 2200ms cubic-bezier(0.15, 0.6, 0.3, 1) both;
+}
+
+@keyframes einfahren {
+  0% { transform: translateX(-110vw); }
+  85% { transform: translateX(0.6vw); }
+  100% { transform: none; }
+}
+
+.ankunft .dampf {
+  opacity: 0;
+}
+
+.ankunft.kommt .dampf {
+  animation: dampf 700ms ease-out 3;
+}
+
+.herde {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58%;
+  height: 100%;
+}
+
+.herden-kuh {
+  position: absolute;
+  aspect-ratio: 270 / 220;
+}
+
+.herden-kuh svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* hintere Reihe etwas kleiner und nur wenig höher – sie steht hinter der vorderen */
+.herden-kuh:nth-child(1) { left: 17%; bottom: 7%; width: 30%; z-index: 1; }
+.herden-kuh:nth-child(2) { left: 54%; bottom: 8%; width: 28%; z-index: 1; }
+.herden-kuh:nth-child(3) { left: 0%; bottom: 0; width: 36%; z-index: 2; }
+.herden-kuh:nth-child(4) { left: 33%; bottom: -1%; width: 38%; z-index: 2; }
+
+/* nacheinander von links hereinlaufen, wenn der Zug steht */
+.ankunft.kommt .herden-kuh {
+  animation: herde-kommt 2600ms cubic-bezier(0.25, 0.6, 0.35, 1) both;
+  animation-delay: calc(1900ms + var(--i) * 450ms);
+}
+
+.ankunft.kommt .herden-kuh svg {
+  animation: kuh-schritt 320ms ease-in-out 8 alternate both;
+  animation-delay: calc(1900ms + var(--i) * 450ms);
+}
+
+@keyframes herde-kommt {
+  from { transform: translateX(-80vw); }
+  to { transform: none; }
+}
+
+@keyframes kuh-schritt {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4%); }
+}
+
+/* danach: grasen (Kopf senken) und Schwanz wedeln – jede Kuh in ihrem Takt */
+.herden-kuh .kuh__kopf {
+  transform-box: view-box;
+  transform-origin: 205px 112px;
+  animation: grasen var(--grasen, 5s) ease-in-out infinite;
+  animation-delay: var(--versatz, 0s);
+}
+
+.herden-kuh .kuh__schwanz {
+  transform-box: view-box;
+  transform-origin: 40px 96px;
+  animation: wedeln var(--wedeln, 1.8s) ease-in-out infinite alternate;
+  animation-delay: var(--versatz, 0s);
+}
+
+@keyframes grasen {
+  0%, 45%, 100% { transform: rotate(0deg); }
+  58%, 82% { transform: rotate(12deg) translateY(4px); }
+}
+
+@keyframes wedeln {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(9deg); }
+}
+
+/* ---------- Wiese und Knöpfe ---------- */
+
+.boden {
+  width: calc(100% + 2 * clamp(16px, 3vw, 40px));
+  height: 30px;
+  margin-bottom: clamp(16px, 3vh, 32px);
+}
+
+.knoepfe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  /* so hoch wie der große Knopf, auch wenn gerade keiner zu sehen ist (Ankunft) */
+  min-height: clamp(104px, 12vw, 136px);
+}
+
+.rund-knopf {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rund-knopf svg {
+  width: 100%;
+  height: auto;
+}
+
+.rund-knopf:active svg {
+  transform: translateY(3px);
+}
+
+.rund-knopf:disabled {
+  cursor: default;
+}
+
+.rund-knopf--gross {
+  width: clamp(104px, 12vw, 136px);
+}
+
+.rund-knopf--klein {
+  width: clamp(68px, 7vw, 84px);
+}
+
+/* Antworten bei „Stimmt das?“ */
+.rund-knopf[data-ergebnis="richtig"] svg {
+  animation: knopf-richtig 500ms ease-out;
+}
+
+.rund-knopf[data-ergebnis="falsch"] {
+  opacity: 0.4;
+}
+
+.rund-knopf[data-ergebnis="falsch"] svg {
+  animation: knopf-falsch 420ms ease-in-out;
+}
+
+.rund-knopf[data-ergebnis="loesung"] {
+  outline: 4px dashed var(--fleck);
+  outline-offset: 6px;
+}
+
+.rund-knopf[data-ergebnis="loesung"] svg {
+  animation: knopf-richtig 800ms ease-in-out 3;
+}
+
+@keyframes knopf-richtig {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.12); }
+}
+
+@keyframes knopf-falsch {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-8%) rotate(-4deg); }
+  40% { transform: translateX(7%) rotate(3deg); }
+  60% { transform: translateX(-5%) rotate(-2deg); }
+  80% { transform: translateX(3%); }
+}
+
+/* ---------- Kopfleiste ---------- */
+
+.vollbild-knopf[data-vollbild="an"] .vollbild-an,
+.vollbild-knopf:not([data-vollbild="an"]) .vollbild-aus {
+  display: none;
+}
+
+/* ---------- Hochformat ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  .fortschritt {
+    max-width: 52vw;
+  }
+
+  .ankunft {
+    height: clamp(220px, 36vh, 420px);
+  }
+
+  .herde {
+    width: 62%;
+  }
+
+  .ankunft__zug {
+    width: clamp(170px, 46vw, 340px);
+  }
+}
+
+/* sehr flach (Handy quer) */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .leiste {
+    padding-block: 8px;
+  }
+
+  .boden {
+    margin-bottom: 8px;
+  }
+
+  .rund-knopf--gross {
+    width: 88px;
+  }
+
+  .rund-knopf--klein {
+    width: 64px;
+  }
+
+  .knoepfe {
+    min-height: 88px;
+  }
+
+  .ankunft {
+    height: 44vh;
+  }
+}

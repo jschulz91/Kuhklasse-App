@@ -50,7 +50,9 @@ also `2026-kw07.json`):
     "vokale": ["a", "e", "i", "o", "u"],
     "silben": ["Ma", "Lo", "Ti"],
     "woerter": ["Ma-ma", "To-ma-te"],
-    "flugsilben": ["Ma", "Lo", "ma", "am", "Ol", "lo"]
+    "flugsilben": ["Ma", "Lo", "ma", "am", "Ol", "lo"],
+    "saetze": ["Li-sa malt *die O-ma.", "Le-o-na ♥ es-sen."],
+    "quatschsaetze": ["To-ma-ten ma-len Ma-ma."]
   }
 }
 ```
@@ -62,6 +64,14 @@ Die Felder in `daten` sind Listen:
 - **silben**: einzelne Silben, z. B. `"Ma", "Lo", "Ti"` (leer = Anlaute × Vokale)
 - **woerter**: Silben mit Bindestrich, 2 bis 4 Silben, z. B. `"Ma-ma", "To-ma-te"`
 - **flugsilben** (für den Silbenflug): die Silben aus der Flugzeug-Tabelle, auch doppelte
+- **saetze** (für den Satzzug): die Sätze vom Blatt. Wörter mit Leerzeichen, Silben mit
+  Bindestrich trennen, Satzzeichen ans letzte Wort: `"An-ton isst Me-lo-ne in *der Son-ne."`.
+  Ein `*` vor einem Wort macht es zum Merkwort (hohl geschrieben, wie „der“ auf dem Blatt).
+  `♥` steht für das Herz auf dem Blatt. Bilder im Satz (z. B. die Pizza) als Merkwort schreiben.
+  Wörter mit mehr als 4 Silben sind hier erlaubt.
+- **quatschsaetze** (für „Stimmt das?“ im Satzzug): Sätze ohne Sinn, mit Wörtern vom Blatt,
+  gleiche Schreibweise. Möglichst eindeutig Quatsch („Ma-ma ist in *der Me-lo-ne.“), nicht nur
+  ungewöhnlich. Etwa so viele wie Sätze.
 
 Dann lokal prüfen und pushen:
 
@@ -108,6 +118,22 @@ ein Set pro Leseblatt. Er nimmt `flugsilben`. Fehlt das Feld, nimmt er `silben`,
 Silben kombiniert er `anlaute` und `vokale`. Für „Zufall“ hat er eigene Buchstaben im
 Elternbereich und bildet daraus Silben wie „Ma“, „ma“, „am“ und „Am“. Ein Set darf auch nur `flugsilben` enthalten,
 die Kuhmaschine nimmt dann ihre eigenen Buchstaben.
+
+---
+
+### Satzzug nutzt dieselben Sets
+
+Auch der Satzzug liest die Leseblatt-Sets aus `content/sets/kuhmaschine/`. Er lädt beim Start
+alle Sets und bietet im Elternbereich nur die an, die `saetze` haben. Das neueste davon ist
+voreingestellt. „Stimmt das?“ braucht zusätzlich `quatschsaetze`, sonst läuft „Vorlesen“.
+
+- **Vorlesen:** grüner Haken = gelesen (zählt), Pfeil im Kreis = kommt drei Sätze später wieder.
+- **Stimmt das?** Sätze und Quatschsätze werden gemischt, höchstens zwei derselben Sorte
+  hintereinander. Falsch: Die gewählte Antwort wackelt, die richtige wird umrandet, der Satz
+  kommt drei Sätze später wieder.
+- Die Schriftgröße passt `passeGroesseAn()` in `games/satzzug/game.js` an den Platz an: so groß wie
+  möglich, der ganze Zug muss auf die Strecke passen. Alle Maße im Zug sind in `em`.
+- Die Sätze zerlegt `zerlegeSatz()` aus `games/kuhmaschine/schema.js` (dort wird auch geprüft).
 
 ---
 
@@ -253,6 +279,7 @@ einer Webseite erlaubt.
 index.html                        Startseite: Fächer mit Spiel-Kacheln
 games/kuhmaschine/                index.html, game.js, game.css, schema.js
 games/silbenflug/                 index.html, game.js, game.css (Sets aus kuhmaschine)
+games/satzzug/                    index.html, game.js, game.css (Sets aus kuhmaschine)
 games/tripel/                     index.html, game.js, game.css, karten.js
 games/mischmasch/                 index.html, game.js, game.css, farben.js
 shared/                           gemeinsame Bausteine (siehe oben)

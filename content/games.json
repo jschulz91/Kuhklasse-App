@@ -17,6 +17,14 @@
       "sets": false
     },
     {
+      "id": "satzzug",
+      "titel": "Satzzug",
+      "fach": "lesen",
+      "pfad": "games/satzzug/",
+      "bild": "assets/svg/kachel-satzzug.svg",
+      "sets": false
+    },
+    {
       "id": "tripel",
       "titel": "Tripel",
       "fach": "mathe",
