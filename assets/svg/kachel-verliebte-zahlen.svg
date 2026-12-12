@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170">
+  <!-- Kachelbild Verliebte Zahlen: zwei Kühe schauen sich an, darüber finden zwei Herzhälften (7 und 3) zusammen.
+       Farben = Palette, Herz aus Scheunenrot und Creme gemischt (#d38e80) -->
+  <g stroke="#3b2a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- linke Kuh, Kopf etwas nach rechts geneigt -->
+    <g transform="translate(-126 31) rotate(9 212 90)">
+      <path fill="#fbf5e7" d="M197,58 C192,50 192,43 196,38 C201,42 204,49 205,55 Z"/>
+      <path fill="#fbf5e7" d="M227,58 C232,50 232,43 228,38 C223,42 220,49 219,55 Z"/>
+      <path fill="#fbf5e7" d="M192,68 C180,58 166,60 160,68 C166,78 182,80 194,78 Z"/>
+      <path fill="#fbf5e7" d="M232,68 C244,58 258,60 264,68 C258,78 242,80 230,78 Z"/>
+      <path fill="#fbf5e7" d="M190,64 C188,46 236,44 236,64 C238,78 236,90 234,100 L190,100 C188,90 188,78 190,64 Z"/>
+      <path fill="#3b2a1f" stroke="none" d="M192,56 C200,50 212,52 214,62 C214,72 204,78 196,76 C190,72 189,62 192,56 Z"/>
+      <path fill="none" d="M190,64 C188,46 236,44 236,64 C238,78 236,90 234,100 L190,100 C188,90 188,78 190,64 Z"/>
+      <path fill="none" stroke="#fbf5e7" d="M195,76 Q200,70 205,76"/>
+      <path fill="none" d="M219,76 Q224,70 229,76"/>
+      <path fill="#f0d9cf" d="M186,98 C183,115 194,128 212,128 C230,128 241,115 238,98 C228,89 196,89 186,98 Z"/>
+      <path fill="#3b2a1f" stroke="none" d="M201,108 C201,104 206,104 206,108 C206,113 201,113 201,108 Z"/>
+      <path fill="#3b2a1f" stroke="none" d="M218,108 C218,104 223,104 223,108 C223,113 218,113 218,108 Z"/>
+      <path fill="none" d="M205,119 Q212,123 219,119"/>
+    </g>
+    <!-- rechte Kuh, Kopf etwas nach links geneigt -->
+    <g transform="translate(-46 31) rotate(-9 212 90)">
+      <path fill="#9b8a7c" d="M192,68 C180,58 166,60 160,68 C166,78 182,80 194,78 Z"/>
+      <path fill="#9b8a7c" d="M232,68 C244,58 258,60 264,68 C258,78 242,80 230,78 Z"/>
+      <path fill="#9b8a7c" d="M190,64 C188,46 236,44 236,64 C238,78 236,90 234,100 L190,100 C188,90 188,78 190,64 Z"/>
+      <path fill="#fbf5e7" stroke="none" d="M222,52 C232,52 236,60 235,70 C228,74 220,70 218,62 C217,56 218,53 222,52 Z"/>
+      <path fill="none" d="M190,64 C188,46 236,44 236,64 C238,78 236,90 234,100 L190,100 C188,90 188,78 190,64 Z"/>
+      <path fill="none" d="M195,76 Q200,70 205,76"/>
+      <path fill="none" d="M219,76 Q224,70 229,76"/>
+      <path fill="#f0d9cf" d="M186,98 C183,115 194,128 212,128 C230,128 241,115 238,98 C228,89 196,89 186,98 Z"/>
+      <path fill="#3b2a1f" stroke="none" d="M201,108 C201,104 206,104 206,108 C206,113 201,113 201,108 Z"/>
+      <path fill="#3b2a1f" stroke="none" d="M218,108 C218,104 223,104 223,108 C223,113 218,113 218,108 Z"/>
+      <path fill="none" d="M205,119 Q212,123 219,119"/>
+      <!-- Blume am Ohr -->
+      <path fill="#d3e8ef" stroke-width="2" d="M178,58 C172,52 178,46 183,51 C186,45 194,48 190,54 C196,57 192,64 186,61 C184,67 176,65 178,58 Z"/>
+      <path fill="#fbf5e7" stroke-width="2" d="M182,56 C182,53 186,53 186,56 C186,59 182,59 182,56 Z"/>
+    </g>
+    <!-- Herz aus zwei Hälften -->
+    <g transform="translate(74 2) scale(0.77)" stroke-width="3.9">
+      <path fill="#d38e80" transform="translate(-3 0)" d="M60,100 C30,80 6,60 6,36 C6,16 20,6 34,6 C46,6 55,13 60,22 L52,38 L65,52 L54,66 L64,80 Z"/>
+      <path fill="#d38e80" transform="translate(3 0)" d="M60,22 C65,13 74,6 86,6 C100,6 114,16 114,36 C114,60 90,80 60,100 L64,80 L54,66 L65,52 L52,38 Z"/>
+    </g>
+    <!-- kleine Herzen -->
+    <path fill="#d38e80" stroke-width="2" d="M190,30 C184,26 180,22 180,18 C180,14 183,12 186,12 C188,12 189,13 190,15 C191,13 192,12 194,12 C197,12 200,14 200,18 C200,22 196,26 190,30 Z"/>
+    <path fill="#d38e80" stroke-width="2" d="M48,40 C43,37 40,34 40,31 C40,28 42,26 45,26 C46,26 47,27 48,28 C49,27 50,26 51,26 C54,26 56,28 56,31 C56,34 53,37 48,40 Z"/>
+  </g>
+  <g fill="#3b2a1f" font-family="sans-serif" font-size="30" text-anchor="middle">
+    <text x="97" y="52">7</text>
+    <text x="143" y="52">3</text>
+  </g>
+</svg>

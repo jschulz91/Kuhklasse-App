@@ -59,6 +59,23 @@ Verlauf der letzten 500 Antworten, nach Tagen sortiert.
 Die Kartenfarben entsprechen den Tripel-Karten aus der Klasse (Nachbarkarten,
 Handkarten, Verdopplungen, Zehnerkarten und so weiter).
 
+### Verliebte Zahlen (Mathe)
+
+Übt die verliebten Zahlen, also die Zahlenpaare, die zusammen 10 ergeben (1 + 9, 2 + 8 …).
+Auf einer Weide stehen Kühe, jede hält einen Ballon in Form einer Herzhälfte mit einer Zahl.
+Das Kind tippt eine Kuh an und sucht die Kuh, die zu ihr passt. Ergeben die beiden Zahlen 10,
+verlieben sich die Kühe: Sie laufen in die Mitte, die Herzhälften werden ein ganzes Herz, das
+Herz fliegt nach oben zu den Herzen in der Kopfleiste, und das Pärchen zieht davon. Wo es stand,
+wachsen Blumen. Passt es nicht, schüttelt sich die Kuh.
+
+Unten zeigt eine Rechenkette wie auf dem Arbeitsblatt die erste Zahl in roten und die zweite in
+blauen Perlen, darunter die Plusaufgabe. So sieht man, ob noch Perlen leer bleiben oder ob welche
+herausfallen. Sind alle Pärchen gefunden, kommen sie zusammen zurück auf die Weide, jedes mit
+seinem Herz und seiner Plusaufgabe.
+
+Als zweite Spielart verstecken sich die Kühe hinter Büschen wie beim Memory. Bei manchen guckt
+der Schwanz heraus.
+
 ### Mischmasch (Kunst)
 
 Farben mischen wie mit dem Tuschkasten: Oben steht ein Farbklecks als Ziel, unten ein
@@ -82,7 +99,8 @@ drei Stufen: Grundmischungen, Mengen sowie Hell und dunkel. Als zweite Spielart 
 ## Elternbereich
 
 Jedes Spiel hat oben rechts den Knopf **Eltern**. Dort lässt sich einstellen, was geübt wird,
-z. B. welches Leseblatt, welche Buchstaben, wie viele Silben, welche Spielart oder welche Tripel-Karten.
+z. B. welches Leseblatt, welche Buchstaben, wie viele Silben, welche Spielart, welche Tripel-Karten
+oder wie viele Pärchen.
 Außerdem gibt es eine Vollbild-Ansicht und die Wahl zwischen Druckschrift und Grundschrift.
 
 ## Datenschutz
@@ -91,7 +109,7 @@ Außerdem gibt es eine Vollbild-Ansicht und die Wahl zwischen Druckschrift und G
 - **Kein Tracking, keine Werbung, keine Cookies, keine Analyse-Dienste.**
 - **Keine Anfragen an fremde Server.** Schriften und Bilder liegen alle in der App selbst.
 - **Einstellungen bleiben auf dem Gerät.** Gewählte Übungen, Schrift, der Stand der Zähluhr,
-  die Bestätigung des Begrüßungshinweises und bei Tripel und Mischmasch die letzten 500 Antworten
+  die Bestätigung des Begrüßungshinweises und bei Tripel, Verliebte Zahlen und Mischmasch die letzten 500 Antworten
   werden im Browser gespeichert (`localStorage`). Diese
   Daten verlassen das Gerät nicht und lassen sich jederzeit über die Browser-Einstellungen
   löschen („Website-Daten löschen“).
@@ -99,7 +117,7 @@ Außerdem gibt es eine Vollbild-Ansicht und die Wahl zwischen Druckschrift und G
   der Anbieter dabei technisch notwendige Zugriffsdaten, z. B. die IP-Adresse. Details stehen in
   der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
 - **Keine Fotos oder Scans von Arbeitsblättern im Projekt.** Aus den Übungsblättern werden nur
-  einzelne Silben und Wörter übernommen.
+  einzelne Silben, Wörter und Sätze übernommen.
 
 Die Datenschutz-Hinweise stehen auch in der App selbst (Link unten auf der Startseite).
 
