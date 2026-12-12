@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbf5e7">
+  <title>Verliebte Zahlen · Kuhklasse</title>
+  <link rel="icon" href="../../assets/svg/kachel-verliebte-zahlen.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <header class="leiste">
+    <a class="icon-knopf" href="../../" aria-label="Zur Startseite">
+      <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path class="f-creme" d="M5,36 L6,17 L20,5 L34,16 L35,36 Z"/>
+        <path class="f-wiese" d="M14,36 L14,24 L26,24 L26,36 Z"/>
+        <path class="f-keine" d="M14,24 L26,36 M26,24 L14,36"/>
+      </svg>
+    </a>
+
+    <!-- Fortschritt: ein Herz pro Paar. Zugleich der Knopf zum Verlauf (wie die Statistik bei Tripel). -->
+    <button type="button" class="herzen" id="herzen" aria-expanded="false">
+      <span class="herzen__reihe" id="herzen-reihe" aria-hidden="true"></span>
+      <span class="nur-vorlesen" id="herzen-text"></span>
+    </button>
+
+    <div class="leiste__rechts">
+      <button type="button" class="icon-knopf vollbild-knopf" id="vollbild" aria-label="Vollbild" aria-pressed="false">
+        <svg class="strich vollbild-an" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M6,15 L6,6 L15,6 M25,6 L34,6 L34,15 M34,25 L34,34 L25,34 M15,34 L6,34 L6,25"/>
+        </svg>
+        <svg class="strich vollbild-aus" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M15,6 L15,15 L6,15 M25,6 L25,15 L34,15 M34,25 L25,25 L25,34 M6,25 L15,25 L15,34"/>
+        </svg>
+      </button>
+      <button type="button" class="eltern-knopf" id="eltern-auf" aria-controls="eltern" aria-expanded="false">
+        <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M5,12 L35,12 M5,28 L35,28"/>
+          <path class="f-creme" d="M10,12 C10,7 18,7 18,12 C18,17 10,17 10,12 Z"/>
+          <path class="f-creme" d="M22,28 C22,23 30,23 30,28 C30,33 22,33 22,28 Z"/>
+        </svg>
+        Eltern
+      </button>
+    </div>
+  </header>
+
+  <main class="buehne" id="buehne">
+    <h1 class="nur-vorlesen">Verliebte Zahlen</h1>
+
+    <!-- Die Weide: Kühe mit Herzhälften. Zwei, die zusammen 10 ergeben, verlieben sich. -->
+    <div class="weide" id="weide">
+      <div class="plaetze" id="plaetze" role="group" aria-label="Kühe auf der Weide"></div>
+
+      <!-- Am Ende der Runde kommen alle Pärchen zurück -->
+      <div class="finale" id="finale" hidden>
+        <div class="finale__paare" id="finale-paare"></div>
+        <button type="button" class="weiter-knopf" id="nochmal" aria-label="Neue Runde">
+          <svg viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+            <path class="f-himmel strich" d="M8,40 C8,18 22,8 44,8 L82,8 C104,8 112,20 112,40 C112,62 102,72 82,72 L44,72 C22,72 8,62 8,40 Z"/>
+            <path fill="none" stroke="var(--fleck)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M36,40 L82,40 M66,24 L84,40 L66,56"/>
+            <path fill="none" stroke="var(--creme)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M36,40 L82,40 M66,24 L84,40 L66,56"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hilfe unten: Rechenkette mit roten und blauen Perlen wie auf dem Arbeitsblatt, darunter die Plusaufgabe -->
+    <div class="unten" id="unten">
+      <div class="kette" id="kette" aria-hidden="true">
+        <div class="kette__rahmen" id="kette-rahmen"></div>
+        <div class="kette__ueber" id="kette-ueber"></div>
+      </div>
+      <p class="aufgabe" id="aufgabe" aria-hidden="true">
+        <span class="aufgabe__zahl" id="zahl-a" data-leer="ja"></span>
+        <span class="aufgabe__zeichen">+</span>
+        <span class="aufgabe__zahl" id="zahl-b" data-leer="ja"></span>
+        <span class="aufgabe__zeichen">=</span>
+        <span class="aufgabe__summe" id="summe">10</span>
+      </p>
+    </div>
+
+    <p class="nur-vorlesen" id="ansage" aria-live="polite"></p>
+  </main>
+
+  <!-- Herzen, die fliegen, und Kühe, die weglaufen, liegen über allem -->
+  <div class="effekte" id="effekte" aria-hidden="true"></div>
+
+  <aside class="eltern" id="eltern" aria-labelledby="eltern-titel" hidden>
+    <div class="eltern__kopf">
+      <h2 id="eltern-titel">Elternbereich</h2>
+      <button type="button" class="eltern__zu" id="eltern-zu" aria-label="Elternbereich schließen">
+        <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M10,10 L30,30 M30,10 L10,30"/>
+        </svg>
+      </button>
+    </div>
+
+    <section class="eltern__abschnitt">
+      <h3>Spielart</h3>
+      <div class="wahl">
+        <label><input type="radio" name="modus" value="weide"><span>Weide</span></label>
+        <label><input type="radio" name="modus" value="verstecken"><span>Verstecken</span></label>
+      </div>
+      <p class="hinweis" data-modus-hinweis="weide">Alle Kühe stehen auf der Weide. Das Kind tippt eine Kuh an
+        und sucht die Kuh, deren Zahl mit ihr zusammen 10 ergibt. Dann verlieben sich die beiden.</p>
+      <p class="hinweis" data-modus-hinweis="verstecken" hidden>Wie Memory: Die Kühe verstecken sich hinter Büschen.
+        Das Kind deckt zwei Büsche auf. Ergeben die Zahlen zusammen 10, verlieben sich die Kühe,
+        sonst verstecken sie sich wieder. Gut zum Wiederholen, wenn die Paare schon sitzen.</p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Wie viele Paare?</h3>
+      <div class="wahl">
+        <label><input type="radio" name="paare" value="3"><span>3</span></label>
+        <label><input type="radio" name="paare" value="4"><span>4</span></label>
+        <label><input type="radio" name="paare" value="alle"><span>Alle</span></label>
+      </div>
+      <p class="hinweis" id="paare-info"></p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Zahlen</h3>
+      <div class="wahl">
+        <label><input type="radio" name="null" value="nein"><span>1 bis 9</span></label>
+        <label><input type="radio" name="null" value="ja"><span>Auch 0 und 10</span></label>
+      </div>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Rechenkette zeigen</h3>
+      <div class="wahl">
+        <label><input type="radio" name="kette" value="ja"><span>Ja</span></label>
+        <label><input type="radio" name="kette" value="nein"><span>Nein</span></label>
+      </div>
+      <p class="hinweis">Zehn Perlen wie auf dem Arbeitsblatt: Die erste Zahl wird rot, die zweite blau.
+        Bleiben Perlen leer oder fallen welche heraus, passt das Paar noch nicht.</p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Diese Runde</h3>
+      <p class="hinweis" id="runde-info"></p>
+      <div class="knopf-reihe">
+        <button type="button" class="knopf-text" id="neue-runde">Neue Runde starten</button>
+      </div>
+      <p class="hinweis">Ein Tipp auf die Herzen oben öffnet den Verlauf. Gespeichert werden nur Versuche
+        auf der Weide, beim Verstecken gehört Raten dazu.</p>
+    </section>
+
+    <details class="eltern__abschnitt">
+      <summary>So funktionieren verliebte Zahlen</summary>
+      <div class="anleitung">
+        <p><strong>Verliebte Zahlen</strong> sind zwei Zahlen, die zusammen 10 ergeben:</p>
+        <p class="anleitung__aufgaben">1 + 9 · 2 + 8 · 3 + 7 · 4 + 6 · 5 + 5 · 0 + 10</p>
+        <p>Auf den Tripel-Karten sind das die orangen Zehnerkarten. Zu jedem Paar gehört die Tauschaufgabe
+          (9 + 1 und 1 + 9) und die Minusaufgabe vom Boss aus (10 − 9 = 1).</p>
+        <p><strong>Mit den Fingern:</strong> Zehn Finger zeigen, dann so viele einklappen, wie die erste Zahl sagt.
+          Die ausgestreckten Finger sind der Partner.</p>
+        <p><strong>Mit der Rechenkette:</strong> Die erste Zahl rot einfärben. Die leeren Perlen zählen, das ist die verliebte Zahl.</p>
+        <p><strong>Verliebte Zahlen sprechen:</strong> „Die 7 ist in die 3 verliebt, zusammen sind sie 10.“</p>
+        <p><strong>Vertiefung:</strong> Nach jedem Pärchen fragen: „Und wer ist in die 3 verliebt?“</p>
+      </div>
+    </details>
+  </aside>
+</body>
+</html>

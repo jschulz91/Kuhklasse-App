@@ -154,6 +154,32 @@ Weicht der echte Kartensatz ab, reicht eine Änderung der Liste `paare` in `kart
 
 ---
 
+## Verliebte Zahlen (Mathe)
+
+Übt die Zahlenpaare, die zusammen 10 ergeben. Jede Kuh hält einen Ballon in Form einer
+Herzhälfte mit einer Zahl. Zwei Kühe, deren Zahlen 10 ergeben, verlieben sich.
+
+- **Paare** (`paare.js`): In einer Runde kommt jedes Paar höchstens einmal vor (1 + 9, 2 + 8,
+  3 + 7, 4 + 6, 5 + 5, auf Wunsch 0 + 10). So hat jede Zahl genau einen Partner. Welche Zahl die
+  linke und welche die rechte Herzhälfte bekommt, ist zufällig. `ZIEL` steht dort auf 10.
+- **Weide:** Erste Kuh antippen (Ballon wird kräftiger, rote Perlen), dann die zweite. Passt sie,
+  laufen beide in die Mitte der Weide, die anderen Kühe treten zurück, die Hälften werden ein
+  ganzes Herz, das Herz fliegt zu den Herzen oben, das Pärchen läuft aus dem Bild. Passt sie
+  nicht, schüttelt sich die Kuh, ihr Ballon wird kurz blau, die Rechenkette zeigt Lücke oder
+  Überlauf, und die erste Kuh bleibt gewählt. Noch einmal auf die erste Kuh tippen wählt sie ab.
+- **Verstecken:** wie Memory. Zwei Büsche aufdecken; passen die Zahlen nicht, verstecken sich die
+  Kühe nach 1,7 Sekunden wieder (oder sofort beim nächsten Tipp).
+- **Finale:** Sind alle gefunden, kommen alle Pärchen mit Herz und Plusaufgabe zurück, darunter
+  der Pfeil für eine neue Runde.
+- **Verlauf:** Ein Tipp auf die Herzen oben öffnet ihn (wie die Statistik bei Tripel). Gespeichert
+  werden nur Versuche auf der Weide (`a` erste, `b` zweite Zahl), beim Verstecken gehört Raten dazu.
+- **Elternbereich:** Spielart, 3 / 4 / alle Pärchen, mit oder ohne 0 und 10, Rechenkette an oder aus.
+- **Farben:** Die Herzen sind aus Scheunenrot und Creme gemischt. Die Perlen sind rot und blau wie
+  die Stifte auf dem Arbeitsblatt (Ausnahme von der Palette, wie die Tripel-Kartenfarben).
+- **Bewegung:** Die Kühe werden zum Verlieben aus ihrem Platz genommen und in die Ebene `#effekte`
+  gelegt (feste Lage, gleiten per Web Animations). Ist „Bewegung reduzieren“ eingestellt, stehen
+  sie sofort in der Mitte, das Herz erscheint ohne Flug.
+
 ## Mischmasch (Kunst)
 
 Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwei Spielarten:
@@ -254,6 +280,7 @@ index.html                        Startseite: Fächer mit Spiel-Kacheln
 games/kuhmaschine/                index.html, game.js, game.css, schema.js
 games/silbenflug/                 index.html, game.js, game.css (Sets aus kuhmaschine)
 games/tripel/                     index.html, game.js, game.css, karten.js
+games/verliebte-zahlen/           index.html, game.js, game.css, paare.js
 games/mischmasch/                 index.html, game.js, game.css, farben.js
 shared/                           gemeinsame Bausteine (siehe oben)
 content/faecher.json              Fächer (Reihenfolge, Farbe)
