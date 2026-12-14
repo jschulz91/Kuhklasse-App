@@ -64,9 +64,9 @@ Alles kurz und weich, „Bewegung reduzieren“ am Gerät wird beachtet.
 - **Format:** 1080 × 1920 px (9:16), Vorlage `status-vorlage.html`, fertiges Bild `status-16.png`.
   Zum Speichern die Vorlage über einen lokalen Server öffnen (siehe `docs/ENTWICKLUNG.md`) und das
   540 × 960 px große Feld mit Pixeldichte 2 abfotografieren.
-- **Aufbau:** oben Etikett, Titel und eine kurze Frage, in der Mitte ein echter Screenshot aus dem
+- **Aufbau:** oben Titel und eine kurze Frage, in der Mitte ein echter Screenshot aus dem
   Spiel im Frost-Rahmen (Wichtel hält sich an der Oberkante fest), unten die Adresse als roter Knopf.
-- **Ränder:** Oben und unten je etwa 120 px nur Sterne und Schneepunkte, dort liegen die Leisten
+- **Ränder:** Oben und unten je etwa 100 px nur Sterne und Schneepunkte, dort liegen die Leisten
   von WhatsApp (Fortschrittsbalken, „Antworten“).
 - **Screenshot:** `status-szene.png`, Spiel vom 16.12. in einem Fenster von 472 × 496 px mit
   Pixeldichte 2; Tonknopf und Ortsname ausgeblendet. Keine Rangliste zeigen (echte Namen).
