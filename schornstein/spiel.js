@@ -509,6 +509,7 @@ function wirf() {
   });
   ton.wurf();
   geste('wurf');
+  anim.wurf = deko; // der Schlitten federt beim Abwurf kurz nach
 }
 
 function toleranz() {
@@ -908,7 +909,7 @@ const GESPANN = [
   { dx: 38, dy: 0, farbe: F.holz }, // ab ×3
   { dx: 35, dy: -5.5, farbe: F.holzDunkel }, // ab ×4
 ];
-const anim = { rentiere: 1, sack: SPIEL.sackStart, lauf: 0, geste: null };
+const anim = { rentiere: 1, sack: SPIEL.sackStart, lauf: 0, geste: null, wurf: -9, neigung: 0 };
 
 // Gesten des Weihnachtsmanns: Dauer in Sekunden. Ein Wurf unterbricht Jubel oder Kopfkratzen nicht.
 const GESTEN = { wurf: 0.3, jubel: 0.9, kratzen: 0.8, heiss: 0.7 };
@@ -1052,10 +1053,74 @@ function geschenkImSack(x, y, drehung, [farbe, band]) {
   ctx.restore();
 }
 
+// ---------- Schweif hinter dem Schlitten ----------
+// Glitzer, der hinten am Schlitten entsteht und in der Luft stehen bleibt, während der Schlitten
+// weiterfliegt. Je schneller der Schlitten, desto länger der Schweif. Nur Aussehen, kein Spieleinfluss.
+
+const schweif = { teile: [], rest: 0 };
+
+function bewegeSchweif(dt, zeit) {
+  if (bewegungAus() || z.phase === 'pause') return;
+  const s = SCHLITTEN_MASS;
+  const tempo = z.phase === 'flug' || z.phase === 'auslauf' ? z.tempo : SPIEL.tempoStart;
+  // Entstehungspunkt: hinteres Ende der Kufe, mit derselben Neigung und Höhe wie der Schlitten
+  const wippen = Math.sin(zeit * 2.2) * 0.7 + Math.sin(zeit * 0.9 + 1) * 0.35;
+  const hx = (4 - SCHLITTEN_ABWURF.x) * s;
+  const hy = (46 - SCHLITTEN_ABWURF.y) * s;
+  const c = Math.cos(anim.neigung);
+  const sn = Math.sin(anim.neigung);
+  const ex = SPIEL.abwurfX + hx * c - hy * sn;
+  const ey = SPIEL.abwurfY + wippen + hx * sn + hy * c;
+
+  schweif.rest += dt * (30 + tempo * 0.8);
+  while (schweif.rest >= 1) {
+    schweif.rest -= 1;
+    const istStern = Math.random() < 0.25;
+    schweif.teile.push({
+      x: ex + (Math.random() - 0.5) * 1.2,
+      y: ey + (Math.random() - 0.5) * 1.6,
+      vy: 0.5 + Math.random() * 2.5, // sinkt langsam
+      r: istStern ? 0.55 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3,
+      stern: istStern,
+      hell: Math.random() < 0.5,
+      t: 0,
+      dauer: 0.5 + Math.random() * 0.5,
+      phase: Math.random() * 6,
+    });
+  }
+  for (const p of schweif.teile) {
+    p.t += dt;
+    p.x -= tempo * dt; // bleibt in der Luft stehen, der Schlitten fliegt davon
+    p.y += p.vy * dt;
+  }
+  schweif.teile = schweif.teile.filter((p) => p.t < p.dauer && p.x > -2);
+}
+
+function zeichneSchweif(zeit) {
+  for (const p of schweif.teile) {
+    const a = 1 - p.t / p.dauer;
+    const funkeln = 0.65 + 0.35 * Math.sin(zeit * 14 + p.phase);
+    ctx.globalAlpha = a * funkeln;
+    const farbe = p.hell ? (B.nacht ? F.schnee : '#e9c46a') : F.senf;
+    if (p.stern) stern(p.x, p.y, p.r * (0.6 + 0.4 * a), farbe);
+    else kreis(p.x, p.y, p.r * (0.5 + 0.5 * a), farbe);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function zeichneSchlitten(zeit, dt = 0) {
   const s = SCHLITTEN_MASS;
   const still = bewegungAus();
-  const wippen = still ? 0 : Math.sin(zeit * 2.2) * 0.5;
+  // Der Schlitten schwebt: auf und ab, dabei neigt er sich leicht (Nase hoch beim Steigen),
+  // lehnt sich in den Wind und federt beim Abwurf kurz nach. Gedreht wird um den Abwurfpunkt,
+  // damit die Geschenke weiter genau dort herausfallen.
+  const wippen = still ? 0 : Math.sin(zeit * 2.2) * 0.7 + Math.sin(zeit * 0.9 + 1) * 0.35;
+  const seitWurf = deko - anim.wurf;
+  const federn = still || seitWurf > 0.35 ? 0 : Math.sin((seitWurf / 0.35) * Math.PI) * 0.6;
+  const windNeigung = B.wind && (z.phase === 'flug' || z.phase === 'auslauf') ? windBei(z.versatz) * 0.0012 : 0;
+  const zielNeigung = still ? 0 : -Math.cos(zeit * 2.2) * 0.035 + Math.sin(zeit * 1.3) * 0.012 + windNeigung + federn * 0.03;
+  anim.neigung += (zielNeigung - anim.neigung) * Math.min(dt * 6, 1);
+  const neigung = anim.neigung;
 
   // Rentiere kommen dazu oder fliegen davon, der Sack füllt sich: sanft statt sprunghaft
   const ziel = zielRentiere();
@@ -1067,7 +1132,9 @@ function zeichneSchlitten(zeit, dt = 0) {
   if (z.phase !== 'pause') anim.lauf = (anim.lauf + dt * (0.9 + z.tempo / 22)) % 1;
 
   ctx.save();
-  ctx.translate(SPIEL.abwurfX - SCHLITTEN_ABWURF.x * s, SPIEL.abwurfY - SCHLITTEN_ABWURF.y * s + wippen);
+  ctx.translate(SPIEL.abwurfX, SPIEL.abwurfY + wippen + federn);
+  ctx.rotate(neigung);
+  ctx.translate(-SCHLITTEN_ABWURF.x * s, -SCHLITTEN_ABWURF.y * s);
   ctx.scale(s, s);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -1941,6 +2008,8 @@ function zeichne(zeit, dt) {
   zeichneSturm(dt);
 
   zeichneGeschenke();
+  bewegeSchweif(dt, zeit);
+  zeichneSchweif(zeit);
   zeichneSchlitten(zeit, dt);
   zeichneWind(zeit);
   zeichneEffekte();
