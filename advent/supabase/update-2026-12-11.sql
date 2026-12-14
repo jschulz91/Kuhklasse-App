@@ -11,12 +11,12 @@
 
 -- Höchste mögliche Punktzahl für eine Anzahl Treffer an einem Tag (siehe schornstein/spiel.js):
 -- Der k-te Treffer einer Serie zählt höchstens 2 (Volltreffer) × Faktor, der Faktor steigt alle
--- 5 Treffer um eins bis höchstens 5. Goldsterne (×3) gibt es nur am 18. und 24.
+-- 5 Treffer um eins bis höchstens 5. Goldsterne (×3) gibt es nur am 17. und 24.
 -- Ändern sich im Spiel Faktor, Volltreffer- oder Gold-Regeln, muss diese Funktion mit.
 create or replace function advent_hoechstpunkte(p_tag int, p_treffer int) returns int
 language sql immutable set search_path = public as $$
   select (coalesce(sum(2 * least(1 + k / 5, 5)), 0)
-          * case when p_tag in (18, 24) then 3 else 1 end)::int
+          * case when p_tag in (17, 24) then 3 else 1 end)::int
   from generate_series(1, greatest(p_treffer, 0)) as k;
 $$;
 

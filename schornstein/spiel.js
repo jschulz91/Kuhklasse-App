@@ -80,17 +80,19 @@ const ORTE = [
   'Punschdorf', 'Mandelbrück',
 ];
 
-// Besonderheiten der Adventstage. „anpassung“ überschreibt Werte aus SPIEL.
+// Besonderheiten der Adventstage. Goldsterne (gold) gibt es am 17. und 24. – die Datenbank prüft
+// die Punkte danach (advent_hoechstpunkte in advent/supabase/schema.sql), beim Ändern dort mitziehen.
+// „anpassung“ überschreibt Werte aus SPIEL.
 const BESONDERHEITEN = {
   16: { name: 'Erster Flug', text: 'Noch ganz ohne Besonderheit. Gute Reise!' },
-  17: { name: 'Wind', text: 'Die Fahne unten links zeigt, wohin der Wind die Geschenke gerade treibt.', wind: 1 },
-  18: { name: 'Goldsterne', text: 'Schornsteine mit Goldstern zählen dreifach.', gold: true },
-  19: { name: 'Nacht', text: 'Es ist dunkel, nur die Fenster leuchten. Findest du die Schornsteine?', nacht: true },
-  20: {
+  17: { name: 'Goldsterne', text: 'Schornsteine mit Goldstern zählen dreifach.', gold: true },
+  18: { name: 'Nacht', text: 'Es ist dunkel, nur die Fenster leuchten. Findest du die Schornsteine?', nacht: true },
+  19: {
     name: 'Kaminfeuer',
     text: 'Wo Rauch aufsteigt, brennt das Feuer. Diese Häuser auslassen, sie kosten kein Geschenk.',
     feuer: true,
   },
+  20: { name: 'Wind', text: 'Die Fahne unten links zeigt, wohin der Wind die Geschenke gerade treibt.', wind: 1 },
   21: {
     name: 'Wichtel-Werkstatt',
     text: 'Viele große Geschenkestapel, aber das Rentier hat es eilig.',
