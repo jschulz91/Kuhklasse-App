@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Schornstein-Post – WhatsApp-Status (1080 × 1920)</title>
+  <!--
+    Statusbild zum Einladen (9:16). Als Bild speichern: Fenster 540 × 960 px, Pixeldichte 2
+    → 1080 × 1920 px (siehe DESIGN.md, Abschnitt „WhatsApp-Status“).
+    status-szene.png ist ein echter Screenshot aus dem Spiel vom 16.12. (Fenster 472 × 496 px, Pixeldichte 2).
+  -->
+  <style>
+    @font-face {
+      font-family: "Jost";
+      src: url("../../advent/fonts/Jost[wght].ttf") format("truetype");
+      font-weight: 100 900;
+    }
+
+    :root {
+      --schnee: #ffffff;
+      --tanne: #24483a;
+      --rot: #b8433a;
+      --senf: #d9a441;
+      --frost: #dde7ec;
+      --holz: #7a5a3a;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+    html, body { background: var(--schnee); }
+
+    .status {
+      position: relative;
+      width: 540px;
+      height: 960px;
+      overflow: hidden;
+      background: var(--schnee);
+      font-family: "Jost", sans-serif;
+      color: var(--tanne);
+      text-align: center;
+    }
+
+    .himmel { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* oben und unten bleibt Platz für die Leisten von WhatsApp */
+    .kopf {
+      position: absolute;
+      top: 62px;
+      left: 0;
+      right: 0;
+    }
+
+    .etikett {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      padding-left: 0.25em;
+    }
+
+    .titel {
+      margin-top: 6px;
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--rot);
+    }
+
+    .frage {
+      margin-top: 8px;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .rahmen {
+      position: absolute;
+      top: 234px;
+      left: 32px;
+      width: 476px;
+      height: 500px;
+      border: 2px solid var(--frost);
+      border-radius: 18px;
+    }
+
+    .rahmen img {
+      display: block;
+      width: 472px;
+      height: 496px;
+      border-radius: 16px;
+    }
+
+    /* Wichtel guckt über die Oberkante und hält sich mit beiden Händen fest */
+    .wichtel {
+      position: absolute;
+      z-index: 1;
+      right: 28px;
+      top: -47px;
+      width: 64px;
+      height: 53px;
+    }
+
+    .fuss {
+      position: absolute;
+      top: 752px;
+      left: 0;
+      right: 0;
+      display: grid;
+      justify-items: center;
+    }
+
+    .strecke {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .adresse {
+      margin-top: 14px;
+      padding: 11px 30px 13px;
+      border-radius: 999px;
+      background: var(--rot);
+      color: var(--schnee);
+      font-size: 25px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .klein {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="status">
+    <svg class="himmel" viewBox="0 0 540 960" aria-hidden="true">
+      <g fill="#d9a441">
+        <path d="M44 70 L46.3 78.3 L54.6 80.6 L46.3 82.9 L44 91.2 L41.7 82.9 L33.4 80.6 L41.7 78.3 Z"/>
+        <path d="M494 132 L495.8 138.5 L502.3 140.3 L495.8 142.1 L494 148.6 L492.2 142.1 L485.7 140.3 L492.2 138.5 Z"/>
+        <path d="M30 196 L31.3 200.6 L35.9 201.9 L31.3 203.2 L30 207.8 L28.7 203.2 L24.1 201.9 L28.7 200.6 Z"/>
+        <path d="M506 30 L507.3 34.6 L511.9 35.9 L507.3 37.2 L506 41.8 L504.7 37.2 L500.1 35.9 L504.7 34.6 Z"/>
+        <path d="M78 900 L79.6 905.8 L85.4 907.4 L79.6 909 L78 914.8 L76.4 909 L70.6 907.4 L76.4 905.8 Z"/>
+        <path d="M470 872 L471.3 876.6 L475.9 877.9 L471.3 879.2 L470 883.8 L468.7 879.2 L464.1 877.9 L468.7 876.6 Z"/>
+      </g>
+      <g fill="#dde7ec">
+        <circle cx="120" cy="28" r="3"/><circle cx="268" cy="18" r="2.4"/><circle cx="402" cy="44" r="3"/>
+        <circle cx="16" cy="128" r="2.4"/><circle cx="526" cy="206" r="2.6"/><circle cx="90" cy="214" r="2"/>
+        <circle cx="12" cy="460" r="2.4"/><circle cx="530" cy="560" r="2.4"/><circle cx="14" cy="700" r="2"/>
+        <circle cx="34" cy="860" r="2.6"/><circle cx="510" cy="930" r="2.4"/><circle cx="200" cy="928" r="2"/>
+        <circle cx="340" cy="910" r="2.6"/><circle cx="520" cy="800" r="2"/>
+      </g>
+    </svg>
+
+    <header class="kopf">
+      <p class="etikett">ADVENTSKALENDER · AB HEUTE</p>
+      <h1 class="titel">Schornstein-Post</h1>
+      <p class="frage">Wer trifft die meisten Schornsteine?</p>
+    </header>
+
+    <div class="rahmen">
+      <svg class="wichtel" viewBox="0 0 40 33" aria-hidden="true">
+        <path fill="#f1d3bf" d="M10 26 L4.5 22.5 L10.5 29.5 Z M26 26 L31.5 22.5 L25.5 29.5 Z"/>
+        <path fill="#f1d3bf" d="M10 30 C10 21 26 21 26 30 Z"/>
+        <path fill="#24483a" d="M8.5 21 C10 11 18 4.5 31 2.5 C26.5 8.5 26.5 14 28 21 Z"/>
+        <rect x="8" y="19.5" width="20.5" height="2.6" rx="1.2" fill="#d9a441"/>
+        <circle cx="31.4" cy="2.8" r="2.3" fill="#b8433a"/>
+        <circle cx="15.3" cy="26.6" r="0.95" fill="#24483a"/>
+        <circle cx="20.7" cy="26.6" r="0.95" fill="#24483a"/>
+        <circle cx="9" cy="30.4" r="2.5" fill="#f1d3bf"/>
+        <circle cx="27" cy="30.4" r="2.5" fill="#f1d3bf"/>
+      </svg>
+      <img src="status-szene.png" alt="Screenshot aus dem Spiel: Der Schlitten wirft ein Geschenk in einen Schornstein, 128 Punkte">
+    </div>
+
+    <footer class="fuss">
+      <p class="strecke">Bis Heiligabend jeden Tag eine neue Strecke.</p>
+      <p class="adresse">kuhklasse.de/schornstein</p>
+      <p class="klein">KOSTENLOS · OHNE ANMELDUNG</p>
+    </footer>
+  </div>
+</body>
+</html>
