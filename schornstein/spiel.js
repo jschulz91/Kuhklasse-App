@@ -1057,7 +1057,7 @@ function geschenkImSack(x, y, drehung, [farbe, band]) {
 // Glitzer, der hinten am Schlitten entsteht und in der Luft stehen bleibt, während der Schlitten
 // weiterfliegt. Je schneller der Schlitten, desto länger der Schweif. Nur Aussehen, kein Spieleinfluss.
 
-const schweif = { teile: [], rest: 0 };
+const schweif = { teile: [], rest: 0, staerke: 0 };
 
 function bewegeSchweif(dt, zeit) {
   if (bewegungAus() || z.phase === 'pause') return;
@@ -1072,15 +1072,20 @@ function bewegeSchweif(dt, zeit) {
   const ex = SPIEL.abwurfX + hx * c - hy * sn;
   const ey = SPIEL.abwurfY + wippen + hx * sn + hy * c;
 
-  schweif.rest += dt * (30 + tempo * 0.8);
+  // Stärke 0…1: am Anfang (und auf der Startkarte) ein zarter Hauch, mit dem Tempo wird er kräftiger.
+  // Neue Teilchen je Wegstrecke statt je Sekunde, sonst ballt sich der Glitzer bei langsamem Flug.
+  const fliegt = z.phase === 'flug' || z.phase === 'auslauf';
+  schweif.staerke = fliegt ? Math.min(Math.max((tempo - 18) / 28, 0.12), 1) : 0.12;
+  const k = schweif.staerke;
+  schweif.rest += dt * tempo * (0.25 + 0.6 * k);
   while (schweif.rest >= 1) {
     schweif.rest -= 1;
-    const istStern = Math.random() < 0.25;
+    const istStern = Math.random() < 0.08 + 0.17 * k;
     schweif.teile.push({
       x: ex + (Math.random() - 0.5) * 1.2,
-      y: ey + (Math.random() - 0.5) * 1.6,
+      y: ey + (Math.random() - 0.5) * (0.6 + 1 * k),
       vy: 0.5 + Math.random() * 2.5, // sinkt langsam
-      r: istStern ? 0.55 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3,
+      r: (istStern ? 0.55 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3) * (0.7 + 0.3 * k),
       stern: istStern,
       hell: Math.random() < 0.5,
       t: 0,
@@ -1097,11 +1102,13 @@ function bewegeSchweif(dt, zeit) {
 }
 
 function zeichneSchweif(zeit) {
+  const deckkraft = 0.35 + 0.6 * (schweif.staerke ?? 0);
   for (const p of schweif.teile) {
     const a = 1 - p.t / p.dauer;
     const funkeln = 0.65 + 0.35 * Math.sin(zeit * 14 + p.phase);
-    ctx.globalAlpha = a * funkeln;
-    const farbe = p.hell ? (B.nacht ? F.schnee : '#e9c46a') : F.senf;
+    const einblenden = Math.min(p.t / 0.12, 1); // direkt an der Kufe noch blass, damit es nicht „brennt“
+    ctx.globalAlpha = a * funkeln * deckkraft * einblenden;
+    const farbe = p.hell ? (B.nacht ? F.schnee : '#f1dca0') : B.nacht ? F.senf : '#e3bb5e';
     if (p.stern) stern(p.x, p.y, p.r * (0.6 + 0.4 * a), farbe);
     else kreis(p.x, p.y, p.r * (0.5 + 0.5 * a), farbe);
   }
