@@ -45,7 +45,8 @@ Es gibt zwei Spielarten:
 - **Stimmt das?** Zwischen den Sätzen vom Blatt kommen Quatschsätze wie „Ma ma ist in der
   Me lo ne.“ Das Kind tippt selbst auf Haken oder Kreuz. So übt es auch, ob es den Satz verstanden hat.
 
-Kleine Wagen oben zeigen, wie viele Sätze geschafft sind. Am Ende hält der Zug an der Weide, und
+Voreingestellt sind die Sätze aller Leseblätter gemischt. Im Elternbereich lässt sich auch ein
+einzelnes Blatt wählen. Kleine Wagen oben zeigen, wie viele Sätze geschafft sind. Am Ende hält der Zug an der Weide, und
 die Kühe kommen.
 
 ### Tripel (Mathe)

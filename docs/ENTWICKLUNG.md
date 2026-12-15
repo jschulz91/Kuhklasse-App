@@ -124,8 +124,10 @@ die Kuhmaschine nimmt dann ihre eigenen Buchstaben.
 ### Satzzug nutzt dieselben Sets
 
 Auch der Satzzug liest die Leseblatt-Sets aus `content/sets/kuhmaschine/`. Er lädt beim Start
-alle Sets und bietet im Elternbereich nur die an, die `saetze` haben. Das neueste davon ist
-voreingestellt. „Stimmt das?“ braucht zusätzlich `quatschsaetze`, sonst läuft „Vorlesen“.
+alle Sets und bietet im Elternbereich nur die an, die `saetze` haben. Voreingestellt ist
+„Alle Leseblätter“: Sätze und Quatschsätze aller dieser Sets gemischt (ohne doppelte). Ein
+einzelnes Blatt lässt sich wählen. Kommt ein neues Blatt dazu, springt eine Einzelauswahl wieder
+auf „Alle Leseblätter“. „Stimmt das?“ braucht `quatschsaetze`, sonst läuft „Vorlesen“.
 
 - **Vorlesen:** grüner Haken = gelesen (zählt), Pfeil im Kreis = kommt drei Sätze später wieder.
 - **Stimmt das?** Sätze und Quatschsätze werden gemischt, höchstens zwei derselben Sorte
