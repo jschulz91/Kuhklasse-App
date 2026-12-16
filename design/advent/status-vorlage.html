@@ -108,6 +108,16 @@
     .strecke--tag { font-size: 20px; }
     .strecke__heute { font-weight: 500; color: var(--rot); }
 
+    /* Großer Goldstern am rechten Rand des Screenshots, im freien Himmel (nur an Tagen mit Goldsternen) */
+    .goldstern {
+      position: absolute;
+      z-index: 2;
+      left: 378px;
+      top: 388px;
+      width: 160px;
+      height: 160px;
+    }
+
     .adresse {
       margin-top: 14px;
       padding: 11px 30px 13px;
@@ -160,6 +170,17 @@
       <img id="szene" alt="Screenshot aus dem Spiel: Der Schlitten wirft ein Geschenk in einen Schornstein">
     </div>
 
+    <svg class="goldstern" id="goldstern" viewBox="0 0 160 160" aria-hidden="true" hidden>
+      <g fill="#d9a441">
+        <!-- großer Stern, leicht schräg -->
+        <path transform="rotate(-12 80 80)" d="M80 10 L97 63 L150 80 L97 97 L80 150 L63 97 L10 80 L63 63 Z"/>
+        <!-- kleine Funken -->
+        <path d="M146 0 L148.6 7.4 L156 10 L148.6 12.6 L146 20 L143.4 12.6 L136 10 L143.4 7.4 Z"/>
+        <path d="M152 30 L153.4 34.6 L158 36 L153.4 37.4 L152 42 L150.6 37.4 L146 36 L150.6 34.6 Z"/>
+      </g>
+      <text x="80" y="91" text-anchor="middle" fill="#ffffff" font-family="Jost, sans-serif" font-size="31" font-weight="600">×3</text>
+    </svg>
+
     <footer class="fuss">
       <p class="strecke" id="strecke">Bis Heiligabend jeden Tag eine neue Strecke.</p>
       <p class="adresse">kuhklasse.de/schornstein</p>
@@ -170,13 +191,16 @@
     document.getElementById('szene').src = `status-szene-${tag}.png`;
 
     // Ab Tag 2 steht über der Adresse die Besonderheit des Tages (am 16. der allgemeine Satz).
-    const HINWEISE = {
-      17: 'Goldsterne zählen dreifach.',
+    // goldstern: großer Stern „×3“ über der Ecke des Screenshots.
+    const TAGE = {
+      17: { hinweis: 'Goldsterne zählen dreifach.', goldstern: true },
     };
-    if (HINWEISE[tag]) {
+    const besonders = TAGE[tag];
+    if (besonders) {
       const zeile = document.getElementById('strecke');
       zeile.classList.add('strecke--tag');
-      zeile.innerHTML = `<span class="strecke__heute">Heute:</span> ${HINWEISE[tag]}`;
+      zeile.innerHTML = `<span class="strecke__heute">Heute:</span> ${besonders.hinweis}`;
+      document.getElementById('goldstern').hidden = !besonders.goldstern;
     }
   </script>
 </body>

@@ -68,7 +68,9 @@ Alles kurz und weich, „Bewegung reduzieren“ am Gerät wird beachtet.
 - **Aufbau:** oben Titel und eine kurze Frage, in der Mitte ein echter Screenshot aus dem
   Spiel im Frost-Rahmen (Wichtel hält sich an der Oberkante fest), unten die Adresse als roter Knopf.
   Darüber am 16. „Bis Heiligabend jeden Tag eine neue Strecke.“, ab dem 17. die Besonderheit des
-  Tages („Heute: Goldsterne zählen dreifach.“, Texte in `HINWEISE` in der Vorlage).
+  Tages („Heute: Goldsterne zählen dreifach.“, Texte in `TAGE` in der Vorlage). An Tagen mit
+  Goldsternen steht zusätzlich ein großer Goldstern „×3“ am rechten Rand des Screenshots, im freien
+  Himmel, damit er sich abhebt.
 - **Ränder:** Oben und unten je etwa 100 px nur Sterne und Schneepunkte, dort liegen die Leisten
   von WhatsApp (Fortschrittsbalken, „Antworten“).
 - **Screenshot:** `status-szene-<tag>.png`, Spiel vom jeweiligen Tag in einem Fenster von
