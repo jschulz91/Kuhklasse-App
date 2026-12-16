@@ -104,6 +104,10 @@
       line-height: 1.3;
     }
 
+    /* Hinweis auf die Besonderheit des Tages */
+    .strecke--tag { font-size: 20px; }
+    .strecke__heute { font-weight: 500; color: var(--rot); }
+
     .adresse {
       margin-top: 14px;
       padding: 11px 30px 13px;
@@ -157,13 +161,23 @@
     </div>
 
     <footer class="fuss">
-      <p class="strecke">Bis Heiligabend jeden Tag eine neue Strecke.</p>
+      <p class="strecke" id="strecke">Bis Heiligabend jeden Tag eine neue Strecke.</p>
       <p class="adresse">kuhklasse.de/schornstein</p>
     </footer>
   </div>
   <script>
     const tag = new URLSearchParams(location.search).get('tag') || '16';
     document.getElementById('szene').src = `status-szene-${tag}.png`;
+
+    // Ab Tag 2 steht über der Adresse die Besonderheit des Tages (am 16. der allgemeine Satz).
+    const HINWEISE = {
+      17: 'Goldsterne zählen dreifach.',
+    };
+    if (HINWEISE[tag]) {
+      const zeile = document.getElementById('strecke');
+      zeile.classList.add('strecke--tag');
+      zeile.innerHTML = `<span class="strecke__heute">Heute:</span> ${HINWEISE[tag]}`;
+    }
   </script>
 </body>
 </html>
