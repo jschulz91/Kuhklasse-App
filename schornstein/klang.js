@@ -470,6 +470,40 @@ export const ton = {
     }
   },
 
+  /** Drei Volltreffer in Folge: ein Geschenk mehr. */
+  bonus() {
+    if (!bereit()) return;
+    const t = ctx.currentTime + 0.1;
+    glocke('E7', t, 0.4, 0.4);
+    glocke('A7', t + 0.07, 0.35, 0.6);
+  },
+
+  /** Kirchturm getroffen: tiefer Glockenschlag, dann schimmerndes Polarlicht. */
+  polarlicht() {
+    if (!bereit()) return;
+    const t = ctx.currentTime;
+    spieluhr(geraeuschBus, frequenz('C4'), t, 0.9, 2.4);
+    spieluhr(geraeuschBus, frequenz('G4'), t + 0.02, 0.4, 2);
+    ['C6', 'E6', 'G6', 'B6', 'D7', 'G7'].forEach((n, i) => glocke(n, t + 0.25 + i * 0.09, 0.22, 1.2));
+  },
+
+  /** Wichtel-Ballon getroffen: Plopp und fröhliche Töne. */
+  ballon() {
+    if (!bereit()) return;
+    const t = ctx.currentTime;
+    gleit(t, 500, 1100, 0.12, 0.35);
+    rausch(t, 0.1, { von: 2500, bis: 1200, laut: 0.15 });
+    ['G5', 'C6', 'E6'].forEach((n, i) => glocke(n, t + 0.1 + i * 0.08, 0.4, 0.5));
+  },
+
+  /** Der Wichtel springt in einen Schornstein: kleines „Hopp“. */
+  wichtel() {
+    if (!bereit()) return;
+    const t = ctx.currentTime;
+    gleit(t, 600, 1300, 0.15, 0.25, 'triangle');
+    glocke('A6', t + 0.35, 0.35, 0.5);
+  },
+
   /** Der Schlitten ist gelandet. Mit neuem Bestwert eine kleine Fanfare. */
   landung(bestwert = false) {
     if (!bereit()) return;

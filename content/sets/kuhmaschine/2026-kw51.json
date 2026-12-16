@@ -1,0 +1,57 @@
+{
+  "spiel": "kuhmaschine",
+  "jahr": 2026,
+  "kw": 51,
+  "titel": "Leseblatt 8: Uu",
+  "daten": {
+    "anlaute": ["L", "M", "S", "T", "N", "D"],
+    "vokale": ["a", "o", "i", "e", "u"],
+    "silben": [
+      "Ma", "Mo", "Mi", "Me", "Mu", "La", "Lo", "Li", "Le", "Lu",
+      "Sa", "So", "Si", "Se", "Su", "Ta", "To", "Ti", "Te", "Tu",
+      "Na", "No", "Ni", "Ne", "Nu", "Da", "Do", "Di", "De", "Du"
+    ],
+    "woerter": [
+      "U-li", "Lot-ta", "un-ten", "sum-men", "sam-meln", "Nu-deln", "es-sen", "al-ten",
+      "Ses-sel", "O-ma", "I-mo", "Nu-del", "Tun-nel", "ma-len", "las-sen", "Na-del",
+      "Tan-te", "Do-se", "In-sel", "Mi-nu-te", "Mu-se-um", "Li-mo-na-de", "Li-sa", "La-den",
+      "Di-no", "Man-deln", "Ma-mi", "le-sen", "Na-men", "En-de", "A-na-nas", "To-ma-ten",
+      "Do-sen", "Lin-sen", "Sa-lat", "al-le", "Me-lo-nen", "Da-na", "An-ton", "Me-lo-ne",
+      "Son-ne", "Ma-ma", "Tan-ne", "Ni-na", "I-sa", "E-nes", "An-na", "sol-len",
+      "En-te", "Le-o-na", "Ne-na", "Ni-no", "Len-ni", "mes-sen", "Le-na-lo-ni", "En-an-in-te",
+      "Sa-lo-me", "Sa-la-te", "Lot-te", "E-mil", "sam-melt", "al-te", "Tas-sen", "Le-o",
+      "Lis-ten", "E-sel", "Tas-te", "Lis-te", "Sa-la-mi", "Mat-tis", "O-mas", "Em-ma",
+      "li-la", "O-mi", "A-mi", "Lo-la", "La-mas", "Mi-lo", "Si-mi", "Li-mo",
+      "Li-li", "Si-ma", "Si-la-mi-so", "So-ma-si", "Mi-sa-mi-la", "La-mi-so-mi", "Mi-la", "Mi-mi",
+      "Li-lo", "Ma-la", "A-li", "Mi-la-mo-mi", "O-la-la-lo", "Mi-am-al-la", "Mo-mo", "La-ma",
+      "Mo-la", "A-mo", "Lo-lo-mo", "La-ma-la", "Ma-lo-ma", "Mo-lo-la", "A-la-lo"
+    ],
+    "flugsilben": [
+      "ma", "me", "mi", "mo", "mu", "sa", "se", "si", "so", "su", "mus", "um",
+      "tu", "to", "ti", "te", "ta", "du", "do", "di", "de", "da", "und", "das",
+      "na", "ne", "ni", "no", "nu", "nun", "la", "le", "li", "lo", "lu", "lus",
+      "del", "im", "in", "om", "on", "am", "an", "at", "em", "es", "et", "man",
+      "al", "den", "sol", "ton", "nat", "tan", "tel", "las", "nes", "sen", "nan", "sal",
+      "tin", "lan", "nas", "nim", "lon", "ana", "len", "nal", "nos", "ans", "ins", "ina",
+      "min", "nel", "sin", "ol", "il", "ot", "el", "it", "set", "ses", "Ta", "To",
+      "Ti", "Sa", "So", "Si", "Mo", "Ma", "Mi", "La", "Lo", "Li", "As", "Ot",
+      "Im", "alt", "mos", "ist", "lat", "Ast", "Tim", "als", "los", "lam", "mol", "som",
+      "til", "Am", "Is", "os", "Al", "is", "Om", "Ol"
+    ],
+    "saetze": [
+      "Nun sind U-li und Lot-ta un-ten.",
+      "*Bienen sum-men und sam-meln.",
+      "Du musst Nu-deln es-sen.",
+      "Im al-ten Ses-sel ist O-ma.",
+      "Lass I-mo los! I-mo isst nun."
+    ],
+    "quatschsaetze": [
+      "Du musst Tun-nel es-sen.",
+      "Im Nest ist O-ma.",
+      "U-li und Lot-ta sind in *der Nuss.",
+      "Nu-deln sum-men und sam-meln.",
+      "*Die Do-se isst Nu-deln.",
+      "*Die Nuss malt O-ma."
+    ]
+  }
+}

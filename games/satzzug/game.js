@@ -12,6 +12,8 @@ import { zeigeHinweisBeimErstenBesuch } from '../../shared/hinweis.js';
 import { SPIEL_ID as SET_SPIEL, pruefeDaten, zerlegeSatz } from '../kuhmaschine/schema.js';
 
 const NEUESTE = 'auto';
+const ALLE = 'alle'; // Sätze aller Leseblätter gemischt (Standard)
+const EINSTELLUNGS_STAND = 2; // ab 2 ist „Alle Leseblätter“ der Standard
 const WIEDERHOLEN_NACH = 3; // „nochmal“ oder falsch: Satz kommt nach so vielen Sätzen wieder
 const HERDE = 4; // so viele Kühe kommen nach der Ankunft
 const ANKUNFT_DAUER = 2200; // ms, passend zur Animation „einfahren“ in game.css
@@ -20,8 +22,9 @@ const PAUSE_FALSCH = 2400; // ms, so lange bleibt die richtige Antwort sichtbar
 const KEINE_SAETZE = 'Noch kei-ne Sät-ze.';
 
 const einst = einstellungen('satzzug', {
-  woche: NEUESTE,
+  woche: ALLE,
   zuletztNeuestes: '',
+  stand: 0,
   spielart: 'vorlesen',
   saetze: '10',
   silben: 'getrennt',
@@ -441,18 +444,30 @@ function fuelleWochenauswahl() {
   const optionen = zustand.sets.map((eintrag, i) =>
     el('option', { value: i === 0 ? NEUESTE : eintrag.datei, text: i === 0 ? `${wochenText(eintrag)} (neu)` : wochenText(eintrag) }),
   );
+  if (optionen.length > 0) optionen.unshift(el('option', { value: ALLE, text: 'Alle Leseblätter' }));
   dom.woche.replaceChildren(...optionen);
   dom.woche.disabled = optionen.length === 0;
 
   let wert = einst.get('woche');
-  if (wert === zustand.sets[0]?.datei || !zustand.sets.some((s) => s.datei === wert)) wert = NEUESTE;
+  if (wert === zustand.sets[0]?.datei) wert = NEUESTE;
+  if (wert !== ALLE && wert !== NEUESTE && !zustand.sets.some((s) => s.datei === wert)) wert = ALLE;
   dom.woche.value = wert;
   return wert;
 }
 
+/** Sätze und Quatschsätze aller Leseblätter zusammen, ohne doppelte. */
+function alleLeseblaetter() {
+  const sammle = (feld) => [...new Set(zustand.sets.flatMap((eintrag) => eintrag.set.daten[feld] ?? []))];
+  return { daten: { saetze: sammle('saetze'), quatschsaetze: sammle('quatschsaetze') } };
+}
+
 function waehleWoche(wert) {
-  const datei = wert === NEUESTE ? zustand.sets[0]?.datei : wert;
-  zustand.set = zustand.sets.find((s) => s.datei === datei)?.set ?? null;
+  if (wert === ALLE) {
+    zustand.set = zustand.sets.length > 0 ? alleLeseblaetter() : null;
+  } else {
+    const datei = wert === NEUESTE ? zustand.sets[0]?.datei : wert;
+    zustand.set = zustand.sets.find((s) => s.datei === datei)?.set ?? null;
+  }
   aktualisiereWochenInfo();
 }
 
@@ -462,7 +477,8 @@ function aktualisiereWochenInfo() {
     dom.wocheInfo.textContent = 'Noch kein Leseblatt hat Sätze. Sie stehen im Set im Feld "saetze".';
   } else {
     const zahl = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
-    dom.wocheInfo.textContent = `${zahl(saetze.length, 'Satz', 'Sätze')} vom Blatt, ${zahl(quatsch.length, 'Quatschsatz', 'Quatschsätze')}.`;
+    const herkunft = dom.woche.value === ALLE ? `aus ${zahl(zustand.sets.length, 'Leseblatt', 'Leseblättern')} gemischt` : 'vom Blatt';
+    dom.wocheInfo.textContent = `${zahl(saetze.length, 'Satz', 'Sätze')} ${herkunft}, ${zahl(quatsch.length, 'Quatschsatz', 'Quatschsätze')}.`;
   }
   dom.spielartHinweis.hidden = !(einst.get('spielart') === 'stimmt' && zustand.set && quatsch.length === 0);
 }
@@ -558,11 +574,17 @@ async function start() {
   wendeLesehilfeAn();
 
   zustand.sets = await ladeSetsMitSaetzen();
-  // Ist ein neues Leseblatt mit Sätzen dazugekommen, gilt automatisch wieder das neueste.
+  // Früher war das neueste Leseblatt voreingestellt, jetzt „Alle Leseblätter“ – einmal umstellen.
+  if (einst.get('stand') < EINSTELLUNGS_STAND) {
+    einst.set('woche', ALLE);
+    einst.set('stand', EINSTELLUNGS_STAND);
+  }
+  // Ist ein neues Leseblatt mit Sätzen dazugekommen und war ein älteres einzeln gewählt,
+  // gilt wieder der Standard. „Alle“ und „neuestes“ nehmen das neue Blatt von selbst mit.
   const neueste = zustand.sets[0]?.datei ?? '';
   if (neueste && neueste !== einst.get('zuletztNeuestes')) {
     einst.set('zuletztNeuestes', neueste);
-    einst.set('woche', NEUESTE);
+    if (![ALLE, NEUESTE].includes(einst.get('woche'))) einst.set('woche', ALLE);
   }
 
   waehleWoche(fuelleWochenauswahl());

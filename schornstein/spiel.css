@@ -822,3 +822,43 @@ body.nacht .tonknopf svg {
 body.nacht .tonknopf__lautsprecher {
   fill: var(--schnee);
 }
+
+/* ---------- Volltreffer in Folge und aktive Fähigkeit ---------- */
+
+.vollfolge {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.vollfolge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--senf);
+  transition: background-color 0.2s;
+}
+
+.vollfolge i.an {
+  background: var(--senf);
+}
+
+.faehigkeit {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tanne);
+  color: var(--schnee);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.faehigkeit--polar {
+  background: linear-gradient(90deg, #4fae88, #8a6fc4);
+}
+
+body.nacht .faehigkeit:not(.faehigkeit--polar) {
+  background: var(--senf);
+}

@@ -63,6 +63,21 @@ const SPIEL = {
   wunschsternAbstand: 8, // frühestens nach so vielen Häusern …
   wunschsternChance: 0.12, // … dann mit dieser Wahrscheinlichkeit je Haus
   wunschsternGeschenke: 4,
+
+  // Volltreffer-Bonus: jeder dritte Volltreffer in Folge bringt ein Geschenk
+  vollFolgeBonus: 3,
+
+  // Sonderziele (selten, freiwillig, für alle am selben Tag an derselben Stelle)
+  // Kirchturm: steht statt eines Hauses in der Reihe, hoch und schmal; Treffer startet das Polarlicht.
+  turmAbstand: 22, // frühestens nach so vielen Häusern …
+  turmChance: 0.12, // … dann mit dieser Wahrscheinlichkeit je Haus …
+  turmSpaetestens: 34, // … spätestens hier
+  polarlichtDauer: 5, // Sekunden: jeder Treffer zählt als Volltreffer
+  // Wichtel-Ballon: schwebt über einer Lücke; Treffer schickt einen Wichtel, der Häuser selbst beliefert.
+  ballonAbstand: 24,
+  ballonChance: 0.1,
+  ballonSpaetestens: 38,
+  helferHaeuser: 3,
 };
 
 // Stile der Ortsabschnitte. Maße in Einheiten, [von, bis].
@@ -277,6 +292,13 @@ const z = {
   boden: [], // Ortsschilder, zugefrorener See
   wunschsterne: [],
   seitWunschstern: 0,
+  sonderZufall: null, // eigener Zufall für Sonderziele
+  ballons: [],
+  seitTurm: 0,
+  seitBallon: 0,
+  vollFolge: 0, // Volltreffer in Folge (für den Bonus)
+  polarlicht: 0, // verbleibende Sekunden
+  helfer: 0, // Häuser, die der Wichtel noch beliefert
   orte: [],
   abschnittNr: 0,
   abschnittRest: 0,
@@ -422,7 +444,8 @@ function neuerAbschnitt() {
 function ergaenzeHaeuser() {
   while (z.naechstesX < z.versatz + masse.sicht + 40) {
     if (z.abschnittRest <= 0) neuerAbschnitt();
-    const h = baueHaus(z.naechstesX);
+    const h = sonderziel() === 'turm' ? baueTurm(z.naechstesX) : baueHaus(z.naechstesX);
+    if (!h.turm) setzeBallon(h);
     z.haeuser.push(h);
     z.naechstesX = h.ende;
     z.abschnittRest -= 1;
@@ -430,6 +453,53 @@ function ergaenzeHaeuser() {
   while (z.haeuser.length && z.haeuser[0].ende < z.versatz - 10) z.haeuser.shift();
   z.boden = z.boden.filter((b) => b.x + (b.w || 12) > z.versatz - 20);
   z.wunschsterne = z.wunschsterne.filter((st) => st.wx > z.versatz - 20);
+  z.ballons = z.ballons.filter((bl) => bl.wx > z.versatz - 20);
+}
+
+/** Kommt als Nächstes ein Kirchturm? Eigener Zufall, damit die Häuser sonst gleich bleiben. */
+function sonderziel() {
+  const r = z.sonderZufall;
+  z.seitTurm += 1;
+  const wurf = r();
+  if (z.seitTurm >= SPIEL.turmSpaetestens || (z.seitTurm >= SPIEL.turmAbstand && wurf < SPIEL.turmChance)) {
+    z.seitTurm = 0;
+    return 'turm';
+  }
+  return '';
+}
+
+/** Kirchturm: hoch, schmal, oben eine goldene Glocke. Getroffen wird die Glockenstube wie ein Schornstein. */
+function baueTurm(x) {
+  const r = z.sonderZufall;
+  const w = 11;
+  const wand = 34 + r() * 6;
+  const h = { x, w, wand, dach: 1.5, farbe: '#aab6bc', wandOben: BODEN - wand, turm: true };
+  h.phase = r() * 6;
+  h.chX = w / 2;
+  h.chTop = h.wandOben - h.dach - 5.5; // Oberkante der Glockenstube
+  h.tuer = { x: w / 2 - 2 };
+  h.fenster = [];
+  const luecke = 8 + r() * 10;
+  h.ende = x + w + luecke;
+  z.letzteLuecke = luecke;
+  h.beliefert = false;
+  h.versucht = false;
+  h.gezaehlt = false;
+  return h;
+}
+
+/** Wichtel-Ballon über der Lücke hinter einem Haus (nicht, wo schon ein Wunschstern schwebt). */
+function setzeBallon(h) {
+  const r = z.sonderZufall;
+  z.seitBallon += 1;
+  const wurf = r();
+  const lueckeMitte = h.x + h.w + (h.ende - h.x - h.w) / 2;
+  const sternDa = z.wunschsterne.some((st) => Math.abs(st.wx - lueckeMitte) < 4);
+  if (sternDa || h.ende - h.x - h.w < 6) return;
+  if (z.seitBallon >= SPIEL.ballonSpaetestens || (z.seitBallon >= SPIEL.ballonAbstand && wurf < SPIEL.ballonChance)) {
+    z.seitBallon = 0;
+    z.ballons.push({ wx: lueckeMitte, y: 44 + r() * 8, phase: r() * 6, getroffen: false, getroffenZeit: 0 });
+  }
 }
 
 function hausBei(wx) {
@@ -441,6 +511,10 @@ function hausBei(wx) {
 function neueStrecke() {
   z.zufall = zufall(zahlAusText(`schornstein-${TAG_SCHLUESSEL}`));
   z.dekoZufall = zufall(zahlAusText(`deko-${TAG_SCHLUESSEL}`));
+  z.sonderZufall = zufall(zahlAusText(`sonder-${TAG_SCHLUESSEL}`));
+  z.ballons = [];
+  z.seitTurm = 0;
+  z.seitBallon = 0;
   z.versatz = 0;
   z.haeuser = [];
   z.boden = [];
@@ -480,6 +554,9 @@ function starte() {
     stapel: 0,
     letzterWurf: -1,
     wuerfe: 0,
+    vollFolge: 0,
+    polarlicht: 0,
+    helfer: 0,
   });
   $('start').hidden = true;
   $('ende').hidden = true;
@@ -492,6 +569,7 @@ function wirf() {
   if (z.phase !== 'flug') return;
   if (z.zeit - z.letzterWurf < SPIEL.wurfPause) return;
   if (z.sack <= 0) return;
+  if (z.helfer > 0) return; // der Wichtel ist unterwegs: kurz verschnaufen
   z.letzterWurf = z.zeit;
   z.wuerfe += 1;
   z.sack -= 1;
@@ -540,7 +618,10 @@ function schritt(dt) {
     const unten = g.y + G_HALB;
     const gx = wx + g.dx; // wo das Geschenk gerade über der Strecke ist
 
-    if (z.phase === 'flug') fangeWunschstern(g);
+    if (z.phase === 'flug') {
+      fangeWunschstern(g);
+      fangeBallon(g);
+    }
 
     const h = hausBei(gx);
     if (h && !h.beliefert) {
@@ -571,13 +652,19 @@ function schritt(dt) {
     }
   }
 
+  if (z.phase === 'flug') {
+    z.polarlicht = Math.max(z.polarlicht - dt, 0);
+    if (z.helfer > 0) wichtelLiefert(wx);
+  }
+
   // Ein Haus, das ganz am Schlitten vorbei ist und nichts bekommen hat, ist vergessen –
   // sein Geschenk ist dann verloren.
   if (z.phase === 'flug') {
     for (const h of z.haeuser) {
       if (h.gezaehlt || h.x + h.w + UEBERSTAND > wx - G_HALB) continue;
       h.gezaehlt = true;
-      if (!h.beliefert && !h.versucht && !h.feuer) {
+      if (!h.beliefert && !h.versucht && !h.feuer && !h.turm) {
+        z.vollFolge = 0;
         zeigeText(h.x + h.chX, h.chTop - 3, 'vergessen', textFarbe(), 3);
         ton.vergessen();
         z.sack = Math.max(z.sack - 1, 0);
@@ -619,6 +706,51 @@ function fangeWunschstern(g) {
   }
 }
 
+/** Fällt ein Geschenk durch den Wichtel-Ballon, springt ein Wichtel ab und beliefert die nächsten Häuser. */
+function fangeBallon(g) {
+  if (g.zustand !== 'fall') return;
+  const gx = SPIEL.abwurfX + g.dx;
+  for (const bl of z.ballons) {
+    if (bl.getroffen) continue;
+    const bx = bl.wx - z.versatz;
+    const by = ballonY(bl);
+    if (Math.abs(bx - gx) > 3.4 || Math.abs(by - g.y) > 3.8) continue;
+    bl.getroffen = true;
+    bl.getroffenZeit = z.zeit;
+    g.zustand = 'rein'; // das Geschenk landet im Korb
+    g.t = 0;
+    g.wx = bl.wx;
+    z.helfer = SPIEL.helferHaeuser;
+    zeigeText(bl.wx, by - 6, 'Wichtel-Helfer!', akzent(), 3.6);
+    sternwolke(bl.wx, by, 6, false);
+    ton.ballon();
+    zeigeAnzeige();
+  }
+}
+
+function ballonY(bl) {
+  return bl.y + Math.sin(bl.wx * 0.05 + bl.phase + z.zeit * 1.3) * 3;
+}
+
+/** Der Wichtel springt kurz vor jedem der nächsten Häuser ab und bringt das Geschenk selbst hin. */
+function wichtelLiefert(wx) {
+  const h = z.haeuser.find((k) => !k.beliefert && !k.feuer && !k.turm && !k.gezaehlt && k.x + k.chX > wx - 1);
+  if (!h || h.x + h.chX - wx > 9) return;
+  h.beliefert = true;
+  h.beliefertZeit = z.zeit + 0.4;
+  h.helfer = true;
+  z.helfer -= 1;
+  z.effekte.push({ art: 'wichtelsprung', vonWx: wx, ziel: h, t: 0, dauer: 0.4 });
+  if (h.stapel) {
+    z.sack = Math.min(z.sack + h.stapel.groesse, SPIEL.sackMax);
+    z.stapel += 1;
+    z.effekte.push({ art: 'stapel', sx: h.x + h.stapel.x - z.versatz, sy: h.stapel.y, anzahl: h.stapel.groesse, t: 0, dauer: 0.7 });
+    z.effekte.push({ art: 'sacktext', text: `+${h.stapel.groesse}`, t: 0, dauer: 1.1 });
+  }
+  ton.wichtel();
+  zeigeAnzeige();
+}
+
 function wunschsternY(st) {
   return st.y + Math.sin(st.wx * 0.07 + st.phase) * 1.2;
 }
@@ -647,7 +779,8 @@ function treffer(g, h, dx) {
 
   z.serie += 1;
   z.treffer += 1;
-  const voll = Math.abs(dx) <= SPIEL.schornsteinBreite * SPIEL.volltreffer;
+  // Im Polarlicht zählt jeder Treffer als Volltreffer
+  const voll = z.polarlicht > 0 || Math.abs(dx) <= SPIEL.schornsteinBreite * SPIEL.volltreffer;
   if (voll) z.voll += 1;
   const punkte = (voll ? 2 : 1) * faktor() * (h.gold ? SPIEL.goldFaktor : 1);
   z.punkte += punkte;
@@ -660,12 +793,27 @@ function treffer(g, h, dx) {
     ton.stapel();
   }
   ton.treffer(z.serie, voll);
+
+  // Jeder dritte Volltreffer in Folge bringt ein Geschenk
+  z.vollFolge = voll ? z.vollFolge + 1 : 0;
+  if (voll && z.vollFolge % SPIEL.vollFolgeBonus === 0 && z.sack < SPIEL.sackMax) {
+    z.sack += 1;
+    z.effekte.push({ art: 'sacktext', text: '+1', t: 0, dauer: 1.1 });
+    ton.bonus();
+  }
+
+  // Kirchturm: Polarlicht
+  if (h.turm) {
+    z.polarlicht = SPIEL.polarlichtDauer;
+    zeigeText(g.wx, h.chTop - 10, 'Polarlicht!', akzent(), 4.2);
+    ton.polarlicht();
+  }
   if (voll || h.gold) geste('jubel');
   if (h.gold) ton.gold();
 
   z.effekte.push({ art: 'funke', wx: g.wx, y: h.chTop - 2, t: 0, dauer: 0.7 });
   sternwolke(g.wx, h.chTop - 1, voll ? 9 : 5, h.gold || voll);
-  const wort = h.gold ? 'Goldstern' : voll ? 'Volltreffer' : '';
+  const wort = h.turm ? 'Glocke' : h.gold ? 'Goldstern' : voll && z.polarlicht <= 0 ? 'Volltreffer' : voll ? 'Polarlicht' : '';
   zeigeText(g.wx, h.chTop - 5, wort ? `${wort} +${punkte}` : `+${punkte}`, akzent(), wort ? 3.6 : 4.2);
   zeigeAnzeige();
 }
@@ -678,11 +826,13 @@ function daneben(g, h, wx, flaeche) {
   // Auf einem schrägen Dach rutscht es zur tieferen Seite.
   g.seite = h ? (wx - h.x < h.w / 2 ? -1 : 1) : 0;
   if (z.phase !== 'flug') return;
+  // Schon unterwegs, als der Wichtel dieses Haus übernommen hat: zählt nicht als Fehlwurf
+  if (h && h.helfer) return;
 
   // Ein Fehlwurf zählt für das Haus, auf das er gezielt war – das Haus gilt dann nicht mehr als vergessen.
   const ziel = h && !h.beliefert && !h.gezaehlt && !h.feuer
     ? h
-    : z.haeuser.find((k) => !k.gezaehlt && !k.beliefert && !k.feuer && k.x + k.chX >= wx);
+    : z.haeuser.find((k) => !k.gezaehlt && !k.beliefert && !k.feuer && !k.turm && k.x + k.chX >= wx);
   if (ziel) {
     ziel.versucht = true;
     ziel.verfehltZeit ??= z.zeit; // der Wichtel dort duckt sich weg
@@ -701,6 +851,7 @@ function daneben(g, h, wx, flaeche) {
   geste('kratzen');
 
   z.serie = 0;
+  z.vollFolge = 0;
   zeigeAnzeige();
 }
 
@@ -804,6 +955,19 @@ const SACK_SYMBOL = `<svg viewBox="0 0 22 22" aria-hidden="true">
   <path d="M11 5 C7 0 4 3 11 5 C18 3 15 0 11 5" fill="none" stroke="${F.senf}" stroke-width="1.8"/>
 </svg>`;
 
+/** Aktive Fähigkeit oben anzeigen (Polarlicht mit Sekunden, Wichtel mit Häusern). */
+let faehigkeitText = '';
+function zeigeFaehigkeit() {
+  const text = z.phase !== 'flug' ? ''
+    : z.polarlicht > 0 ? `Polarlicht ${Math.ceil(z.polarlicht)}`
+      : z.helfer > 0 ? `Wichtel liefert ${z.helfer}` : '';
+  if (text === faehigkeitText) return;
+  faehigkeitText = text;
+  $('faehigkeit').hidden = !text;
+  $('faehigkeit').textContent = text;
+  $('faehigkeit').classList.toggle('faehigkeit--polar', z.polarlicht > 0);
+}
+
 /** „Willkommen in …“ kurz oben einblenden, wenn ein Ortsschild am Schlitten vorbei ist. */
 function zeigeOrt(schild) {
   const feld = $('ort');
@@ -819,6 +983,9 @@ function zeigeAnzeige() {
   const f = faktor();
   $('serie').hidden = f < 2;
   $('serie').textContent = `×${f}`;
+  const folge = z.vollFolge % SPIEL.vollFolgeBonus;
+  [...$('vollfolge').children].forEach((punkt, i) => punkt.classList.toggle('an', i < folge));
+  zeigeFaehigkeit();
   if ($('sack').childElementCount !== z.sack) $('sack').innerHTML = SACK_SYMBOL.repeat(z.sack);
   $('sack').classList.toggle('sack--knapp', z.sack <= SPIEL.sackKnapp);
   $('sack').setAttribute('aria-label', `Noch ${z.sack} ${z.sack === 1 ? 'Geschenk' : 'Geschenke'} im Sack`);
@@ -1057,7 +1224,7 @@ function geschenkImSack(x, y, drehung, [farbe, band]) {
 // Glitzer, der hinten am Schlitten entsteht und in der Luft stehen bleibt, während der Schlitten
 // weiterfliegt. Je schneller der Schlitten, desto länger der Schweif. Nur Aussehen, kein Spieleinfluss.
 
-const schweif = { teile: [], rest: 0 };
+const schweif = { teile: [], rest: 0, staerke: 0 };
 
 function bewegeSchweif(dt, zeit) {
   if (bewegungAus() || z.phase === 'pause') return;
@@ -1072,15 +1239,20 @@ function bewegeSchweif(dt, zeit) {
   const ex = SPIEL.abwurfX + hx * c - hy * sn;
   const ey = SPIEL.abwurfY + wippen + hx * sn + hy * c;
 
-  schweif.rest += dt * (30 + tempo * 0.8);
+  // Stärke 0…1: am Anfang (und auf der Startkarte) ein zarter Hauch, mit dem Tempo wird er kräftiger.
+  // Neue Teilchen je Wegstrecke statt je Sekunde, sonst ballt sich der Glitzer bei langsamem Flug.
+  const fliegt = z.phase === 'flug' || z.phase === 'auslauf';
+  schweif.staerke = fliegt ? Math.min(Math.max((tempo - 18) / 28, 0.12), 1) : 0.12;
+  const k = schweif.staerke;
+  schweif.rest += dt * tempo * (0.25 + 0.6 * k);
   while (schweif.rest >= 1) {
     schweif.rest -= 1;
-    const istStern = Math.random() < 0.25;
+    const istStern = Math.random() < 0.08 + 0.17 * k;
     schweif.teile.push({
       x: ex + (Math.random() - 0.5) * 1.2,
-      y: ey + (Math.random() - 0.5) * 1.6,
+      y: ey + (Math.random() - 0.5) * (0.6 + 1 * k),
       vy: 0.5 + Math.random() * 2.5, // sinkt langsam
-      r: istStern ? 0.55 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3,
+      r: (istStern ? 0.55 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3) * (0.7 + 0.3 * k),
       stern: istStern,
       hell: Math.random() < 0.5,
       t: 0,
@@ -1097,11 +1269,13 @@ function bewegeSchweif(dt, zeit) {
 }
 
 function zeichneSchweif(zeit) {
+  const deckkraft = 0.35 + 0.6 * (schweif.staerke ?? 0);
   for (const p of schweif.teile) {
     const a = 1 - p.t / p.dauer;
     const funkeln = 0.65 + 0.35 * Math.sin(zeit * 14 + p.phase);
-    ctx.globalAlpha = a * funkeln;
-    const farbe = p.hell ? (B.nacht ? F.schnee : '#e9c46a') : F.senf;
+    const einblenden = Math.min(p.t / 0.12, 1); // direkt an der Kufe noch blass, damit es nicht „brennt“
+    ctx.globalAlpha = a * funkeln * deckkraft * einblenden;
+    const farbe = p.hell ? (B.nacht ? F.schnee : '#f1dca0') : B.nacht ? F.senf : '#e3bb5e';
     if (p.stern) stern(p.x, p.y, p.r * (0.6 + 0.4 * a), farbe);
     else kreis(p.x, p.y, p.r * (0.5 + 0.5 * a), farbe);
   }
@@ -1312,6 +1486,11 @@ function zeichneHaus(h, zeit) {
   if (h.luecke) zeichneLuecke(h.luecke, x, zeit);
   if (x > masse.sicht + 10 || x + h.w < -10) return;
   if (h.wichtel) zeichneWichtel(h, x);
+  if (h.turm) {
+    if (x > masse.sicht + 2 || x + h.w < -2) return;
+    zeichneTurm(h, x, zeit);
+    return;
+  }
   if (x > masse.sicht + 2 || x + h.w < -2) return;
 
   const b = SPIEL.schornsteinBreite;
@@ -1708,6 +1887,177 @@ function zeichneLichter(h, x, zeit) {
   ctx.globalAlpha = 1;
 }
 
+// ---------- Sonderziele zeichnen ----------
+
+const F_STEIN = '#aab6bc';
+const F_STEIN_DUNKEL = '#8d9aa1';
+
+function zeichneTurm(h, x, zeit) {
+  const cx = x + h.chX;
+  // Turm
+  ctx.fillStyle = F_STEIN;
+  ctx.fillRect(x, h.wandOben, h.w, BODEN - h.wandOben);
+  ctx.fillStyle = F_STEIN_DUNKEL;
+  for (let y = h.wandOben + 4; y < BODEN - 2; y += 5) ctx.fillRect(x, y, h.w, 0.35); // Steinlagen
+  // Uhr
+  kreis(cx, h.wandOben + 7, 2.6, F.schnee);
+  ctx.strokeStyle = F.tanne;
+  ctx.lineWidth = 0.4;
+  ctx.beginPath();
+  ctx.arc(cx, h.wandOben + 7, 2.6, 0, Math.PI * 2);
+  ctx.moveTo(cx, h.wandOben + 7);
+  ctx.lineTo(cx, h.wandOben + 5.2);
+  ctx.moveTo(cx, h.wandOben + 7);
+  ctx.lineTo(cx + 1.3, h.wandOben + 7.6);
+  ctx.stroke();
+  // Spitzbogenfenster und Tür
+  ctx.fillStyle = B.nacht ? F.senf : F.tanne;
+  rundesRechteck(cx - 1.2, h.wandOben + 14, 2.4, 5, 1.2);
+  ctx.fill();
+  ctx.fillStyle = F.holz;
+  rundesRechteck(x + h.tuer.x, BODEN - 7, 4, 7, 2);
+  ctx.fill();
+  // Dachkante mit Schnee
+  ctx.fillStyle = F.tanne;
+  ctx.fillRect(x - UEBERSTAND, h.wandOben - h.dach, h.w + 2 * UEBERSTAND, h.dach);
+  ctx.fillStyle = F.schnee;
+  ctx.fillRect(x - UEBERSTAND, h.wandOben - h.dach - 0.6, h.w + 2 * UEBERSTAND, 0.8);
+  // Glockenstube (das Ziel): Pfeiler, Glocke, goldener Rand oben
+  const b = SPIEL.schornsteinBreite;
+  const oben = h.chTop;
+  const unten = h.wandOben - h.dach;
+  ctx.fillStyle = F_STEIN;
+  ctx.fillRect(cx - b / 2, oben, 1.2, unten - oben);
+  ctx.fillRect(cx + b / 2 - 1.2, oben, 1.2, unten - oben);
+  ctx.fillStyle = 'rgba(36, 72, 58, 0.35)';
+  ctx.fillRect(cx - b / 2 + 1.2, oben + 1.5, b - 2.4, unten - oben - 1.5);
+  zeichneGlocke(h, x, zeit, false);
+  ctx.fillStyle = h.beliefert ? F.senf : F.rot;
+  ctx.fillRect(cx - b / 2 - 0.6, oben, b + 1.2, 1.5);
+}
+
+/** Goldene Glocke in der Glockenstube; nach dem Treffer schwingt sie. Nachts mit Schein. */
+function zeichneGlocke(h, x, zeit, nachtschein) {
+  const cx = x + h.chX;
+  const y = h.chTop + 2;
+  const seit = h.beliefertZeit != null ? z.zeit - h.beliefertZeit : 99;
+  const schwingen = bewegungAus() ? 0 : seit < 3 ? Math.sin(seit * 9) * 0.5 * (1 - seit / 3) : Math.sin(zeit * 1.5 + h.phase) * 0.05;
+  if (nachtschein) {
+    const puls = 0.8 + 0.2 * Math.sin(zeit * 2.5);
+    const schein = ctx.createRadialGradient(cx, y + 2, 0, cx, y + 2, 7 * puls);
+    schein.addColorStop(0, 'rgba(240, 200, 110, 0.6)');
+    schein.addColorStop(1, 'rgba(240, 200, 110, 0)');
+    ctx.fillStyle = schein;
+    ctx.beginPath();
+    ctx.arc(cx, y + 2, 7 * puls, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.save();
+  ctx.translate(cx, y);
+  ctx.rotate(schwingen);
+  ctx.fillStyle = F.senf;
+  ctx.beginPath();
+  ctx.moveTo(-0.6, 0.2);
+  ctx.quadraticCurveTo(-1.4, 0.4, -1.5, 2.2);
+  ctx.lineTo(-2, 3);
+  ctx.lineTo(2, 3);
+  ctx.lineTo(1.5, 2.2);
+  ctx.quadraticCurveTo(1.4, 0.4, 0.6, 0.2);
+  ctx.closePath();
+  ctx.fill();
+  kreis(0, 3.3, 0.5, F.holz);
+  ctx.restore();
+}
+
+/** Polarlicht: grün-violette Bänder über den Himmel, solange es wirkt. */
+function zeichnePolarlicht(zeit) {
+  if (z.polarlicht <= 0) return;
+  const staerke = Math.min(z.polarlicht / 0.6, 1, (SPIEL.polarlichtDauer - z.polarlicht) / 0.4 + 0.15);
+  const still = bewegungAus();
+  const t = still ? 0 : zeit;
+  const breite = masse.sicht + 4;
+  for (const [farbe, hoehe, tempo, alpha] of [['111, 211, 168', 18, 0.6, 0.38], ['155, 127, 209', 24, -0.45, 0.28], ['111, 211, 168', 30, 0.35, 0.2]]) {
+    ctx.beginPath();
+    for (let x = -2; x <= breite; x += 3) {
+      const y = hoehe + Math.sin(x * 0.06 + t * tempo + hoehe) * 3 + Math.sin(x * 0.17 - t * tempo * 1.7) * 1.2;
+      if (x === -2) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    for (let x = breite; x >= -2; x -= 3) {
+      const y = hoehe + 9 + Math.sin(x * 0.05 + t * tempo * 0.8 + hoehe) * 4;
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    const verlauf = ctx.createLinearGradient(0, hoehe - 3, 0, hoehe + 13);
+    verlauf.addColorStop(0, `rgba(${farbe}, 0)`);
+    verlauf.addColorStop(0.4, `rgba(${farbe}, ${alpha * staerke * (B.nacht ? 1.4 : 1)})`);
+    verlauf.addColorStop(1, `rgba(${farbe}, 0)`);
+    ctx.fillStyle = verlauf;
+    ctx.fill();
+  }
+}
+
+/** Wichtel-Ballon: bunte Hülle, Korb mit Wichtel. Getroffen platzt er in Konfetti. */
+function zeichneBallons(zeit) {
+  for (const bl of z.ballons) {
+    const x = bl.wx - z.versatz;
+    if (x < -8 || x > masse.sicht + 8) continue;
+    const y = ballonY(bl);
+    if (bl.getroffen) continue;
+    // Seile und Korb
+    ctx.strokeStyle = F.holz;
+    ctx.lineWidth = 0.25;
+    ctx.beginPath();
+    ctx.moveTo(x - 2.2, y + 2);
+    ctx.lineTo(x - 1.1, y + 5);
+    ctx.moveTo(x + 2.2, y + 2);
+    ctx.lineTo(x + 1.1, y + 5);
+    ctx.stroke();
+    zeichneMiniWichtel(x, y + 4.4, 0);
+    ctx.fillStyle = F.holz;
+    ctx.fillRect(x - 1.4, y + 5, 2.8, 1.8);
+    // Hülle mit Streifen
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x, y - 1, 3.4, 3.9, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const streifen = [F.rot, F.senf, F.tanne, F.senf, F.rot];
+    streifen.forEach((farbe, i) => {
+      ctx.fillStyle = farbe;
+      ctx.fillRect(x - 3.4 + i * 1.36, y - 5, 1.37, 8);
+    });
+    ctx.restore();
+    // Glanzpunkt
+    ctx.globalAlpha = 0.5;
+    kreis(x - 1.4, y - 2.6, 0.7, F.schnee);
+    ctx.globalAlpha = 1;
+    if (B.nacht) {
+      ctx.globalAlpha = 0.25 + 0.1 * Math.sin(zeit * 3);
+      kreis(x, y - 1, 4.6, F.senf);
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+/** Kleiner Wichtel mit grüner Zipfelmütze (für Ballon und Sprung). */
+function zeichneMiniWichtel(x, y, drehung) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(drehung);
+  ctx.fillStyle = F.rot;
+  ctx.fillRect(-0.7, -0.2, 1.4, 1.3);
+  kreis(0, -0.8, 0.65, F.haut);
+  ctx.fillStyle = F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(-0.75, -1.1);
+  ctx.lineTo(0.75, -1.1);
+  ctx.lineTo(0.9, -2.8);
+  ctx.closePath();
+  ctx.fill();
+  kreis(0.9, -2.8, 0.3, F.schnee);
+  ctx.restore();
+}
+
 function zeichneWunschsterne(zeit) {
   const still = bewegungAus();
   for (const st of z.wunschsterne) {
@@ -1715,10 +2065,15 @@ function zeichneWunschsterne(zeit) {
     const x = st.wx - z.versatz;
     if (x < -5 || x > masse.sicht + 5) continue;
     const y = wunschsternY(st);
-    ctx.globalAlpha = 0.35;
-    kreis(x, y, 3.4, B.nacht ? '#f4ecd2' : F.frost);
-    ctx.globalAlpha = 1;
-    stern(x, y, 2.6, F.senf);
+    const puls = still ? 1 : 1 + 0.15 * Math.sin(zeit * 4 + st.phase);
+    const schein = ctx.createRadialGradient(x, y, 0, x, y, 6 * puls);
+    schein.addColorStop(0, B.nacht ? 'rgba(244, 222, 150, 0.6)' : 'rgba(217, 164, 65, 0.35)');
+    schein.addColorStop(1, 'rgba(217, 164, 65, 0)');
+    ctx.fillStyle = schein;
+    ctx.beginPath();
+    ctx.arc(x, y, 6 * puls, 0, Math.PI * 2);
+    ctx.fill();
+    stern(x, y, 3 * puls, F.senf);
     // kleine Funken drumherum
     for (let i = 0; i < 3; i++) {
       const w = (still ? 0 : zeit * 1.5) + (i * Math.PI * 2) / 3;
@@ -1734,6 +2089,10 @@ function zeichneMarken(h, zeit) {
   const b = SPIEL.schornsteinBreite;
   const cx = x + h.chX;
 
+  if (h.turm) {
+    if (B.nacht) zeichneGlocke(h, x, zeit, true);
+    return;
+  }
   if (h.lichter) zeichneLichter(h, x, zeit);
   if (B.nacht) {
     ctx.fillStyle = F.senf;
@@ -1920,6 +2279,14 @@ function zeichneEffekte() {
         ctx.arc(ex, ey, rr, 0, Math.PI * 2);
         ctx.stroke();
       }
+    } else if (e.art === 'wichtelsprung') {
+      // Der Wichtel springt im Bogen vom Schlitten in den Schornstein
+      ctx.globalAlpha = 1;
+      const zielWx = e.ziel.x + e.ziel.chX;
+      const wx = e.vonWx + (zielWx - e.vonWx) * anteil;
+      const y0 = SPIEL.abwurfY + 2;
+      const wy = y0 + (e.ziel.chTop - 1 - y0) * anteil - Math.sin(anteil * Math.PI) * 6;
+      zeichneMiniWichtel(wx - z.versatz, wy, still ? 0 : anteil * 6);
     } else if (e.art === 'funke') {
       const r = 1.2 + anteil * 2.4;
       stern(x, e.y - (still ? 0 : anteil * 4), r, F.senf);
@@ -1990,6 +2357,7 @@ function zeichne(zeit, dt) {
   if (!B.nacht) {
     zeichneHimmel(zeit);
     zeichneHimmelsereignis(true);
+    zeichnePolarlicht(zeit);
   }
   zeichneHuegel();
   for (const b of z.boden) if (b.art === 'see') zeichneSee(b, zeit);
@@ -2000,10 +2368,12 @@ function zeichne(zeit, dt) {
     ctx.fillRect(0, masse.himmel, masse.sicht + 2, 102 - masse.himmel);
     zeichneMond();
     zeichneHimmel(zeit);
+    zeichnePolarlicht(zeit);
   }
   for (const h of z.haeuser) zeichneMarken(h, zeit);
   for (const b of z.boden) if (b.art === 'schild') zeichneSchild(b);
   zeichneWunschsterne(zeit);
+  zeichneBallons(zeit);
   zeichneHimmelsereignis(false);
   zeichneSturm(dt);
 
@@ -2167,6 +2537,7 @@ function takt(jetzt) {
       rest -= SCHRITT;
     }
   }
+  if (z.phase === 'flug' || faehigkeitText) zeigeFaehigkeit();
   bewegeFlocken(dt);
   bewegeHimmel(dt);
   zeichne(deko, dt);
