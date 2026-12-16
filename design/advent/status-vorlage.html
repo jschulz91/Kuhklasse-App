@@ -26,6 +26,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; }
+    [hidden] { display: none !important; } /* gilt so auch für SVG (Goldstern) */
     html, body { background: var(--schnee); }
 
     .status {
@@ -200,7 +201,8 @@
       const zeile = document.getElementById('strecke');
       zeile.classList.add('strecke--tag');
       zeile.innerHTML = `<span class="strecke__heute">Heute:</span> ${besonders.hinweis}`;
-      document.getElementById('goldstern').hidden = !besonders.goldstern;
+      // SVG kennt .hidden nicht, darum das Attribut direkt setzen
+      document.getElementById('goldstern').toggleAttribute('hidden', !besonders.goldstern);
     }
   </script>
 </body>
