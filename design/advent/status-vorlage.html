@@ -6,7 +6,8 @@
   <!--
     Statusbild zum Einladen (9:16). Als Bild speichern: Fenster 540 × 960 px, Pixeldichte 2
     → 1080 × 1920 px (siehe DESIGN.md, Abschnitt „WhatsApp-Status“).
-    status-szene.png ist ein echter Screenshot aus dem Spiel vom 16.12. (Fenster 472 × 496 px, Pixeldichte 2).
+    Der Tag kommt aus der Adresse: status-vorlage.html?tag=17 zeigt status-szene-17.png (ohne Angabe: 16).
+    Jede Szene ist ein echter Screenshot aus dem Spiel vom jeweiligen Tag (Fenster 472 × 496 px, Pixeldichte 2).
   -->
   <style>
     @font-face {
@@ -152,7 +153,7 @@
         <circle cx="9" cy="30.4" r="2.5" fill="#f1d3bf"/>
         <circle cx="27" cy="30.4" r="2.5" fill="#f1d3bf"/>
       </svg>
-      <img src="status-szene.png" alt="Screenshot aus dem Spiel: Der Schlitten wirft ein Geschenk in einen Schornstein, 128 Punkte">
+      <img id="szene" alt="Screenshot aus dem Spiel: Der Schlitten wirft ein Geschenk in einen Schornstein">
     </div>
 
     <footer class="fuss">
@@ -160,5 +161,9 @@
       <p class="adresse">kuhklasse.de/schornstein</p>
     </footer>
   </div>
+  <script>
+    const tag = new URLSearchParams(location.search).get('tag') || '16';
+    document.getElementById('szene').src = `status-szene-${tag}.png`;
+  </script>
 </body>
 </html>

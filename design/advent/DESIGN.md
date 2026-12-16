@@ -61,12 +61,14 @@ Alles kurz und weich, „Bewegung reduzieren“ am Gerät wird beachtet.
 
 ## WhatsApp-Status
 
-- **Format:** 1080 × 1920 px (9:16), Vorlage `status-vorlage.html`, fertiges Bild `status-16.png`.
+- **Format:** 1080 × 1920 px (9:16), Vorlage `status-vorlage.html`, fertige Bilder `status-<tag>.png`
+  (`status-16.png`, `status-17.png`). Den Tag wählt die Adresse: `status-vorlage.html?tag=17`.
   Zum Speichern die Vorlage über einen lokalen Server öffnen (siehe `docs/ENTWICKLUNG.md`) und das
   540 × 960 px große Feld mit Pixeldichte 2 abfotografieren.
 - **Aufbau:** oben Titel und eine kurze Frage, in der Mitte ein echter Screenshot aus dem
   Spiel im Frost-Rahmen (Wichtel hält sich an der Oberkante fest), unten die Adresse als roter Knopf.
 - **Ränder:** Oben und unten je etwa 100 px nur Sterne und Schneepunkte, dort liegen die Leisten
   von WhatsApp (Fortschrittsbalken, „Antworten“).
-- **Screenshot:** `status-szene.png`, Spiel vom 16.12. in einem Fenster von 472 × 496 px mit
-  Pixeldichte 2; Tonknopf und Ortsname ausgeblendet. Keine Rangliste zeigen (echte Namen).
+- **Screenshot:** `status-szene-<tag>.png`, Spiel vom jeweiligen Tag in einem Fenster von
+  472 × 496 px mit Pixeldichte 2; Tonknopf und Ortsname ausgeblendet. Möglichst die Besonderheit
+  des Tages zeigen (am 17. ein Treffer in einen Goldstern-Schornstein). Keine Rangliste zeigen (echte Namen).
