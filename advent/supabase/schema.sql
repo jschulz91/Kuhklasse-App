@@ -97,6 +97,18 @@ language sql stable set search_path = public as $$
   from (select now() at time zone 'Europe/Berlin' as jetzt) z, advent_einstellungen e;
 $$;
 
+-- Bis zu welchem Adventstag Ergebnisse noch zählen: heute (16.–24.), am 25.12. noch der 24.,
+-- sonst null. Verpasste Tage lassen sich so bis einschließlich 25.12. nachspielen und werten.
+create or replace function advent_wertbar_bis() returns int
+language sql stable set search_path = public as $$
+  select case
+    when extract(year from jetzt) = e.jahr and extract(month from jetzt) = 12
+      and extract(day from jetzt) between 16 and 25
+    then least(extract(day from jetzt)::int, 24)
+  end
+  from (select now() at time zone 'Europe/Berlin' as jetzt) z, advent_einstellungen e;
+$$;
+
 create or replace function advent_spieler_von(p_schluessel text) returns advent_spieler
 language plpgsql stable set search_path = public as $$
 declare
@@ -252,7 +264,7 @@ declare
 begin
   select testbetrieb into v_test from advent_einstellungen;
   if p_tag is null or p_tag not between 16 and 24
-     or (not v_test and p_tag is distinct from advent_heute()) then
+     or (not v_test and (advent_wertbar_bis() is null or p_tag > advent_wertbar_bis())) then
     raise exception 'tag_ungueltig';
   end if;
 
@@ -409,6 +421,7 @@ $$;
 revoke execute on function
   advent_hash(text),
   advent_heute(),
+  advent_wertbar_bis(),
   advent_spieler_von(text),
   advent_name_erlaubt(text),
   advent_hoechstpunkte(int, int),

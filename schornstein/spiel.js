@@ -168,7 +168,8 @@ function heuteInDeutschland() {
  * - Vor dem 16.12.: Probeflug mit der Strecke vom 16.
  * - 16.–24.12.: der heutige Tag; vergangene Tage lassen sich mit ?tag=17 usw. nachspielen.
  * - Danach: alle Tage zum Nachspielen, Standard ist der 24.
- * Zukünftige Tage gibt es nur mit ?test auf localhost. Gewertet wird nur der heutige Tag.
+ * Zukünftige Tage gibt es nur mit ?test auf localhost. Gewertet werden der heutige und verpasste Tage,
+ * nachgespielte Tage noch bis einschließlich 25.12. (wie advent_wertbar_bis in advent/supabase/schema.sql).
  */
 function waehleTag() {
   const imAdvent = (t) => t >= ADVENT.ersterTag && t <= ADVENT.letzterTag;
@@ -178,7 +179,19 @@ function waehleTag() {
   const vorbei = h.jahr > ADVENT.jahr || (h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && h.tag > ADVENT.letzterTag);
   // bis zu welchem Tag man wählen darf (null = noch keiner)
   const letzter = TESTMODUS || vorbei ? ADVENT.letzterTag : heute;
-  const info = (tag, probe = false) => ({ tag, probe, heute: tag === heute, heuteTag: heute, letzter });
+  // bis zu welchem Tag Ergebnisse zählen: heute, am 25.12. noch der 24.
+  const wertbarBis =
+    h.jahr === ADVENT.jahr && h.monat === ADVENT.monat && h.tag >= ADVENT.ersterTag && h.tag <= ADVENT.letzterTag + 1
+      ? Math.min(h.tag, ADVENT.letzterTag)
+      : null;
+  const info = (tag, probe = false) => ({
+    tag,
+    probe,
+    heute: tag === heute,
+    heuteTag: heute,
+    letzter,
+    wertbar: !probe && (TESTMODUS || (wertbarBis !== null && tag <= wertbarBis)),
+  });
   if (imAdvent(wunsch) && letzter && wunsch <= letzter) return info(wunsch);
   if (heute) return info(heute);
   if (vorbei) return info(ADVENT.letzterTag);
@@ -2623,7 +2636,7 @@ $('weiter').addEventListener('click', setzeFort);
 
 // ---------- Start ----------
 
-/** Vergangene Tage auf der Startkarte zum Nachspielen anbieten (zählen nicht für die Rangliste). */
+/** Vergangene Tage auf der Startkarte zum Nachspielen anbieten (zählen bis 25.12. für die Rangliste). */
 function baueTagwahl() {
   const letzter = TAG.letzter;
   $('tagwahl').hidden = !letzter || letzter <= ADVENT.ersterTag;
@@ -2642,6 +2655,9 @@ function baueTagwahl() {
     if (t === TAG.tag) link.setAttribute('aria-current', 'true');
     leiste.append(link);
   }
+  $('tagwahl-hinweis').textContent = TAG.wertbar
+    ? 'Nachgespielte Tage zählen noch bis 25.12. für die Rangliste.'
+    : 'Nachgespielte Tage zählen nicht mehr für die Rangliste.';
   $('tagwahl-hinweis').hidden = TAG.heute || TAG.probe;
 }
 
@@ -2672,5 +2688,5 @@ messe();
 neueStrecke();
 zeigeStartkarte();
 // Gewertet wird nur der heutige Tag. Mit ?test zählt jeder Tag (die Datenbank nimmt das nur im Testbetrieb an).
-richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, heuteTag: TAG.heuteTag, wertbar: TAG.heute || TESTMODUS });
+richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, heute: TAG.heute, heuteTag: TAG.heuteTag, wertbar: TAG.wertbar });
 requestAnimationFrame(takt);
