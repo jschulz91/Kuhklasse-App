@@ -168,7 +168,7 @@ function heuteInDeutschland() {
  * - Vor dem 16.12.: Probeflug mit der Strecke vom 16.
  * - 16.–24.12.: der heutige Tag; vergangene Tage lassen sich mit ?tag=17 usw. nachspielen.
  * - Danach: alle Tage zum Nachspielen, Standard ist der 24.
- * Zukünftige Tage gibt es nur mit ?test. Gewertet wird nur der heutige Tag.
+ * Zukünftige Tage gibt es nur mit ?test auf localhost. Gewertet wird nur der heutige Tag.
  */
 function waehleTag() {
   const imAdvent = (t) => t >= ADVENT.ersterTag && t <= ADVENT.letzterTag;
@@ -205,7 +205,9 @@ function zufall(startwert) {
   };
 }
 
-const TESTMODUS = new URLSearchParams(location.search).has('test');
+// ?test nur auf dem eigenen Rechner: auf kuhklasse.de würde es zukünftige Tage freischalten.
+const TESTMODUS =
+  new URLSearchParams(location.search).has('test') && ['localhost', '127.0.0.1'].includes(location.hostname);
 const TAG = waehleTag();
 const TAG_SCHLUESSEL = `${ADVENT.jahr}-12-${TAG.tag}`;
 const B = BESONDERHEITEN[TAG.tag];
