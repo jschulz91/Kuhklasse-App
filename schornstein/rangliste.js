@@ -147,7 +147,9 @@ function zeigeStatus(text) {
 
 /** „Platz 5 von 23 · Noch 12 Punkte bis Platz 4“ (der Abstand nur, wenn die Datenbank ihn liefert). */
 function platzText({ platz, von, bestwert, naechster_punkte: naechster, naechster_platz: naechsterPlatz }) {
-  const text = `In der Rangliste heute: Platz ${platz} von ${von}`;
+  const text = tagInfo.heute
+    ? `In der Rangliste heute: Platz ${platz} von ${von}`
+    : `In der Rangliste vom ${tagInfo.tag}.12.: Platz ${platz} von ${von}`;
   if (platz === 1) return von > 1 ? `${text} – ganz vorn!` : text;
   if (naechster == null || bestwert == null) return text;
   const fehlt = naechster - bestwert;
@@ -158,7 +160,7 @@ function platzText({ platz, von, bestwert, naechster_punkte: naechster, naechste
 export async function meldeRunde(runde) {
   if (!eingeschaltet) return;
   if (!tagInfo.wertbar) {
-    zeigeStatus(tagInfo.probe ? 'Die Rangliste startet am 16. Dezember.' : 'Nachgespielt: Diese Runde zählt nicht für die Rangliste.');
+    zeigeStatus(tagInfo.probe ? 'Die Rangliste startet am 16. Dezember.' : 'Nachgespielt: Diese Runde zählt nicht mehr für die Rangliste.');
     return;
   }
   if (!profil) {
@@ -178,7 +180,7 @@ export async function meldeRunde(runde) {
       zeigeStatus('Bitte trag dich noch einmal in die Rangliste ein.');
     } else if (fehler.message === 'zu_schnell') {
       zeigeStatus('');
-    } else if (fehler.message === 'unplausibel') {
+    } else if (fehler.message === 'unplausibel' || fehler.message === 'tag_ungueltig') {
       zeigeStatus('Diese Runde konnte nicht gewertet werden.');
     } else {
       merkeAusstehend(runde);
@@ -443,7 +445,7 @@ export function richteRanglisteEin(info) {
   for (const knopf of document.querySelectorAll('[data-rangliste]')) knopf.hidden = !eingeschaltet;
   if (!eingeschaltet) return;
 
-  auswahl.ansicht = info.heuteTag ? String(info.heuteTag) : 'gesamt';
+  auswahl.ansicht = info.wertbar ? String(info.tag) : info.heuteTag ? String(info.heuteTag) : 'gesamt';
   baueReiter();
   const nummer = $('ein-nummer');
   for (let i = 1; i <= 24; i++) nummer.add(new Option(String(i), String(i)));
