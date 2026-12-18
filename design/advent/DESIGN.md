@@ -74,6 +74,12 @@ Alles kurz und weich, „Bewegung reduzieren“ am Gerät wird beachtet.
   Nicht oben links: Dort legt WhatsApp Profilbild und Namen über den Status.
 - **Ränder:** Oben und unten je etwa 100 px nur Sterne und Schneepunkte, dort liegen die Leisten
   von WhatsApp (Fortschrittsbalken, „Antworten“).
+- **Nacht (18.):** eigenes Konzept, randloses Nachtplakat. Die Szene füllt die ganze Breite ohne
+  Rahmen und ohne Anzeige (Fenster 540 × 620 px), der Hintergrund hat genau die Spielfarben
+  (Himmel `#43524d`, Boden `#3c4d49`), damit keine Kante zu sehen ist. Titel weiß, „Heute Nacht:“
+  in Senf (Rot ist auf dem dunklen Grund zu schwach). Szene kurz nach einem Treffer in den Kirchturm:
+  Polarlicht, leuchtende Glocke, Rentiere mit Leuchtnase. Die Schneeflocken sind zufällig; die
+  Aufnahme ist so gewählt, dass keine Flocke vor dem Text, auf „Polarlicht!“ oder an der Oberkante liegt.
 - **Screenshot:** `status-szene-<tag>.png`, Spiel vom jeweiligen Tag in einem Fenster von
   472 × 496 px mit Pixeldichte 2; Tonknopf und Ortsname ausgeblendet. Möglichst die Besonderheit
   des Tages zeigen (am 17. ein Treffer in einen Goldstern-Schornstein). Keine Rangliste zeigen (echte Namen).

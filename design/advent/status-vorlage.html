@@ -109,6 +109,30 @@
     .strecke--tag { font-size: 20px; }
     .strecke__heute { font-weight: 500; color: var(--rot); }
 
+    /*
+      Nacht (18.12.): randloses Plakat. Die Szene füllt die ganze Breite ohne Rahmen, der Hintergrund
+      hat genau die Farben aus dem Spiel (Nachthimmel und Boden), damit keine Kante zu sehen ist.
+      Szene: Fenster 540 × 620 px, ohne Anzeige.
+    */
+    .status--nacht {
+      background: linear-gradient(#43524d 0 816px, #3c4d49 816px);
+      color: var(--schnee);
+    }
+    .status--nacht .titel { color: var(--schnee); }
+    .status--nacht .frage { color: var(--frost); }
+    .status--nacht .rahmen {
+      top: 196px;
+      left: 0;
+      width: 540px;
+      height: 620px;
+      border: 0;
+      border-radius: 0;
+    }
+    .status--nacht .rahmen img { width: 540px; height: 620px; border-radius: 0; }
+    .status--nacht .wichtel { display: none; }
+    .status--nacht .fuss { top: 782px; }
+    .status--nacht .strecke__heute { color: var(--senf); }
+
     /* Großer Goldstern am rechten Rand des Screenshots, im freien Himmel (nur an Tagen mit Goldsternen) */
     .goldstern {
       position: absolute;
@@ -195,12 +219,14 @@
     // goldstern: großer Stern „×3“ über der Ecke des Screenshots.
     const TAGE = {
       17: { hinweis: 'Goldsterne zählen dreifach.', goldstern: true },
+      18: { vorsatz: 'Heute Nacht:', hinweis: 'Findest du die Schornsteine?', nacht: true },
     };
     const besonders = TAGE[tag];
     if (besonders) {
       const zeile = document.getElementById('strecke');
       zeile.classList.add('strecke--tag');
-      zeile.innerHTML = `<span class="strecke__heute">Heute:</span> ${besonders.hinweis}`;
+      zeile.innerHTML = `<span class="strecke__heute">${besonders.vorsatz || 'Heute:'}</span> ${besonders.hinweis}`;
+      document.querySelector('.status').classList.toggle('status--nacht', Boolean(besonders.nacht));
       // SVG kennt .hidden nicht, darum das Attribut direkt setzen
       document.getElementById('goldstern').toggleAttribute('hidden', !besonders.goldstern);
     }
