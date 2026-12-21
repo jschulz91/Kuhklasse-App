@@ -862,3 +862,8 @@ body.nacht .tonknopf__lautsprecher {
 body.nacht .faehigkeit:not(.faehigkeit--polar) {
   background: var(--senf);
 }
+
+/* Umschalter Normal / Für Kinder */
+.spielart {
+  margin: 10px 0 2px;
+}

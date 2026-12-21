@@ -160,7 +160,13 @@ function platzText({ platz, von, bestwert, naechster_punkte: naechster, naechste
 export async function meldeRunde(runde) {
   if (!eingeschaltet) return;
   if (!tagInfo.wertbar) {
-    zeigeStatus(tagInfo.probe ? 'Die Rangliste startet am 16. Dezember.' : 'Nachgespielt: Diese Runde zählt nicht mehr für die Rangliste.');
+    zeigeStatus(
+      tagInfo.kinder
+        ? 'Kinder-Modus: Diese Runde zählt nicht für die Rangliste.'
+        : tagInfo.probe
+          ? 'Die Rangliste startet am 16. Dezember.'
+          : 'Nachgespielt: Diese Runde zählt nicht mehr für die Rangliste.',
+    );
     return;
   }
   if (!profil) {

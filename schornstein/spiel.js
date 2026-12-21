@@ -223,8 +223,32 @@ const TESTMODUS =
   new URLSearchParams(location.search).has('test') && ['localhost', '127.0.0.1'].includes(location.hostname);
 const TAG = waehleTag();
 const TAG_SCHLUESSEL = `${ADVENT.jahr}-12-${TAG.tag}`;
-const B = BESONDERHEITEN[TAG.tag];
+// Kinder-Modus: langsamer, großzügige Schornsteine, Zielpfeil, ohne Wind und Kaminfeuer.
+// Wird auf dem Gerät gemerkt und zählt nie für die Rangliste.
+const KINDER_SPEICHER = 'schornstein-kinder';
+const KINDER = (() => {
+  try {
+    return localStorage.getItem(KINDER_SPEICHER) === '1';
+  } catch {
+    return false;
+  }
+})();
+const KINDER_SPIEL = {
+  tempoStart: 13,
+  tempoProTreffer: 0.12,
+  tempoMax: 24,
+  toleranzStart: 4,
+  toleranzEnde: 3,
+  volltreffer: 0.35,
+  sackStart: 15,
+  stapelStart: 7,
+  stapelMin: 4,
+  stapelChance: 0.5,
+  stapelAbstandMax: 4,
+};
+const B = KINDER ? { ...BESONDERHEITEN[TAG.tag], wind: 0, feuer: false } : BESONDERHEITEN[TAG.tag];
 Object.assign(SPIEL, B.anpassung);
+if (KINDER) Object.assign(SPIEL, KINDER_SPIEL);
 const WIND_SAAT = zahlAusText(`wind-${TAG_SCHLUESSEL}`);
 
 /** Wind an dieser Stelle der Strecke: hängt nur vom Weg ab, nicht vom Tempo – für alle gleich. */
@@ -910,7 +934,7 @@ function zeigeText(wx, y, text, farbe, groesse) {
 // Bestwert gilt für das echte heutige Datum (und den gespielten Tag): Vor dem 16.12. ist jeder Tag ein
 // Probeflug mit der Strecke vom 16. – der Bestwert von gestern soll trotzdem nicht als „heute“ erscheinen.
 const HEUTE = heuteInDeutschland();
-const BEST_SCHLUESSEL = `schornstein-bestwert-${HEUTE.jahr}-${HEUTE.monat}-${HEUTE.tag}-tag${TAG.tag}`;
+const BEST_SCHLUESSEL = `schornstein-bestwert-${HEUTE.jahr}-${HEUTE.monat}-${HEUTE.tag}-tag${TAG.tag}${KINDER ? '-kinder' : ''}`;
 
 // Bestwerte früherer Tage aufräumen
 try {
@@ -2155,6 +2179,59 @@ function zeichneMarken(h, zeit) {
   if (h.beliefert && !h.feuer) stern(cx, h.chTop - 3.2, 1.6, F.senf);
 }
 
+/**
+ * Kinder-Modus: Fallinie unter dem Schlitten und ein Pfeil über dem nächsten Schornstein.
+ * Der Pfeil leuchtet und hüpft, solange ein Wurf genau jetzt trifft.
+ */
+function zeichneZielhilfe(zeit) {
+  const still = bewegungAus();
+  // gestrichelte Linie: hier fällt das Geschenk herunter
+  ctx.save();
+  ctx.globalAlpha = B.nacht ? 0.35 : 0.22;
+  ctx.strokeStyle = B.nacht ? F.frost : F.tanne;
+  ctx.lineWidth = 0.4;
+  ctx.setLineDash([1.2, 1.6]);
+  ctx.beginPath();
+  ctx.moveTo(SPIEL.abwurfX, SPIEL.abwurfY + 4);
+  ctx.lineTo(SPIEL.abwurfX, BODEN);
+  ctx.stroke();
+  ctx.restore();
+
+  const wx = z.versatz + SPIEL.abwurfX;
+  const h = z.haeuser.find((k) => !k.beliefert && !k.versucht && !k.feuer && k.x + k.chX > wx);
+  if (!h) return;
+  // Wo der Schornstein sein muss, damit ein Geschenk, das jetzt fällt, genau hineinfällt
+  const hoehe = h.chTop - (SPIEL.abwurfY + 1 + G_HALB);
+  const vorlauf = z.tempo * Math.sqrt(Math.max(hoehe, 0) * 2 / SPIEL.schwerkraft);
+  const abstand = h.x + h.chX - wx - vorlauf; // > 0: noch warten
+  const fenster = SPIEL.schornsteinBreite / 2 + toleranz() * 0.6;
+  if (abstand > 40) return;
+  const jetzt = Math.abs(abstand) <= fenster;
+  const cx = h.x + h.chX - z.versatz;
+  const hopsen = still ? 0 : Math.abs(Math.sin(zeit * 9)) * (jetzt ? 1.6 : 0.4);
+  const y = h.chTop - (h.gold ? 9 : 6) - hopsen;
+  ctx.globalAlpha = jetzt ? 1 : 0.45;
+  ctx.fillStyle = jetzt ? F.senf : B.nacht ? F.frost : F.tanne;
+  ctx.beginPath();
+  ctx.moveTo(cx - 2.2, y - 2.6);
+  ctx.lineTo(cx + 2.2, y - 2.6);
+  ctx.lineTo(cx, y);
+  ctx.fill();
+  ctx.fillRect(cx - 0.8, y - 5, 1.6, 2.6);
+  if (jetzt) {
+    // leuchtender Ring um die Schornsteinöffnung
+    ctx.globalAlpha = 0.7 + (still ? 0 : Math.sin(zeit * 12) * 0.3);
+    ctx.strokeStyle = F.senf;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, h.chTop, SPIEL.schornsteinBreite * 0.85, 2.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    schreibe('Jetzt!', cx, y - 6.5, 3.4, B.nacht ? F.senf : F.rot, 'alphabetic');
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** Fahnenmast unten links: Die Fahne zeigt Richtung und Stärke des Winds. */
 function zeichneWind(zeit) {
   if (!B.wind) return;
@@ -2386,6 +2463,7 @@ function zeichne(zeit, dt) {
     zeichnePolarlicht(zeit);
   }
   for (const h of z.haeuser) zeichneMarken(h, zeit);
+  if (KINDER && z.phase === 'flug') zeichneZielhilfe(zeit);
   for (const b of z.boden) if (b.art === 'schild') zeichneSchild(b);
   zeichneWunschsterne(zeit);
   zeichneBallons(zeit);
@@ -2658,7 +2736,25 @@ function baueTagwahl() {
   $('tagwahl-hinweis').textContent = TAG.wertbar
     ? 'Nachgespielte Tage zählen noch bis 25.12. für die Rangliste.'
     : 'Nachgespielte Tage zählen nicht mehr für die Rangliste.';
-  $('tagwahl-hinweis').hidden = TAG.heute || TAG.probe;
+  $('tagwahl-hinweis').hidden = TAG.heute || TAG.probe || KINDER;
+}
+
+/** Umschalter „Normal / Für Kinder“ auf der Startkarte; die Wahl bleibt auf dem Gerät. */
+function baueSpielart() {
+  for (const [id, kinder] of [['art-normal', false], ['art-kinder', true]]) {
+    const knopf = $(id);
+    knopf.setAttribute('aria-pressed', String(kinder === KINDER));
+    knopf.addEventListener('click', () => {
+      if (kinder === KINDER) return;
+      try {
+        if (kinder) localStorage.setItem(KINDER_SPEICHER, '1');
+        else localStorage.removeItem(KINDER_SPEICHER);
+      } catch {
+        // ohne Speicher bleibt es beim normalen Spiel
+      }
+      location.reload();
+    });
+  }
 }
 
 function zeigeStartkarte() {
@@ -2669,8 +2765,10 @@ function zeigeStartkarte() {
       ? `TAG ${nummer} · ${TAG.tag}. DEZEMBER`
       : `NACHSPIELEN · ${TAG.tag}. DEZEMBER`;
   baueTagwahl();
-  $('besonderheit-name').textContent = B.name;
-  $('besonderheit-text').textContent = B.text;
+  $('besonderheit-name').textContent = KINDER ? 'Für Kinder' : B.name;
+  $('besonderheit-text').textContent = KINDER
+    ? 'Langsamer, mit großen Schornsteinen und einem Pfeil, der zeigt, wann du werfen sollst. Ohne Wind und Kaminfeuer.'
+    : B.text;
   document.body.classList.toggle('nacht', Boolean(B.nacht));
   const best = leseBestwert();
   $('start-best').hidden = best === 0;
@@ -2686,7 +2784,15 @@ if (TESTMODUS) window.schornstein = { z, SPIEL, B, wirf, windBei, himmel, geste 
 
 messe();
 neueStrecke();
+baueSpielart();
 zeigeStartkarte();
 // Gewertet wird nur der heutige Tag. Mit ?test zählt jeder Tag (die Datenbank nimmt das nur im Testbetrieb an).
-richteRanglisteEin({ tag: TAG.tag, probe: TAG.probe, heute: TAG.heute, heuteTag: TAG.heuteTag, wertbar: TAG.wertbar });
+richteRanglisteEin({
+  tag: TAG.tag,
+  probe: TAG.probe,
+  heute: TAG.heute,
+  heuteTag: TAG.heuteTag,
+  kinder: KINDER,
+  wertbar: TAG.wertbar && !KINDER,
+});
 requestAnimationFrame(takt);
