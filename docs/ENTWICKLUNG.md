@@ -232,7 +232,7 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
 - **Zielfarben und Stufen** stehen in `STUFEN` in `farben.js`. Neue Farbe = neuer Eintrag mit
   `id`, `name` und `rezept` (Tupfer im kleinsten Verhältnis, Schlüssel `r y b w s`).
 
-## Wichtelzauber (Schreiben)
+## Wichtelzauber (Weihnachten)
 
 - **Zeichen:** `games/wichtelzauber/zeichen.js` enthält für jeden Buchstaben und jede Zahl die Striche
   als SVG-Pfade in Schreibrichtung. Schreibt die Klasse ein Zeichen anders, nur dort Reihenfolge oder

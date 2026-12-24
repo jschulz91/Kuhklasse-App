@@ -1,8 +1,8 @@
 {
   "faecher": [
+    { "id": "weihnachten", "titel": "Weihnachten", "reihenfolge": 0, "farbe": "scheune" },
     { "id": "lesen", "titel": "Lesen", "reihenfolge": 1, "farbe": "wiese" },
-    { "id": "schreiben", "titel": "Schreiben", "reihenfolge": 2, "farbe": "himmel" },
-    { "id": "mathe", "titel": "Mathe", "reihenfolge": 3, "farbe": "himmel" },
-    { "id": "kunst", "titel": "Kunst", "reihenfolge": 4, "farbe": "scheune" }
+    { "id": "mathe", "titel": "Mathe", "reihenfolge": 2, "farbe": "himmel" },
+    { "id": "kunst", "titel": "Kunst", "reihenfolge": 3, "farbe": "scheune" }
   ]
 }

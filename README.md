@@ -49,7 +49,7 @@ Voreingestellt sind die Sätze aller Leseblätter gemischt. Im Elternbereich lä
 einzelnes Blatt wählen. Kleine Wagen oben zeigen, wie viele Sätze geschafft sind. Am Ende hält der Zug an der Weide, und
 die Kühe kommen.
 
-### Wichtelzauber (Schreiben)
+### Wichtelzauber (Weihnachten)
 
 Ein Winterspiel zum Schreiben von Buchstaben und Zahlen: Der Muffel, ein grummeliges Waldwesen aus
 Rinde und Moos, wollte Winterschlaf halten und wirft jetzt Schneebälle nach dem Wichtel. Zur Abwehr
