@@ -22,6 +22,12 @@ const BREITEN = {
   mittel: { weg: 19, nah: 10, raus: 16 },
   schmal: { weg: 14, nah: 8, raus: 12 },
 };
+const BALL = 46; // Größe eines Schneeballs in der Szene
+const RIESE = 118; // Riesenschneeball: braucht zwei Zauber
+const RIESE_KLEIN = 74; // … und schrumpft nach dem ersten
+const RIESEN_PAUSE = [2, 4]; // so viele normale Würfe liegen dazwischen (mindestens, höchstens)
+const RIESEN_STERNE = 2;
+const FUNKEN_MAX = 160;
 const PAPIER = ['--himmel', '--schnauze', '--wiese', '--wiese-hell'];
 
 const einst = einstellungen('wichtelzauber', {
@@ -32,6 +38,7 @@ const einst = einstellungen('wichtelzauber', {
   breite: 'breit',
   hilfe: 'weg',
   ton: 'an',
+  riesen: 'an',
 });
 
 const $ = (id) => document.getElementById(id);
@@ -46,6 +53,7 @@ const spiel = {
   muffel: 0,
   zurueck: 0, // Geschenke, die der Muffel am Ende schon zurückgebracht hat
   treffer: 0, // Treffer hintereinander
+  bisRiese: 0, // normale Würfe bis zum nächsten Riesenschneeball
   beutel: [],
   letztes: '',
 };
@@ -152,12 +160,12 @@ async function geschenkWandert(nr, von, nach, dauer) {
 }
 
 /** Schneeball auf seiner Flugbahn: 0 = Hand des Muffels, 1 = Mütze des Wichtels. */
-function setzeBall(p) {
-  const von = [plan.mx + 14, 190];
+function setzeBall(p, groesse = BALL) {
+  const von = [plan.mx + 14, 190 - (groesse - BALL) * 0.55];
   const nach = [plan.wx + 66, 186];
   const x = von[0] + (nach[0] - von[0]) * p;
-  const y = von[1] + (nach[1] - von[1]) * p - Math.sin(p * Math.PI) * 95;
-  $('flug').innerHTML = nutze('schneeball', x - 23, y - 23, 46);
+  const y = von[1] + (nach[1] - von[1]) * p - Math.sin(p * Math.PI) * (groesse > BALL ? 0 : 95); // der Riese fliegt flach, unter der Sprechblase
+  $('flug').innerHTML = nutze('schneeball', x - groesse / 2, y - groesse / 2, groesse);
 }
 
 function sage(text) {
@@ -230,8 +238,11 @@ function svgTeil(name, attribute) {
   return teil;
 }
 
-/** Öffnet das Fenster und antwortet mit true (gelungen) oder false (getroffen). */
-function oeffneZauber(zeichen) {
+/**
+ * Öffnet das Fenster und antwortet mit true (gelungen) oder false (getroffen).
+ * `folge` sind beim Riesenschneeball beide Zeichen, `stelle` ist das aktuelle davon.
+ */
+function oeffneZauber(zeichen, folge = [], stelle = 0) {
   return new Promise((fertig) => {
     zauber = {
       zeichen,
@@ -250,7 +261,16 @@ function oeffneZauber(zeichen) {
     brett.classList.remove('geschafft');
     $('zauber-titel').textContent = `Zauber: ${zeichen}`;
     $('vorlesen').textContent = `Zaubere: ${zeichen}`;
+    $('folge').hidden = folge.length === 0;
+    $('folge').innerHTML = folge
+      .map((f, i) => `<span class="${i < stelle ? 'geschafft' : i > stelle ? 'spaeter' : ''}">${f}</span>`)
+      .join('');
+    const kugel = folge.length === 0 ? 34 : stelle === 0 ? 44 : 38;
+    for (const [k, v] of Object.entries({ x: -kugel / 2, y: 24 - kugel / 2, width: kugel, height: kugel })) {
+      $('naehe-kugel').setAttribute(k, v);
+    }
     $('zauber').hidden = false;
+    funken.length = 0;
     maleBrett();
     setzeNaehe(0);
   });
@@ -328,10 +348,12 @@ function fingerSchritt(p) {
   z.ort = bester;
 
   if (z.ort >= letzter - 2) {
+    const ende = z.punkte[letzter];
     z.zeiger = null;
     z.nr++;
     z.fehlerImStrich = 0;
     maleBrett();
+    funkeAm(ende, 14);
     if (z.nr < z.striche.length) klang.strich();
     else beende(true);
     return false;
@@ -367,6 +389,14 @@ async function beende(gelungen) {
   if (gelungen) {
     klang.zauber();
     brett.classList.add('geschafft');
+    // Das ganze Zeichen sprüht Funken
+    for (const strich of brett.querySelectorAll('.fertig')) {
+      const lang = strich.getTotalLength();
+      for (let s = 0; s <= lang; s += 9) {
+        const p = strich.getPointAtLength(s);
+        funkeAm([p.x, p.y], 2);
+      }
+    }
   }
   await warte(gelungen ? 650 : 550);
   if (zauber !== z) return; // inzwischen neu gestartet
@@ -404,6 +434,7 @@ function richteFingerEin() {
       z.zeiger.ort = nach;
     }
     zeigeSpur();
+    funkeAm(z.punkte[z.ort], 2);
   });
 
   for (const art of ['pointerup', 'pointercancel']) {
@@ -413,6 +444,67 @@ function richteFingerEin() {
   }
   // Safari: kein Scrollen und keine Lupe beim Schreiben
   brett.addEventListener('touchstart', (ereignis) => ereignis.preventDefault(), { passive: false });
+}
+
+// ---------- Funken an der Fingerspitze ----------
+
+const funken = []; // { x, y, vx, vy, alter, dauer, groesse, farbe } in Bildpunkten
+const regen = $('funkenregen');
+const stift = regen.getContext('2d');
+const FUNKENFARBEN = ['#ffffff', '#d3e8ef', '#d9a441', '#d9a441']; // Schnee, Himmel und Senfgelb der Advents-Seiten
+
+/** Lässt an einem Ort der Tafel `anzahl` Funken sprühen. */
+function funkeAm([x, y], anzahl) {
+  if (bewegungAus()) return;
+  const p = new DOMPoint(x, y).matrixTransform(brett.getScreenCTM());
+  const rand = regen.getBoundingClientRect();
+  for (let i = 0; i < anzahl; i++) {
+    if (funken.length >= FUNKEN_MAX) funken.shift();
+    const winkel = Math.random() * Math.PI * 2;
+    const tempo = 50 + Math.random() * 190;
+    funken.push({
+      x: p.x - rand.left,
+      y: p.y - rand.top,
+      vx: Math.cos(winkel) * tempo,
+      vy: Math.sin(winkel) * tempo - 50,
+      alter: 0,
+      dauer: 0.5 + Math.random() * 0.5,
+      groesse: (0.012 + Math.random() * 0.02) * Math.min(rand.width, rand.height) + 3,
+      farbe: FUNKENFARBEN[Math.floor(Math.random() * FUNKENFARBEN.length)],
+    });
+  }
+}
+
+function maleFunken(sekunden) {
+  const dichte = Math.min(2, window.devicePixelRatio || 1);
+  const breite = Math.round(regen.clientWidth * dichte);
+  const hoehe = Math.round(regen.clientHeight * dichte);
+  if (regen.width !== breite || regen.height !== hoehe) {
+    regen.width = breite;
+    regen.height = hoehe;
+  }
+  stift.setTransform(dichte, 0, 0, dichte, 0, 0);
+  stift.clearRect(0, 0, regen.clientWidth, regen.clientHeight);
+  for (let i = funken.length - 1; i >= 0; i--) {
+    const f = funken[i];
+    f.alter += sekunden;
+    if (f.alter >= f.dauer) {
+      funken.splice(i, 1);
+      continue;
+    }
+    f.vy += 190 * sekunden;
+    f.x += f.vx * sekunden;
+    f.y += f.vy * sekunden;
+    // kleiner Stern mit vier Zacken, wird beim Verglühen kleiner
+    const r = f.groesse * (1 - f.alter / f.dauer) + 1;
+    stift.fillStyle = f.farbe;
+    stift.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const weit = k % 2 ? r * 0.36 : r;
+      stift.lineTo(f.x + Math.cos((k * Math.PI) / 4) * weit, f.y + Math.sin((k * Math.PI) / 4) * weit);
+    }
+    stift.fill();
+  }
 }
 
 // ---------- Uhr: Schneeball im Fenster, Schneeflocken ----------
@@ -429,6 +521,7 @@ function bild(jetzt) {
     z.naehe += (ziel - z.naehe) * (bewegungAus() ? 1 : Math.min(1, delta / 140));
     setzeNaehe(z.naehe);
     if (sekunden && z.zeit >= sekunden && !z.vorbei) beende(false);
+    maleFunken(delta / 1000);
   }
   if (!bewegungAus()) {
     [...$('flocken').children].forEach((flocke, i) => {
@@ -440,11 +533,22 @@ function bild(jetzt) {
 
 // ---------- Ablauf ----------
 
+const naechsteRiesenPause = () =>
+  RIESEN_PAUSE[0] + Math.floor(Math.random() * (RIESEN_PAUSE[1] - RIESEN_PAUSE[0] + 1));
+
+/** Ist jetzt ein Riesenschneeball dran? Nie, wenn das Kind gerade ein leichtes Zeichen braucht. */
+function riesenwurf() {
+  if (einst.get('riesen') !== 'an' || spiel.treffer >= LEICHT_AB) return false;
+  if (spiel.bisRiese-- > 0) return false;
+  spiel.bisRiese = naechsteRiesenPause();
+  return true;
+}
+
 async function starteSpiel() {
   const runde = ++spiel.runde;
   const aktuell = () => runde === spiel.runde;
   if (zauber) schliesseZauber();
-  Object.assign(spiel, { laeuft: true, wichtel: 0, muffel: 0, zurueck: 0, treffer: 0, beutel: [] });
+  Object.assign(spiel, { laeuft: true, wichtel: 0, muffel: 0, zurueck: 0, treffer: 0, beutel: [], bisRiese: naechsteRiesenPause() });
   $('start-tafel').hidden = true;
   $('tassen').innerHTML = '';
   $('flug').innerHTML = '';
@@ -458,33 +562,73 @@ async function starteSpiel() {
 
   while (spiel.wichtel < ZIEL && spiel.muffel < ZIEL) {
     // Der Muffel holt aus und wirft
+    const riese = riesenwurf();
+    const groesse = riese ? RIESE : BALL;
     sage('');
-    muffel.dataset.laune = 'grimmig';
+    muffel.dataset.laune = riese ? 'frech' : 'grimmig';
     muffel.dataset.arm = 'hoch';
     setzeBall(0);
-    await warte(650);
+    await warte(riese ? 300 : 650);
     if (!aktuell()) return;
     delete wichtel.dataset.nass;
+    if (riese) {
+      klang.waechst();
+      await gleite(800, (p) => aktuell() && setzeBall(0, BALL + (RIESE - BALL) * p));
+      if (!aktuell()) return;
+      sage('Oh, ist der groß!');
+      await warte(900);
+      if (!aktuell()) return;
+      sage('');
+    }
     muffel.dataset.arm = 'wurf';
     klang.wurf();
-    await gleite(650, (p) => aktuell() && setzeBall(p * 0.5));
+    await gleite(riese ? 850 : 650, (p) => aktuell() && setzeBall(p * 0.5, groesse));
     if (!aktuell()) return;
     muffel.dataset.arm = '';
 
-    const zeichen = zieheZeichen();
-    const gelungen = await oeffneZauber(zeichen);
+    let zeichen = zieheZeichen();
+    let gelungen;
+    if (riese) {
+      const folge = [zeichen, zieheZeichen()];
+      gelungen = await oeffneZauber(folge[0], folge, 0);
+      if (!aktuell()) return;
+      if (gelungen) {
+        await riesenballSchrumpft(aktuell);
+        if (!aktuell()) return;
+        zeichen = folge[1];
+        gelungen = await oeffneZauber(zeichen, folge, 1);
+        if (!aktuell()) return;
+        if (!gelungen) await schneeballTrifft(aktuell, RIESE_KLEIN);
+      } else {
+        await schneeballTrifft(aktuell, RIESE);
+      }
+    } else {
+      gelungen = await oeffneZauber(zeichen);
+      if (!aktuell()) return;
+      if (!gelungen) await schneeballTrifft(aktuell);
+    }
     if (!aktuell()) return;
-
-    if (gelungen) await zauberGelingt(zeichen);
-    else await schneeballTrifft(aktuell);
+    if (gelungen) await zauberGelingt(zeichen, riese ? RIESEN_STERNE : 1);
     if (!aktuell()) return;
   }
   await beendeSpiel(aktuell);
 }
 
-async function zauberGelingt(zeichen) {
+/** Erster Zauber gegen den Riesenschneeball: Er wird kleiner, aber noch ist er da. */
+async function riesenballSchrumpft(aktuell) {
+  wichtel.dataset.zauber = 'ja';
+  sage('Noch ein Zauber!');
+  await gleite(700, (p) => aktuell() && setzeBall(0.5, RIESE + (RIESE_KLEIN - RIESE) * p));
+  if (!aktuell()) return;
+  await warte(700);
+  if (!aktuell()) return;
+  delete wichtel.dataset.zauber;
+  sage('');
+}
+
+async function zauberGelingt(zeichen, sterne) {
   spiel.treffer = 0;
-  spiel.wichtel++;
+  spiel.wichtel = Math.min(ZIEL, spiel.wichtel + sterne);
   wichtel.dataset.zauber = 'ja';
   zeigeStand();
   const mitte = (plan.wx + plan.mx) / 2 + 60;
@@ -506,15 +650,15 @@ async function zauberGelingt(zeichen) {
   $('flug').innerHTML = '';
 }
 
-async function schneeballTrifft(aktuell) {
+async function schneeballTrifft(aktuell, groesse = BALL) {
   spiel.treffer++;
-  await gleite(420, (p) => aktuell() && setzeBall(0.5 + p * 0.5));
+  await gleite(420, (p) => aktuell() && setzeBall(0.5 + p * 0.5, groesse));
   if (!aktuell()) return;
   $('flug').innerHTML = '';
   klang.platsch();
-  wichtel.dataset.nass = 'ja';
+  wichtel.dataset.nass = groesse === RIESE ? 'riese' : 'ja';
   bewege(wichtel, 'schuettelt');
-  sage('Platsch!');
+  sage(groesse === RIESE ? 'Plumps!' : 'Platsch!');
   await warte(700);
   if (!aktuell()) return;
   // Der Muffel schnappt sich das oberste Geschenk
@@ -577,6 +721,7 @@ function richteElternEin() {
   const neuMalen = () => zauber && !zauber.vorbei && maleBrett();
   verbindeAuswahl('breite', ['breit', 'mittel', 'schmal'], neuMalen);
   verbindeAuswahl('hilfe', ['weg', 'punkte'], neuMalen);
+  verbindeAuswahl('riesen', ['an', 'aus']);
   verbindeAuswahl('ton', ['an', 'aus'], () => setzeKlang(einst.get('ton') === 'an'));
   setzeKlang(einst.get('ton') === 'an');
 

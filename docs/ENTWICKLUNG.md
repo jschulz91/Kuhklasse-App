@@ -244,6 +244,9 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
   abweichen darf, steht in `BREITEN` in `game.js`.
 - **Punkte:** `ZIEL` (8) ist zugleich die Zahl der Geschenke. `VERSUCHE` (3) ist die Zahl der Fehler bis
   zum Treffer. Nach `LEICHT_AB` (2) Treffern hintereinander kommt ein leichtes Zeichen.
+- **Riesenschneeball:** kommt nach `RIESEN_PAUSE` normalen Würfen, braucht zwei Zeichen und bringt
+  `RIESEN_STERNE`. Nach zwei Treffern hintereinander setzt er aus, dann kommt erst das leichte Zeichen.
+- **Funken** malt `maleFunken()` auf eine Leinwand über der Tafel, bei „Bewegung reduzieren“ keine.
 - **Klänge** erzeugt `klang.js` im Browser, es gibt keine Tondateien.
 - **Figuren** sind eigene Zeichnungen. Bitte keine bekannten Film- oder Buchfiguren einbauen.
 

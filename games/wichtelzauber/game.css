@@ -126,8 +126,13 @@ body {
   font-size: 27px;
 }
 
-.schneemuetze {
+.schneemuetze,
+.schneehaufen {
   visibility: hidden;
+}
+
+#wichtel[data-nass="riese"] .schneehaufen {
+  visibility: visible;
 }
 
 #wichtel[data-nass] .schneemuetze {
@@ -280,6 +285,47 @@ body {
   cursor: crosshair;
   touch-action: none;
 }
+
+.brett,
+.funkenregen {
+  grid-area: 2 / 1;
+}
+
+.zauber__fenster {
+  position: relative;
+}
+
+/* Funken über der Tafel, der Finger darf hindurch */
+.funkenregen {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.folge {
+  grid-area: 2 / 1;
+  place-self: start end;
+  display: flex;
+  gap: 8px;
+  margin: 12px;
+  pointer-events: none;
+}
+
+.folge span {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 8vmin, 54px);
+  aspect-ratio: 1;
+  border: var(--linie);
+  border-radius: var(--rund-kreis);
+  background: var(--schnee);
+  color: var(--fleck);
+  font-family: var(--schrift-lesen);
+  font-size: clamp(1.2rem, 4.4vmin, 1.8rem);
+}
+
+.folge .geschafft { background: var(--wiese); }
+.folge .spaeter { opacity: 0.55; }
 
 .brett text {
   font-family: var(--schrift-lesen);

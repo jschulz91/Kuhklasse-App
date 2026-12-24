@@ -106,6 +106,8 @@
           </g>
           <path class="f-fleck" d="M47,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0M78,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0"/>
           <path class="strich f-schnee schneemuetze" d="M20,64 C12,38 36,42 38,18 C52,30 62,-4 80,12 C98,10 108,38 108,60 C98,54 92,70 78,62 C68,74 58,60 46,70 C36,60 28,74 20,64Z"/>
+          <!-- nach einem Riesenschneeball steckt er bis zum Bart im Schnee -->
+          <path class="strich f-schnee schneehaufen" d="M-18,170 C-20,138 0,132 6,120 C18,104 34,112 44,104 C58,96 78,96 90,106 C104,104 120,114 126,126 C142,134 152,150 148,170 C100,178 30,178 -18,170Z"/>
         </g>
       </g>
 
@@ -163,9 +165,12 @@
         <svg class="naehe" viewBox="0 0 320 44" aria-hidden="true" focusable="false">
           <path class="naehe__weg" d="M52,24 H300"/>
           <g class="strich"><path class="f-wiese" d="M8,34 C12,20 18,10 32,5 C30,10 33,13 31,16 C36,22 39,28 40,34 C30,30 18,30 8,34Z"/><path class="f-creme" d="M6,33 C16,28 32,28 42,33 L41,40 C31,35 17,35 7,40Z"/></g>
-          <g id="naehe-ball"><use href="#schneeball" x="-17" y="7" width="34" height="34"/></g>
+          <g id="naehe-ball"><use href="#schneeball" id="naehe-kugel" x="-17" y="7" width="34" height="34"/></g>
         </svg>
         <svg class="brett" id="brett" viewBox="-40 -14 180 138" aria-label="Zaubertafel zum Nachspuren"></svg>
+        <canvas class="funkenregen" id="funkenregen" aria-hidden="true"></canvas>
+        <!-- Riesenschneeball: diese beiden Zeichen braucht der Zauber -->
+        <p class="folge" id="folge" aria-hidden="true" hidden></p>
       </section>
     </div>
   </main>
@@ -189,6 +194,8 @@
         Zahlen zaubern so viele Sterne, wie die Zahl sagt. Der Wichtel bekommt einen Stern.</p>
       <p class="hinweis"><strong>Abgerutscht:</strong> Der Strich beginnt neu, und der Schneeball kommt näher. Beim dritten Mal
         trifft er, und der Muffel schnappt sich ein Geschenk. Absetzen ist kein Fehler, es geht an derselben Stelle weiter.</p>
+      <p class="hinweis"><strong>Riesenschneeball:</strong> Ab und zu rollt der Muffel einen besonders großen Schneeball.
+        Dafür braucht es zwei Zauber hintereinander. Nach dem ersten schrumpft er, nach dem zweiten gibt es zwei Sterne.</p>
       <p class="hinweis">Wer zuerst 8 Punkte hat, gewinnt. Die Geschenke bringt der Muffel am Ende immer zurück.</p>
     </section>
 
@@ -220,6 +227,13 @@
         <label><input type="radio" name="tempo" value="10"><span>10 Sekunden</span></label>
       </div>
       <p class="hinweis">Mit Zeit kommt der Schneeball auch von selbst näher.</p>
+      <fieldset>
+        <legend>Riesenschneebälle</legend>
+        <div class="wahl">
+          <label><input type="radio" name="riesen" value="an"><span>An</span></label>
+          <label><input type="radio" name="riesen" value="aus"><span>Aus</span></label>
+        </div>
+      </fieldset>
     </section>
 
     <section class="eltern__abschnitt">

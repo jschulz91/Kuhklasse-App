@@ -51,6 +51,7 @@ function rauschen(dauer, grenze, laut) {
 
 export const klang = {
   wurf: () => rauschen(0.3, 900, 0.1),
+  waechst: () => [131, 147, 165, 196].forEach((f, i) => ton(f, i * 0.18, 0.3, 0.05, 'triangle')),
   strich: () => ton(988, 0, 0.18, 0.03),
   daneben: () => ton(196, 0, 0.22, 0.05, 'triangle'),
   zauber: () => [784, 988, 1175, 1568].forEach((f, i) => ton(f, i * 0.08, 0.55, 0.045)),

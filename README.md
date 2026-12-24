@@ -56,10 +56,12 @@ Rinde und Moos, wollte Winterschlaf halten und wirft jetzt Schneebälle nach dem
 öffnet sich das Zauberfenster. Dort spurt das Kind ein Zeichen mit dem Finger nach, Strich für Strich
 in Schreibrichtung. Gelingt der Zauber, verwandelt sich der Schneeball in etwas mit diesem Anlaut
 („M wie Melone“) oder in so viele Sterne, wie die Zahl sagt. Beim dritten Abrutschen trifft der
-Schneeball, und der Muffel schnappt sich ein Geschenk. Wer zuerst 8 Punkte hat, gewinnt. Am Ende
+Schneeball, und der Muffel schnappt sich ein Geschenk. Ab und zu kommt ein Riesenschneeball, der
+zwei Zauber braucht und zwei Sterne bringt. Wer zuerst 8 Punkte hat, gewinnt. Am Ende
 bringt der Muffel alle Geschenke zurück, und beide trinken Kakao.
 
-Im Elternbereich lassen sich Zeichen, Tempo, Breite des Wegs, Schreibhilfe und Ton einstellen.
+Im Elternbereich lassen sich Zeichen, Tempo, Riesenschneebälle, Breite des Wegs, Schreibhilfe
+und Ton einstellen.
 
 ### Tripel (Mathe)
 
