@@ -25,6 +25,14 @@
       "sets": false
     },
     {
+      "id": "wichtelzauber",
+      "titel": "Wichtelzauber",
+      "fach": "schreiben",
+      "pfad": "games/wichtelzauber/",
+      "bild": "assets/svg/kachel-wichtelzauber.svg",
+      "sets": false
+    },
+    {
       "id": "tripel",
       "titel": "Tripel",
       "fach": "mathe",

@@ -1,0 +1,339 @@
+/* Wichtelzauber – Schneebälle wegzaubern, indem man Zeichen nachspurt */
+
+:root {
+  /* Winterfarben nur für dieses Spiel: Schnee und das Tannengrün der Advents-Seiten */
+  --schnee: #ffffff;
+  --tanne: #24483a;
+  --moos: color-mix(in srgb, var(--wiese) 58%, var(--fleck-hell));
+}
+
+.f-schnee { fill: var(--schnee); }
+.f-tanne { fill: var(--tanne); }
+.f-moos { fill: var(--moos); }
+.f-rinde { fill: var(--fleck-hell); }
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--himmel);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.vollbild-knopf .vollbild-aus,
+.vollbild-knopf[data-vollbild="an"] .vollbild-an {
+  display: none;
+}
+
+.vollbild-knopf[data-vollbild="an"] .vollbild-aus {
+  display: block;
+}
+
+/* ---------- Punktestand ---------- */
+
+.stand {
+  display: grid;
+  gap: 4px;
+}
+
+.stand__reihe {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stand__reihe svg {
+  width: clamp(18px, 2.6vw, 28px);
+  height: clamp(18px, 2.6vw, 28px);
+  overflow: visible;
+}
+
+.stand__reihe .stand__wer {
+  width: 34px;
+  height: 28px;
+  margin-right: 6px;
+}
+
+.stand__reihe .leer {
+  opacity: 0.3;
+}
+
+@media (max-width: 720px) {
+  .leiste {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding-block: 10px 4px;
+  }
+
+  .stand {
+    order: 3;
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
+  }
+
+  .stand__reihe {
+    gap: 1px;
+  }
+
+  .stand__reihe svg {
+    width: 16px;
+    height: 18px;
+  }
+
+  .stand__reihe .stand__wer {
+    width: 26px;
+    height: 24px;
+    margin-right: 3px;
+  }
+}
+
+/* ---------- Szene ---------- */
+
+.winter {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.szene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.huegel {
+  fill: color-mix(in srgb, var(--schnee) 65%, var(--himmel));
+}
+
+.zweig {
+  fill: none;
+  stroke-width: 6 !important;
+}
+
+.rille {
+  opacity: 0.45;
+}
+
+#blase-text {
+  fill: var(--fleck);
+  font-family: var(--schrift-lesen);
+  font-size: 27px;
+}
+
+.schneemuetze {
+  visibility: hidden;
+}
+
+#wichtel[data-nass] .schneemuetze {
+  visibility: visible;
+}
+
+#muffel .grimmig,
+#muffel .frech,
+#muffel .froh {
+  display: none;
+}
+
+#muffel[data-laune="grimmig"] .grimmig,
+#muffel[data-laune="frech"] .frech,
+#muffel[data-laune="froh"] .froh {
+  display: inline;
+}
+
+#muffel-arm {
+  transform-origin: 48px 108px;
+  transition: transform 260ms ease-out;
+}
+
+#muffel[data-arm="hoch"] #muffel-arm {
+  transform: rotate(42deg);
+}
+
+#muffel[data-arm="wurf"] #muffel-arm {
+  transform: rotate(-38deg);
+  transition-duration: 110ms;
+}
+
+#wichtel-arm {
+  transform-origin: 96px 114px;
+  transition: transform 200ms ease-out;
+}
+
+#wichtel[data-zauber] #wichtel-arm {
+  transform: rotate(24deg);
+}
+
+.schuettelt {
+  animation: schuetteln 420ms;
+}
+
+.huepft {
+  animation: huepfen 520ms ease-in-out 3;
+}
+
+@keyframes schuetteln {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes huepfen {
+  50% { transform: translateY(-24px); }
+}
+
+/* ---------- Start und Ende ---------- */
+
+.tafelchen {
+  position: absolute;
+  top: clamp(12px, 5vh, 48px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.tafelchen__titel {
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.los {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: var(--linie);
+  border-radius: var(--rund-kreis);
+  background: var(--scheune);
+}
+
+.los svg {
+  width: 56px;
+  height: 56px;
+  margin-left: 6px;
+}
+
+.los:active {
+  transform: translateY(2px);
+}
+
+/* ---------- Das Zauberfenster ---------- */
+
+.zauber {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vmin, 22px);
+  background: color-mix(in srgb, var(--fleck) 38%, transparent);
+}
+
+.zauber__fenster {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 780px);
+  height: min(100%, 700px);
+  overflow: hidden;
+  border: var(--linie);
+  border-radius: var(--rund-gross);
+  background: var(--tanne);
+  animation: aufgehen 260ms ease-out;
+}
+
+@keyframes aufgehen {
+  from { transform: scale(0.75); opacity: 0; }
+}
+
+.zauber__fenster.schuettelt {
+  animation: schuetteln 420ms;
+}
+
+.naehe {
+  width: 100%;
+  height: clamp(48px, 9vh, 66px);
+  padding: 6px 20px;
+  border-bottom: var(--linie);
+  background: var(--himmel);
+}
+
+.naehe__weg {
+  stroke: var(--fleck-hell);
+  stroke-width: 3;
+  stroke-dasharray: 1 10;
+  stroke-linecap: round;
+}
+
+.brett {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.brett text {
+  font-family: var(--schrift-lesen);
+  text-anchor: middle;
+}
+
+.brett path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brett .weg { stroke: var(--creme); stroke-opacity: 0.13; }
+.brett .weg--jetzt { stroke-opacity: 0.27; }
+.brett .mitte { stroke: var(--creme); stroke-width: 1.3; stroke-dasharray: 1 5; }
+.brett .fertig { stroke: var(--himmel); stroke-width: 9; }
+.brett .pfeil { stroke: var(--schnee); stroke-width: 3; }
+.brett .punkt { fill: var(--schnee); }
+.brett .punkt-zahl { fill: var(--fleck); font-size: 10px; }
+.brett .ziel { fill: none; stroke: var(--creme); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.brett .vorbild { fill: var(--creme); font-size: 30px; }
+
+.brett .puls {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puls 1400ms infinite;
+}
+
+.brett.geschafft .fertig {
+  stroke: var(--schnee);
+  stroke-width: 12;
+  transition: stroke-width 200ms;
+}
+
+@keyframes puls {
+  50% { transform: scale(1.25); }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .leiste {
+    padding-block: 6px;
+  }
+
+  .naehe {
+    height: 40px;
+    padding-block: 3px;
+  }
+
+  .tafelchen {
+    top: 6px;
+  }
+
+  .los {
+    width: 80px;
+    height: 80px;
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170">
+  <!-- Kachelbild Wichtelzauber: Wichtel zaubert ein M, Schneeball fliegt. Farben = Palette + Tannengrün -->
+  <path fill="#d3e8ef" d="M0,0h240v170h-240z"/>
+  <g stroke="#3b2a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#fff" d="M0,138 C60,130 130,144 240,134 V170 H0Z"/>
+    <path fill="#24483a" d="M128,28 C160,24 196,25 226,29 C230,58 229,92 225,122 C194,127 158,126 129,121 C125,92 124,56 128,28Z"/>
+    <g transform="translate(6 -4) scale(0.94)">
+      <path fill="#3b2a1f" d="M34,158 q-2,-10 10,-10 h14 v14 h-22z M94,158 q2,-10 -10,-10 h-14 v14 h22z"/>
+      <path fill="#24483a" d="M36,98 C26,118 24,138 28,152 C50,158 80,158 100,151 C104,136 100,116 92,98Z"/>
+      <path fill="none" d="M118,82 L124,48"/>
+      <path fill="#fff" d="M124,20 l4,9 10,1 -7,6 2,10 -9,-5 -9,5 2,-10 -7,-6 10,-1z"/>
+      <path fill="#24483a" d="M88,104 C98,102 108,94 112,84 L122,92 C118,108 106,120 95,122Z"/>
+      <path fill="#f0d9cf" d="M108,86 c-3,-9 13,-13 16,-3 c2,9 -11,13 -16,3z"/>
+      <path fill="#f0d9cf" d="M36,72 C36,54 94,54 94,72 C96,96 86,108 65,108 C44,108 34,96 36,72Z"/>
+      <path fill="#fbf5e7" d="M34,82 C46,92 54,84 65,88 C76,84 84,92 96,82 C100,108 88,134 66,142 C42,134 30,108 34,82Z"/>
+      <path fill="#86a95a" d="M30,70 C36,38 48,14 80,4 C78,14 84,20 80,26 C92,38 98,54 100,69 C78,60 50,61 30,70Z"/>
+      <path fill="#fbf5e7" d="M26,67 C48,57 82,56 104,66 L103,78 C80,69 50,70 28,79Z"/>
+      <path fill="#fbf5e7" d="M72,6 c2,-7 14,-5 13,3 c-1,8 -14,6 -13,-3z"/>
+      <path fill="#f0d9cf" d="M57,86 c1,-9 16,-9 17,0 c0,9 -17,10 -17,0z"/>
+      <path fill="none" stroke-width="7" d="M50,82 v1 M81,82 v1"/>
+    </g>
+  </g>
+  <path fill="none" stroke="#fbf5e7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M154,102 V50 L178,84 L202,50 V102"/>
+  <g fill="#fff"><circle cx="20" cy="24" r="3"/><circle cx="112" cy="12" r="3"/><circle cx="14" cy="92" r="2.5"/><circle cx="168" cy="12" r="2.5"/><circle cx="226" cy="14" r="3"/></g>
+</svg>

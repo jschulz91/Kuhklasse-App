@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#d3e8ef">
+  <title>Wichtelzauber · Kuhklasse</title>
+  <link rel="icon" href="../../assets/svg/kachel-wichtelzauber.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <!-- Bausteine: Dinge, die der Zauber macht, Geschenk, Stern, Baum, Schneeball -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="schneeball" viewBox="0 0 40 40"><path class="strich f-schnee" d="M20,3 C31,2 38,11 37,21 C37,31 29,38 19,37 C9,37 2,29 3,19 C4,9 10,3 20,3Z"/><path class="f-himmel" d="M32,14 C35,24 28,33 17,33 C26,30 32,24 32,14Z"/></symbol>
+      <symbol id="stern" viewBox="0 0 40 40"><path class="strich f-schnee" d="M20,3 l5,11 12,1 -9,8 3,12 -11,-6 -11,6 3,-12 -9,-8 12,-1z"/></symbol>
+      <symbol id="geschenk" viewBox="0 0 40 40"><g class="strich"><path fill="var(--papier, var(--himmel))" d="M5,14 L35,13 L34,37 L6,37Z"/><path class="f-creme" d="M17,14 L23,14 L23,37 L17,37Z"/><path class="f-creme" d="M20,13 C10,12 9,3 15,4 C19,5 20,10 20,13 C20,10 21,5 25,4 C31,3 30,12 20,13Z"/></g></symbol>
+      <symbol id="baum" viewBox="0 0 80 110"><g class="strich"><path class="f-fleck-hell" d="M34,92h12v15h-12z"/><path class="f-tanne" d="M40,5 C48,22 56,32 64,38 L54,39 C60,54 68,62 74,68 L60,69 C64,80 70,86 77,93 C54,99 26,99 3,93 C10,86 16,80 20,69 L6,68 C12,62 20,54 26,39 L16,38 C24,32 32,22 40,5Z"/></g><path class="f-schnee" d="M40,9 C46,21 51,28 57,34 C48,31 44,37 38,33 C33,36 29,32 23,34 C30,28 35,20 40,9Z"/></symbol>
+      <symbol id="tasse" viewBox="0 0 60 60"><g class="strich"><path class="f-keine" d="M43,28 C58,24 58,46 42,45"/><path class="f-creme" d="M10,22 L46,22 L43,54 L14,54Z"/><path class="f-fleck-hell" d="M10,22 C10,15 46,15 46,22 C46,28 10,28 10,22Z"/><path class="f-keine" d="M21,11 q-4,-4 0,-8 M33,11 q-4,-4 0,-8"/></g></symbol>
+      <symbol id="ding-M" viewBox="0 0 60 60"><path class="strich f-wiese" d="M5,20 C6,64 54,64 55,20Z"/><path class="strich f-scheune" d="M11,20 C13,54 47,54 49,20Z"/><path class="f-fleck" d="M20,27l2,6 3,-5zM30,34l2,6 3,-5zM39,26l1,6 4,-4z"/></symbol>
+      <symbol id="ding-L" viewBox="0 0 60 60"><g class="strich"><path class="f-keine" d="M20,14 C20,2 40,2 40,14"/><path class="f-schnee" d="M17,20h26v28h-26z"/><path class="f-fleck-hell" d="M12,20 L20,11 H40 L48,20Z M12,48h36v8h-36z"/><path class="f-scheune" d="M30,26 C38,36 36,43 30,43 C24,43 22,36 30,26Z"/></g></symbol>
+      <symbol id="ding-A" viewBox="0 0 60 60"><g class="strich"><path class="f-wiese" d="M30,24 L17,16 L25,15 L22,4 L30,11 L39,3 L36,15 L44,15Z"/><path class="f-schnauze" d="M30,20 C46,20 46,57 30,57 C14,57 14,20 30,20Z"/><path class="f-keine" d="M20,30 L38,50 M19,42 L30,55 M40,30 L22,50 M41,42 L31,55"/></g></symbol>
+      <symbol id="ding-O" viewBox="0 0 60 60"><g class="strich"><path class="f-schnauze" d="M30,12 C44,11 53,21 52,34 C52,47 42,56 30,55 C17,55 8,46 8,33 C9,20 18,12 30,12Z"/><path class="f-wiese" d="M30,13 C31,4 42,2 48,6 C46,14 38,17 30,13Z"/></g></symbol>
+      <symbol id="ding-I" viewBox="0 0 60 60"><g class="strich"><path class="f-fleck-hell" d="M16,48 L8,40 L12,36 L7,28 L14,26 L13,16 L21,18 L25,9 L31,16 L39,11 L41,20 L49,20 L46,48Z"/><path class="f-schnauze" d="M36,48 C32,34 44,28 48,38 L57,44 C56,49 48,49 36,48Z"/></g><circle class="f-fleck" cx="45" cy="39" r="2"/><circle class="f-fleck" cx="56" cy="44" r="3"/></symbol>
+      <symbol id="ding-S" viewBox="0 0 60 60"><g class="strich"><path d="M30,3v6M30,51v6M3,30h6M51,30h6M11,11l4,4M45,45l4,4M49,11l-4,4M15,45l-4,4"/><path class="f-creme" d="M30,15 C39,14 46,21 45,30 C45,39 39,46 30,45 C21,45 14,39 15,30 C15,21 21,15 30,15Z"/><path class="f-keine" d="M24,33 C28,37 33,37 36,33"/></g></symbol>
+      <symbol id="ding-T" viewBox="0 0 80 110"><use href="#baum"/></symbol>
+      <symbol id="ding-E" viewBox="0 0 60 60"><g class="strich"><path class="f-schnee" d="M6,34 C16,38 22,34 28,34 C24,24 26,8 38,8 C50,8 52,22 45,29 C56,38 50,54 32,54 C16,54 8,48 6,34Z"/><path class="f-scheune" d="M49,17 L58,20 L48,24Z"/></g><circle class="f-fleck" cx="41" cy="17" r="2.2"/></symbol>
+      <symbol id="ding-N" viewBox="0 0 60 60"><g class="strich"><path class="f-schnauze" d="M12,28 C12,46 22,54 30,57 C38,54 48,46 48,28Z"/><path class="f-fleck-hell" d="M8,28 C8,12 52,12 52,28 C42,33 18,33 8,28Z M28,15 L27,5 L33,4 L33,15Z"/></g></symbol>
+      <symbol id="ding-D" viewBox="0 0 60 60"><g class="strich"><path class="f-himmel" d="M12,14 V48 C12,58 48,58 48,48 V14Z"/><path class="f-schnee" d="M12,14 C12,5 48,5 48,14 C48,23 12,23 12,14Z"/><path class="f-creme" d="M12,28 C20,35 40,35 48,28 V42 C40,49 20,49 12,42Z"/></g></symbol>
+      <symbol id="ding-U" viewBox="0 0 60 60"><g class="strich"><path class="f-schnee" d="M30,6 C45,5 55,16 54,30 C54,45 44,55 30,54 C15,54 5,44 6,30 C6,15 16,6 30,6Z"/><path class="f-keine" d="M30,16 V31 L40,37 M30,10v1M50,30h-1M30,50v-1M10,30h1"/></g></symbol>
+    </defs>
+  </svg>
+
+  <header class="leiste">
+    <a class="icon-knopf" href="../../" aria-label="Zur Startseite">
+      <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path class="f-creme" d="M5,36 L6,17 L20,5 L34,16 L35,36 Z"/>
+        <path class="f-wiese" d="M14,36 L14,24 L26,24 L26,36 Z"/>
+        <path class="f-keine" d="M14,24 L26,36 M26,24 L14,36"/>
+      </svg>
+    </a>
+
+    <!-- Punktestand: Sterne für den Wichtel, Geschenke für den Muffel -->
+    <div class="stand">
+      <p class="stand__reihe" id="stand-wichtel" role="img" aria-label="Wichtel: 0 von 8 Punkten"></p>
+      <p class="stand__reihe" id="stand-muffel" role="img" aria-label="Muffel: 0 von 8 Punkten"></p>
+    </div>
+
+    <div class="leiste__rechts">
+      <button type="button" class="icon-knopf vollbild-knopf" id="vollbild" aria-label="Vollbild" aria-pressed="false">
+        <svg class="strich vollbild-an" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M6,15 L6,6 L15,6 M25,6 L34,6 L34,15 M34,25 L34,34 L25,34 M15,34 L6,34 L6,25"/>
+        </svg>
+        <svg class="strich vollbild-aus" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M15,6 L15,15 L6,15 M25,6 L25,15 L34,15 M34,25 L25,25 L25,34 M6,25 L15,25 L15,34"/>
+        </svg>
+      </button>
+      <button type="button" class="eltern-knopf" id="eltern-auf" aria-controls="eltern" aria-expanded="false">
+        <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M5,12 L35,12 M5,28 L35,28"/>
+          <path class="f-creme" d="M10,12 C10,7 18,7 18,12 C18,17 10,17 10,12 Z"/>
+          <path class="f-creme" d="M22,28 C22,23 30,23 30,28 C30,33 22,33 22,28 Z"/>
+        </svg>
+        Eltern
+      </button>
+    </div>
+  </header>
+
+  <main class="winter">
+    <h1 class="nur-vorlesen">Wichtelzauber</h1>
+    <p class="nur-vorlesen" id="vorlesen" aria-live="polite"></p>
+
+    <!-- Szene: game.js setzt die Breite und die Plätze der Figuren (hoch und quer) -->
+    <svg class="szene" id="szene" viewBox="0 0 900 460" aria-hidden="true" focusable="false">
+      <path class="huegel" d="M-900,230 C-700,150 -500,150 -300,215 C-120,130 80,140 230,205 C400,140 560,140 700,205 C860,140 1060,140 1200,210 C1400,150 1600,150 1800,220 V1400 H-900Z"/>
+      <g id="wald"></g>
+      <g id="kuhplatz"></g>
+      <path class="strich f-schnee" d="M-900,262 C-500,248 -200,268 100,258 C400,250 640,270 900,258 C1200,250 1500,268 1800,258 V1400 H-900Z"/>
+      <g id="haufen-wichtel"></g>
+      <g id="haufen-muffel"></g>
+
+      <g id="wichtel-platz">
+        <ellipse class="f-himmel" cx="65" cy="164" rx="62" ry="10"/>
+        <g id="wichtel">
+          <g class="strich">
+            <path class="f-fleck" d="M34,158 q-2,-10 10,-10 h14 v14 h-22z M94,158 q2,-10 -10,-10 h-14 v14 h22z"/>
+            <path class="f-tanne" d="M36,98 C26,118 24,138 28,152 C50,158 80,158 100,151 C104,136 100,116 92,98Z"/>
+          </g>
+          <g id="wichtel-arm">
+            <path class="strich f-keine" d="M118,82 L124,46"/>
+            <use href="#stern" x="110" y="18" width="30" height="30"/>
+            <path class="strich f-tanne" d="M88,104 C98,102 108,94 112,84 L122,92 C118,108 106,120 95,122Z"/>
+            <path class="strich f-schnauze" d="M108,86 c-3,-9 13,-13 16,-3 c2,9 -11,13 -16,3z"/>
+          </g>
+          <g class="strich">
+            <path class="f-schnauze" d="M36,72 C36,54 94,54 94,72 C96,96 86,108 65,108 C44,108 34,96 36,72Z"/>
+            <path class="f-creme" d="M34,82 C46,92 54,84 65,88 C76,84 84,92 96,82 C100,108 88,134 66,142 C42,134 30,108 34,82Z"/>
+            <path class="f-wiese" d="M30,70 C36,38 48,14 80,4 C78,14 84,20 80,26 C92,38 98,54 100,69 C78,60 50,61 30,70Z"/>
+            <path class="f-creme" d="M26,67 C48,57 82,56 104,66 L103,78 C80,69 50,70 28,79Z"/>
+            <path class="f-creme" d="M72,4 c2,-7 14,-5 13,3 c-1,8 -14,6 -13,-3z"/>
+            <path class="f-schnauze" d="M57,86 c1,-9 16,-9 17,0 c0,9 -17,10 -17,0z"/>
+          </g>
+          <path class="f-fleck" d="M47,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0M78,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0"/>
+          <path class="strich f-schnee schneemuetze" d="M20,64 C12,38 36,42 38,18 C52,30 62,-4 80,12 C98,10 108,38 108,60 C98,54 92,70 78,62 C68,74 58,60 46,70 C36,60 28,74 20,64Z"/>
+        </g>
+      </g>
+
+      <!-- Der Muffel: ein Waldwesen aus Rinde und Moos, das eigentlich Winterschlaf halten wollte -->
+      <g id="muffel-platz">
+        <ellipse class="f-himmel" cx="100" cy="182" rx="88" ry="12"/>
+        <g id="muffel" data-laune="grimmig">
+          <g class="strich">
+            <path class="f-fleck" d="M52,182 q-4,-14 12,-14 h18 v16z M148,182 q4,-14 -12,-14 h-18 v16z"/>
+            <path class="zweig" d="M66,46 C62,34 60,24 50,10 M60,28 L46,28 M134,46 C138,34 142,24 150,12 M140,30 L154,30"/>
+            <path class="f-wiese" d="M46,28 C38,22 34,28 32,34 C40,38 44,34 46,28Z M150,12 C150,2 158,0 164,2 C164,10 158,14 150,12Z"/>
+            <path class="f-rinde" d="M40,96 C34,58 58,44 100,44 C142,44 166,58 160,96 C166,128 168,152 156,170 C122,180 78,180 44,170 C32,152 34,128 40,96Z"/>
+            <path class="f-keine rille" d="M50,140 C54,150 52,158 56,166 M74,150 C72,158 76,164 74,170 M128,150 C130,158 126,164 128,170 M150,138 C146,148 150,156 146,164"/>
+            <path class="f-moos" d="M34,92 C22,84 28,68 40,68 C38,50 56,40 70,46 C78,32 104,30 112,42 C126,34 146,42 146,56 C162,54 174,68 166,82 C170,90 164,98 156,94 C152,84 146,82 140,86 C132,76 122,80 118,74 C108,80 98,72 90,78 C80,72 70,82 60,80 C56,90 46,98 34,92Z"/>
+            <path class="f-moos" d="M34,142 C26,130 34,118 46,122 C56,116 66,128 60,138 C64,148 44,156 34,142Z M142,164 C138,152 150,146 158,150 C168,146 174,160 166,166 C160,174 146,172 142,164Z"/>
+            <path class="f-creme" d="M128,40 L127,26 L137,25 L138,40Z"/>
+            <path class="f-schnauze" d="M116,28 C116,10 148,8 149,27 C140,31 126,32 116,28Z"/>
+            <path class="f-schnauze" d="M60,98 C58,80 142,80 140,98 C144,122 126,132 100,132 C74,132 56,122 60,98Z"/>
+            <path class="f-schnee" d="M70,100 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M110,100 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0"/>
+            <path class="f-fleck-hell" d="M91,110 C92,103 108,103 109,110 C109,118 91,118 91,110Z"/>
+            <path class="f-himmel" d="M46,130 C74,146 126,146 154,129 L157,144 C128,160 72,160 44,146Z M124,150 L141,146 L147,174 L130,177Z"/>
+          </g>
+          <path class="f-fleck" d="M78,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0M115,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0"/>
+          <g class="strich grimmig"><path class="f-fleck" d="M66,88 L92,96 L91,90 L70,81Z M134,88 L108,96 L109,90 L130,81Z"/><path class="f-keine" d="M86,125 C93,119 107,119 114,125"/></g>
+          <g class="strich frech"><path class="f-fleck" d="M66,86 L92,95 L91,89 L70,79Z M134,80 L109,86 L110,80 L130,74Z"/><path class="f-schnee" d="M82,117 C94,123 108,122 120,115 C118,130 88,132 82,117Z"/><path class="f-keine" d="M95,121 L95,128 M107,121 L107,128"/></g>
+          <g class="strich froh"><path class="f-keine" d="M70,86 C76,81 84,81 89,85 M111,85 C116,81 124,81 130,86 M84,119 C92,128 108,128 116,119"/></g>
+          <g class="strich" id="muffel-arm"><path class="f-rinde" d="M44,116 C28,112 14,100 8,84 L22,78 C28,92 38,98 52,102Z"/><path class="f-moos" d="M3,82 C-3,64 26,56 28,73 C30,88 8,96 3,82Z"/></g>
+          <g class="strich"><path class="f-rinde" d="M152,104 C166,108 178,122 178,138 L164,142 C162,130 156,124 148,120Z"/><path class="f-moos" d="M160,142 C156,130 184,126 184,140 C184,154 164,156 160,142Z"/></g>
+        </g>
+      </g>
+
+      <g id="tassen"></g>
+      <g id="flug"></g>
+      <g id="funken"></g>
+      <g id="blase" visibility="hidden">
+        <path class="strich f-creme" d="M12,8 C70,-2 170,0 238,8 C250,24 248,50 236,60 C180,68 110,66 60,62 L26,82 L32,59 C4,52 0,22 12,8Z"/>
+        <text id="blase-text" x="125" y="43" text-anchor="middle"></text>
+      </g>
+      <g id="flocken" class="f-schnee"></g>
+    </svg>
+
+    <!-- Start und Ende -->
+    <div class="tafelchen" id="start-tafel">
+      <p class="tafelchen__titel" id="ende-text">Wichtelzauber</p>
+      <button type="button" class="los" id="los" aria-label="Los">
+        <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="strich f-creme" d="M12,7 L33,20 L12,33Z"/></svg>
+      </button>
+    </div>
+
+    <!-- Das Zauberfenster -->
+    <div class="zauber" id="zauber" hidden>
+      <section class="zauber__fenster" role="dialog" aria-modal="false" aria-labelledby="zauber-titel">
+        <h2 class="nur-vorlesen" id="zauber-titel">Zauber</h2>
+        <!-- so nah ist der Schneeball schon -->
+        <svg class="naehe" viewBox="0 0 320 44" aria-hidden="true" focusable="false">
+          <path class="naehe__weg" d="M52,24 H300"/>
+          <g class="strich"><path class="f-wiese" d="M8,34 C12,20 18,10 32,5 C30,10 33,13 31,16 C36,22 39,28 40,34 C30,30 18,30 8,34Z"/><path class="f-creme" d="M6,33 C16,28 32,28 42,33 L41,40 C31,35 17,35 7,40Z"/></g>
+          <g id="naehe-ball"><use href="#schneeball" x="-17" y="7" width="34" height="34"/></g>
+        </svg>
+        <svg class="brett" id="brett" viewBox="-40 -14 180 138" aria-label="Zaubertafel zum Nachspuren"></svg>
+      </section>
+    </div>
+  </main>
+
+  <aside class="eltern" id="eltern" aria-labelledby="eltern-titel" hidden>
+    <div class="eltern__kopf">
+      <h2 id="eltern-titel">Elternbereich</h2>
+      <button type="button" class="eltern__zu" id="eltern-zu" aria-label="Elternbereich schließen">
+        <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path class="f-keine" d="M10,10 L30,30 M30,10 L10,30"/>
+        </svg>
+      </button>
+    </div>
+
+    <section class="eltern__abschnitt">
+      <h3>So geht der Wichtelzauber</h3>
+      <p class="hinweis">Der Muffel wollte Winterschlaf halten, aber der Weihnachtstrubel hat ihn geweckt. Jetzt wirft er
+        Schneebälle nach dem Wichtel. Zur Abwehr öffnet sich das Zauberfenster: Das Kind spurt den Buchstaben
+        oder die Zahl nach, vom weißen Punkt aus in Pfeilrichtung, und spricht dabei den Laut.</p>
+      <p class="hinweis"><strong>Zauber gelungen:</strong> Der Schneeball verwandelt sich, zum Beispiel M wie Melone.
+        Zahlen zaubern so viele Sterne, wie die Zahl sagt. Der Wichtel bekommt einen Stern.</p>
+      <p class="hinweis"><strong>Abgerutscht:</strong> Der Strich beginnt neu, und der Schneeball kommt näher. Beim dritten Mal
+        trifft er, und der Muffel schnappt sich ein Geschenk. Absetzen ist kein Fehler, es geht an derselben Stelle weiter.</p>
+      <p class="hinweis">Wer zuerst 8 Punkte hat, gewinnt. Die Geschenke bringt der Muffel am Ende immer zurück.</p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Was wird gezaubert?</h3>
+      <div class="wahl">
+        <label><input type="radio" name="art" value="beides"><span>Beides</span></label>
+        <label><input type="radio" name="art" value="buchstaben"><span>Buchstaben</span></label>
+        <label><input type="radio" name="art" value="zahlen"><span>Zahlen</span></label>
+      </div>
+      <fieldset>
+        <legend>Buchstaben</legend>
+        <div class="chips" id="buchstaben"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Zahlen</legend>
+        <div class="chips" id="zahlen"></div>
+      </fieldset>
+      <div class="knopf-reihe">
+        <button type="button" class="knopf-text" id="neu-starten">Spiel neu starten</button>
+      </div>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Tempo</h3>
+      <div class="wahl">
+        <label><input type="radio" name="tempo" value="ohne"><span>Ohne Eile</span></label>
+        <label><input type="radio" name="tempo" value="20"><span>20 Sekunden</span></label>
+        <label><input type="radio" name="tempo" value="10"><span>10 Sekunden</span></label>
+      </div>
+      <p class="hinweis">Mit Zeit kommt der Schneeball auch von selbst näher.</p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Hilfe beim Schreiben</h3>
+      <fieldset>
+        <legend>Breite des Wegs</legend>
+        <div class="wahl">
+          <label><input type="radio" name="breite" value="breit"><span>Breit</span></label>
+          <label><input type="radio" name="breite" value="mittel"><span>Mittel</span></label>
+          <label><input type="radio" name="breite" value="schmal"><span>Schmal</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Was ist zu sehen?</legend>
+        <div class="wahl">
+          <label><input type="radio" name="hilfe" value="weg"><span>Der ganze Weg</span></label>
+          <label><input type="radio" name="hilfe" value="punkte"><span>Nur Start und Ziel</span></label>
+        </div>
+      </fieldset>
+      <p class="hinweis">Bei „Nur Start und Ziel“ steht das Zeichen klein in der Ecke. Nach einem Fehler erscheint der Weg.</p>
+    </section>
+
+    <section class="eltern__abschnitt">
+      <h3>Ton</h3>
+      <div class="wahl">
+        <label><input type="radio" name="ton" value="an"><span>An</span></label>
+        <label><input type="radio" name="ton" value="aus"><span>Aus</span></label>
+      </div>
+    </section>
+  </aside>
+</body>
+</html>

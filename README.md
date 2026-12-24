@@ -49,6 +49,18 @@ Voreingestellt sind die Sätze aller Leseblätter gemischt. Im Elternbereich lä
 einzelnes Blatt wählen. Kleine Wagen oben zeigen, wie viele Sätze geschafft sind. Am Ende hält der Zug an der Weide, und
 die Kühe kommen.
 
+### Wichtelzauber (Schreiben)
+
+Ein Winterspiel zum Schreiben von Buchstaben und Zahlen: Der Muffel, ein grummeliges Waldwesen aus
+Rinde und Moos, wollte Winterschlaf halten und wirft jetzt Schneebälle nach dem Wichtel. Zur Abwehr
+öffnet sich das Zauberfenster. Dort spurt das Kind ein Zeichen mit dem Finger nach, Strich für Strich
+in Schreibrichtung. Gelingt der Zauber, verwandelt sich der Schneeball in etwas mit diesem Anlaut
+(„M wie Melone“) oder in so viele Sterne, wie die Zahl sagt. Beim dritten Abrutschen trifft der
+Schneeball, und der Muffel schnappt sich ein Geschenk. Wer zuerst 8 Punkte hat, gewinnt. Am Ende
+bringt der Muffel alle Geschenke zurück, und beide trinken Kakao.
+
+Im Elternbereich lassen sich Zeichen, Tempo, Breite des Wegs, Schreibhilfe und Ton einstellen.
+
 ### Tripel (Mathe)
 
 Übt das Zerlegen im Zahlenraum bis 10 mit Tripel-Karten: Oben steht der „Boss“, unten zwei
@@ -94,9 +106,9 @@ drei Stufen: Grundmischungen, Mengen sowie Hell und dunkel. Als zweite Spielart 
 ## Für Kinder gemacht
 
 - Große Knöpfe, die man ohne Lesen bedienen kann.
-- Ruhige Gestaltung ohne Werbung, Punkte, Level oder Glitzer.
+- Ruhige Gestaltung ohne Werbung, Level oder Glitzer. Punkte gibt es nur im Wichtelzauber.
 - Nur kurze, kleine Bewegungen. Ist am Gerät „Bewegung reduzieren“ eingestellt, bleibt alles still.
-- Kein Ton.
+- Kein Ton. Nur der Wichtelzauber hat leise Klänge, abschaltbar im Elternbereich.
 
 ## Elternbereich
 

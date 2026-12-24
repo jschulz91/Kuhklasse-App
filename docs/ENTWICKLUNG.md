@@ -232,6 +232,23 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
 - **Zielfarben und Stufen** stehen in `STUFEN` in `farben.js`. Neue Farbe = neuer Eintrag mit
   `id`, `name` und `rezept` (Tupfer im kleinsten Verhältnis, Schlüssel `r y b w s`).
 
+## Wichtelzauber (Schreiben)
+
+- **Zeichen:** `games/wichtelzauber/zeichen.js` enthält für jeden Buchstaben und jede Zahl die Striche
+  als SVG-Pfade in Schreibrichtung. Schreibt die Klasse ein Zeichen anders, nur dort Reihenfolge oder
+  Richtung ändern. Für einen neuen Buchstaben dort einen Eintrag ergänzen und in `index.html` ein
+  `<symbol id="ding-X">` für das Anlautbild zeichnen. Der Buchstabe erscheint dann auch im Elternbereich.
+  Wer den Buchstaben schon einzeln abgewählt oder das Spiel schon benutzt hat, muss ihn dort anwählen.
+- **Erkennung:** Der Weg wird alle 2 Einheiten abgetastet. Der Finger schiebt den Fortschritt nur
+  vorwärts und höchstens `VORAUS` Messpunkte weit, so lassen sich Ecken nicht abkürzen. Wie weit er
+  abweichen darf, steht in `BREITEN` in `game.js`.
+- **Punkte:** `ZIEL` (8) ist zugleich die Zahl der Geschenke. `VERSUCHE` (3) ist die Zahl der Fehler bis
+  zum Treffer. Nach `LEICHT_AB` (2) Treffern hintereinander kommt ein leichtes Zeichen.
+- **Klänge** erzeugt `klang.js` im Browser, es gibt keine Tondateien.
+- **Figuren** sind eigene Zeichnungen. Bitte keine bekannten Film- oder Buchfiguren einbauen.
+
+---
+
 ## Neues Spiel anlegen
 
 1. Ordner `games/<spiel-id>/` mit `index.html` anlegen (Vorlage: `games/kuhmaschine/`).
@@ -312,6 +329,7 @@ index.html                        Startseite: Fächer mit Spiel-Kacheln
 games/kuhmaschine/                index.html, game.js, game.css, schema.js
 games/silbenflug/                 index.html, game.js, game.css (Sets aus kuhmaschine)
 games/satzzug/                    index.html, game.js, game.css (Sets aus kuhmaschine)
+games/wichtelzauber/              index.html, game.js, game.css, zeichen.js, klang.js
 games/tripel/                     index.html, game.js, game.css, karten.js
 games/verliebte-zahlen/           index.html, game.js, game.css, paare.js
 games/mischmasch/                 index.html, game.js, game.css, farben.js
