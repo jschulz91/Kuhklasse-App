@@ -55,9 +55,12 @@ export const FORMEN = {
   kreis: { name: 'Kreis', kraft: 1, striche: ['M50,6 C22,6 2,28 2,55 C2,82 22,104 50,104 C78,104 98,82 98,55 C98,28 78,6 50,6'] },
   welle: { name: 'Welle', kraft: 1, striche: ['M-8,62 C4,18 24,18 34,55 C44,92 58,92 67,55 C76,18 96,18 108,58'] },
   blitz: { name: 'Blitz', kraft: 1, striche: ['M66,4 L24,60 L74,52 L34,106'] },
+  dreieck: { name: 'Dreieck', kraft: 1, striche: ['M50,8 L0,100 L100,100 L50,8'] },
   spirale: { name: 'Spirale', kraft: 2, striche: [kreisbogen()] },
   stern: { name: 'Stern', kraft: 2, striche: [sternumriss()] },
   herz: { name: 'Herz', kraft: 2, striche: ['M50,32 C40,2 2,4 4,40 C6,68 34,86 50,104', 'M50,32 C60,2 98,4 96,40 C94,68 66,86 50,104'] },
+  mond: { name: 'Mond', kraft: 2, striche: ['M80,8 C-10,-8 -10,120 80,104', 'M80,8 C40,26 40,86 80,104'] },
+  schleife: { name: 'Schleife', kraft: 2, striche: ['M50,55 C63,28 108,10 108,55 C108,100 63,82 50,55 C37,28 -8,10 -8,55 C-8,100 37,82 50,55'] },
 };
 
 export const ALLE_FORMEN = Object.keys(FORMEN);

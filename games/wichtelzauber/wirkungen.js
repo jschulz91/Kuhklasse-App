@@ -144,4 +144,115 @@ export const WIRKUNG = {
     h.$('flug').innerHTML = `<path class="strich f-schnee" d="M${x - 44},340 C${x - 40},318 ${x - 16},326 ${x - 8},314 C${x + 10},306 ${x + 18},322 ${x + 30},322 C${x + 42},324 ${x + 46},332 ${x + 46},340Z"/>`;
     await h.warte(1200);
   },
+
+  /** Dreieck: Eine Tanne wächst aus dem Schnee, der Ball landet als Stern auf der Spitze. */
+  async dreieck(h) {
+    const [ballX, y] = h.setzeBall(0.5, h.groesse);
+    // rechts neben den gesammelten Schneebällen, aber nicht auf dem Muffel
+    const x = Math.max(ballX, Math.min(h.plan.wx + 272, h.plan.mx - 26));
+    const boden = 346;
+    const hoch = 142;
+    const spitze = boden - hoch;
+    const baum = (p) => h.nutze('baum', x - hoch * p * 0.364, boden - hoch * p, hoch * p * 0.727, hoch * p);
+    h.klang.waechst();
+    await h.gleite(800, (p) => {
+      if (h.aktuell()) h.$('funken').innerHTML = p > 0.05 ? baum(p) : '';
+    });
+    if (!h.aktuell()) return;
+    await h.gleite(350, (p) => {
+      const by = y + (spitze - y) * p * p;
+      const bx = ballX + (x - ballX) * p;
+      if (h.aktuell()) h.$('flug').innerHTML = h.nutze('schneeball', bx - h.groesse / 2, by - h.groesse / 2, h.groesse);
+    });
+    if (!h.aktuell()) return;
+    h.sage('Ein Tannenbaum!');
+    h.klang.zauber();
+    h.$('flug').innerHTML = '';
+    h.muffel.dataset.laune = 'verdutzt';
+    const kugeln = [[-14, 50, 'rot'], [15, 62, 'senf'], [-24, 86, 'himmel'], [4, 92, 'rot'], [-34, 118, 'senf'], [-8, 124, 'himmel'], [24, 116, 'rot']];
+    await h.gleite(700, (p) => {
+      if (!h.aktuell()) return;
+      const n = Math.ceil(p * kugeln.length);
+      h.$('funken').innerHTML = `${baum(1)}${kugeln
+        .slice(0, n)
+        .map(([dx, dy, farbe]) => `<circle class="strich f-${farbe}" cx="${x + dx}" cy="${spitze + dy}" r="6"/>`)
+        .join('')}<path class="strich f-senf" transform="translate(${x - 22} ${spitze - 24}) scale(1.1)" d="M20,3 l5,11 12,1 -9,8 3,12 -11,-6 -11,6 3,-12 -9,-8 12,-1z"/>`;
+    });
+    await h.warte(1200);
+  },
+
+  /** Mond: Der Ball steigt auf und wird zum Mond, der Muffel nickt ein. */
+  async mond(h) {
+    const [x, y] = h.setzeBall(0.5, h.groesse);
+    const [zx, zy] = [h.plan.breite < 700 ? h.plan.breite - 70 : h.plan.mx + 20, 58]; // neben der Sprechblase
+    const sterne = Array.from({ length: 16 }, (_, i) => [((i * 157) % 100) / 100 * h.plan.breite, 12 + ((i * 47) % 130), 2 + (i % 3)]);
+    // Ein Z, das der Muffel schnarcht
+    const zett = (t, i) => {
+      const q = (t + i / 3) % 1;
+      const g = 0.7 + q * 0.7;
+      return `<path class="schnarch" opacity="${Math.sin(q * Math.PI)}" transform="translate(${h.plan.mx + 40 - q * 46} ${212 - q * 86}) scale(${g})" d="M0,0 H17 L0,19 H17"/>`;
+    };
+    const himmel = (dunkel, p, t) => {
+      const mx = x + (zx - x) * p;
+      const my = y + (zy - y) * p;
+      const r = (h.groesse / 2) * (1 - p) + 42 * p;
+      h.$('funken').innerHTML = `<rect class="nacht" x="-2000" y="-2000" width="6000" height="5000" opacity="${dunkel * 0.62}"/>
+        <g opacity="${dunkel}">${sterne.map(([sx, sy, sr]) => `<circle class="f-schnee" cx="${sx}" cy="${sy}" r="${sr}"/>`).join('')}</g>
+        <circle class="gluehen" cx="${mx}" cy="${my}" r="${r * 1.35}" opacity="${dunkel}"/>
+        <circle class="strich f-creme" cx="${mx}" cy="${my}" r="${r}"/>
+        <g opacity="${p}"><path class="f-schnauze" d="M${mx - 20},${my - 14} a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M${mx + 6},${my + 14} a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M${mx - 16},${my + 18} a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0"/></g>
+        ${t === null ? '' : [0, 1, 2].map((i) => zett(t, i)).join('')}`;
+    };
+    h.$('flug').innerHTML = '';
+    h.klang.nacht();
+    await h.gleite(1100, (p) => {
+      if (h.aktuell()) himmel(p, p, null);
+    });
+    if (!h.aktuell()) return;
+    h.muffel.dataset.laune = 'schlaeft';
+    h.sage('Pssst!');
+    await h.gleite(1900, (p) => {
+      if (h.aktuell()) himmel(1, 1, h.still ? 0.2 : p * 1.6);
+    });
+    if (h.still) await h.warte(900);
+    await h.gleite(400, (p) => {
+      if (h.aktuell()) h.$('funken').setAttribute('opacity', 1 - p);
+    });
+    h.$('funken').removeAttribute('opacity');
+    if (!h.aktuell()) return;
+    h.leere();
+    h.muffel.dataset.laune = 'verdutzt';
+  },
+
+  /** Schleife: Der Ball fährt Achterbahn und saust davon, dem Muffel wird schwindelig. */
+  async schleife(h) {
+    const [x, y] = h.setzeBall(0.5, h.groesse);
+    const mitte = 238; // unter der Sprechblase
+    const [links, rechts] = [h.plan.wx + 160 + h.groesse / 2, h.plan.mx + 10 - h.groesse / 2]; // zwischen den beiden
+    const mx = (links + rechts) / 2;
+    const weit = Math.max(50, (rechts - links) / 2);
+    // Bahn: hinunter, zweimal die liegende Acht, dann hinaus
+    const ort = (t) => {
+      if (t < 0.1) return [x + (mx - x) * (t / 0.1), y + (mitte - y) * (t / 0.1)];
+      if (t < 0.84) {
+        const w = ((t - 0.1) / 0.74) * Math.PI * 4;
+        return [mx + Math.sin(w) * weit, mitte - Math.sin(w * 2) * 52];
+      }
+      const q = (t - 0.84) / 0.16;
+      return [mx + q * 240, mitte - q * 460];
+    };
+    h.sage('Huiii!');
+    h.klang.huii();
+    h.muffel.dataset.laune = 'verdutzt';
+    await h.gleite(2600, (p) => {
+      if (!h.aktuell()) return;
+      const [bx, by] = ort(p);
+      const spur = Array.from({ length: 22 }, (_, i) => ort(Math.max(0, p - i * 0.009)));
+      h.$('funken').innerHTML = `<path class="flugspur" d="M${spur.map((a) => a.join(',')).join(' L')}"/>`;
+      h.$('flug').innerHTML = h.nutze('schneeball', bx - h.groesse / 2, by - h.groesse / 2, h.groesse);
+    });
+    if (!h.aktuell()) return;
+    h.leere();
+    await h.warte(300);
+  },
 };

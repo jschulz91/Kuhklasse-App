@@ -58,6 +58,8 @@ export const klang = {
   },
   blubb: () => [330, 440, 587].forEach((f, i) => ton(f, i * 0.09, 0.2, 0.05)),
   glitzer: () => [1319, 1568, 1760, 2093, 1760].forEach((f, i) => ton(f, i * 0.12, 0.5, 0.025)),
+  huii: () => [392, 523, 659, 523, 392, 523, 659, 880].forEach((f, i) => ton(f, i * 0.16, 0.24, 0.04, 'triangle')),
+  nacht: () => [659, 587, 494, 440, 392].forEach((f, i) => ton(f, i * 0.32, 0.9, 0.04)),
   plopp: () => ton(170, 0, 0.18, 0.08),
   waechst: () => [131, 147, 165, 196].forEach((f, i) => ton(f, i * 0.18, 0.3, 0.05, 'triangle')),
   strich: () => ton(988, 0, 0.18, 0.03),

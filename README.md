@@ -56,7 +56,8 @@ Rinde und Moos, wollte Winterschlaf halten und wirft jetzt Schneebälle nach dem
 sucht sich das Kind einen von drei Zaubern aus und malt das Zeichen mit dem Finger nach. Jedes Zeichen
 wirkt anders: Die Spirale pustet den Schneeball zurück, der Blitz macht Konfetti daraus, der Kreis fängt
 ihn in einer Seifenblase, der Stern macht Glühwürmchen, auf der Welle surft der Wichtel darunter
-durch, und beim Herz wird der Muffel verlegen. Beim dritten Abrutschen trifft der
+durch, und beim Herz wird der Muffel verlegen. Beim Dreieck wächst eine Tanne, beim Mond wird es Nacht
+und der Muffel schläft ein, und bei der Schleife fährt der Schneeball Achterbahn. Beim dritten Abrutschen trifft der
 Schneeball, und der Muffel schnappt sich ein Geschenk. Ab und zu kommt ein Riesenschneeball, der
 zwei Zauber braucht und zwei Sterne bringt. Wer zuerst 8 Punkte hat, gewinnt. Am Ende
 bringt der Muffel alle Geschenke zurück, und beide trinken Kakao.

@@ -145,6 +145,7 @@ body {
 }
 
 #muffel .verdutzt,
+#muffel .schlaeft,
 #muffel .verlegen,
 #muffel .grimmig,
 #muffel .frech,
@@ -153,6 +154,7 @@ body {
 }
 
 #muffel[data-laune="verdutzt"] .verdutzt,
+#muffel[data-laune="schlaeft"] .schlaeft,
 #muffel[data-laune="verlegen"] .verlegen,
 #muffel[data-laune="grimmig"] .grimmig,
 #muffel[data-laune="frech"] .frech,
@@ -214,6 +216,10 @@ body {
 .blase-rand { fill: color-mix(in srgb, var(--schnee) 30%, transparent); stroke: var(--fleck); stroke-width: 3; }
 .blase-glanz { fill: none; stroke: var(--schnee); stroke-width: 5; stroke-linecap: round; }
 .gluehen { fill: var(--senf); opacity: 0.35; }
+
+.nacht { fill: #1f2f4a; }
+.schnarch { fill: none; stroke: var(--schnee); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.flugspur { fill: none; stroke: var(--schnee); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 17; }
 
 /* Schleuder */
 .szene.wirft { touch-action: none; cursor: grab; }
