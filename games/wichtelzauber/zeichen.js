@@ -41,11 +41,12 @@ const kreisbogen = () => {
   });
   return `M${punkte.join(' L')}`;
 };
-const fuenfstern = () => {
-  // in einem Zug, unten links beginnend
-  const punkte = Array.from({ length: 6 }, (_, i) => {
-    const w = ((126 + i * 144) * Math.PI) / 180;
-    return `${(50 + Math.cos(w) * 56).toFixed(1)},${(60 + Math.sin(w) * 56).toFixed(1)}`;
+const sternumriss = () => {
+  // nur der Rand, von der oberen Spitze im Uhrzeigersinn einmal herum
+  const punkte = Array.from({ length: 11 }, (_, i) => {
+    const w = ((i * 36 - 90) * Math.PI) / 180;
+    const r = i % 2 ? 29 : 60;
+    return `${(50 + Math.cos(w) * r).toFixed(1)},${(61 + Math.sin(w) * r).toFixed(1)}`;
   });
   return `M${punkte.join(' L')}`;
 };
@@ -55,8 +56,8 @@ export const FORMEN = {
   welle: { name: 'Welle', kraft: 1, striche: ['M-8,62 C4,18 24,18 34,55 C44,92 58,92 67,55 C76,18 96,18 108,58'] },
   blitz: { name: 'Blitz', kraft: 1, striche: ['M66,4 L24,60 L74,52 L34,106'] },
   spirale: { name: 'Spirale', kraft: 2, striche: [kreisbogen()] },
-  stern: { name: 'Stern', kraft: 2, striche: [fuenfstern()] },
-  herz: { name: 'Herz', kraft: 2, striche: ['M50,32 C40,2 2,4 4,40 C6,68 34,86 50,104 C66,86 94,68 96,40 C98,4 60,2 50,32'] },
+  stern: { name: 'Stern', kraft: 2, striche: [sternumriss()] },
+  herz: { name: 'Herz', kraft: 2, striche: ['M50,32 C40,2 2,4 4,40 C6,68 34,86 50,104', 'M50,32 C60,2 98,4 96,40 C94,68 66,86 50,104'] },
 };
 
 export const ALLE_FORMEN = Object.keys(FORMEN);
