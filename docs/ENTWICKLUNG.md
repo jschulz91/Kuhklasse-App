@@ -234,7 +234,13 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
 
 ## Wichtelzauber (Weihnachten)
 
-- **Zeichen:** `games/wichtelzauber/zeichen.js` enthält für jeden Buchstaben und jede Zahl die Striche
+- **Zauberzeichen:** `FORMEN` in `games/wichtelzauber/zeichen.js`. `kraft` ist die Zahl der Schneebälle, die
+  es dafür gibt. Was ein Zeichen bewirkt, steht unter demselben Namen in `wirkungen.js`. Für ein neues
+  Zeichen beide Stellen ergänzen, es erscheint dann von selbst auf den Karten.
+- **Schleuder:** `schleuder.js`. Ab `WURF_AB` (3) gesammelten Schneebällen gibt es drei Würfe.
+- **Sachen zum Auspacken:** `sachen.js`, gezeichnet im Koordinatennetz des Wichtels. Ein Zauberstab bestimmt
+  auch die Farben der Funken. Gefundenes steht im `localStorage` unter `kuhklasse:wichtelzauber`.
+- **Buchstaben und Zahlen:** `games/wichtelzauber/zeichen.js` enthält für jeden Buchstaben und jede Zahl die Striche
   als SVG-Pfade in Schreibrichtung. Schreibt die Klasse ein Zeichen anders, nur dort Reihenfolge oder
   Richtung ändern. Für einen neuen Buchstaben dort einen Eintrag ergänzen und in `index.html` ein
   `<symbol id="ding-X">` für das Anlautbild zeichnen. Der Buchstabe erscheint dann auch im Elternbereich.
@@ -332,7 +338,8 @@ index.html                        Startseite: Fächer mit Spiel-Kacheln
 games/kuhmaschine/                index.html, game.js, game.css, schema.js
 games/silbenflug/                 index.html, game.js, game.css (Sets aus kuhmaschine)
 games/satzzug/                    index.html, game.js, game.css (Sets aus kuhmaschine)
-games/wichtelzauber/              index.html, game.js, game.css, zeichen.js, klang.js
+games/wichtelzauber/              index.html, game.js, game.css, zeichen.js, wirkungen.js,
+                                  schleuder.js, sachen.js, klang.js
 games/tripel/                     index.html, game.js, game.css, karten.js
 games/verliebte-zahlen/           index.html, game.js, game.css, paare.js
 games/mischmasch/                 index.html, game.js, game.css, farben.js

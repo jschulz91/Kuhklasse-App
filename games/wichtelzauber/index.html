@@ -83,6 +83,8 @@
       <g id="haufen-wichtel"></g>
       <g id="haufen-muffel"></g>
 
+      <g id="vorrat"></g>
+
       <g id="wichtel-platz">
         <ellipse class="f-himmel" cx="65" cy="164" rx="62" ry="10"/>
         <g id="wichtel">
@@ -91,20 +93,18 @@
             <path class="f-tanne" d="M36,98 C26,118 24,138 28,152 C50,158 80,158 100,151 C104,136 100,116 92,98Z"/>
           </g>
           <g id="wichtel-arm">
-            <path class="strich f-keine" d="M118,82 L124,46"/>
-            <use href="#stern" x="110" y="18" width="30" height="30"/>
+            <g id="wichtel-stab"></g>
             <path class="strich f-tanne" d="M88,104 C98,102 108,94 112,84 L122,92 C118,108 106,120 95,122Z"/>
             <path class="strich f-schnauze" d="M108,86 c-3,-9 13,-13 16,-3 c2,9 -11,13 -16,3z"/>
           </g>
           <g class="strich">
             <path class="f-schnauze" d="M36,72 C36,54 94,54 94,72 C96,96 86,108 65,108 C44,108 34,96 36,72Z"/>
             <path class="f-creme" d="M34,82 C46,92 54,84 65,88 C76,84 84,92 96,82 C100,108 88,134 66,142 C42,134 30,108 34,82Z"/>
-            <path class="f-wiese" d="M30,70 C36,38 48,14 80,4 C78,14 84,20 80,26 C92,38 98,54 100,69 C78,60 50,61 30,70Z"/>
-            <path class="f-creme" d="M26,67 C48,57 82,56 104,66 L103,78 C80,69 50,70 28,79Z"/>
-            <path class="f-creme" d="M72,4 c2,-7 14,-5 13,3 c-1,8 -14,6 -13,-3z"/>
             <path class="f-schnauze" d="M57,86 c1,-9 16,-9 17,0 c0,9 -17,10 -17,0z"/>
           </g>
           <path class="f-fleck" d="M47,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0M78,81a3.4,4 0 1 0 6,0a3.4,4 0 1 0 -6,0"/>
+          <g id="wichtel-schal"></g>
+          <g id="wichtel-muetze"></g>
           <path class="strich f-schnee schneemuetze" d="M20,64 C12,38 36,42 38,18 C52,30 62,-4 80,12 C98,10 108,38 108,60 C98,54 92,70 78,62 C68,74 58,60 46,70 C36,60 28,74 20,64Z"/>
           <!-- nach einem Riesenschneeball steckt er bis zum Bart im Schnee -->
           <path class="strich f-schnee schneehaufen" d="M-18,170 C-20,138 0,132 6,120 C18,104 34,112 44,104 C58,96 78,96 90,106 C104,104 120,114 126,126 C142,134 152,150 148,170 C100,178 30,178 -18,170Z"/>
@@ -112,7 +112,9 @@
       </g>
 
       <!-- Der Muffel: ein Waldwesen aus Rinde und Moos, das eigentlich Winterschlaf halten wollte -->
-      <g id="muffel-platz">
+      <clipPath id="boden-schnitt"><rect id="schnitt" x="-2000" y="-2000" width="6000" height="2300"/></clipPath>
+      <g id="haufen-hinten"></g>
+      <g id="versteck"><g id="muffel-platz">
         <ellipse class="f-himmel" cx="100" cy="182" rx="88" ry="12"/>
         <g id="muffel" data-laune="grimmig">
           <g class="strich">
@@ -133,11 +135,16 @@
           <path class="f-fleck" d="M78,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0M115,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0"/>
           <g class="strich grimmig"><path class="f-fleck" d="M66,88 L92,96 L91,90 L70,81Z M134,88 L108,96 L109,90 L130,81Z"/><path class="f-keine" d="M86,125 C93,119 107,119 114,125"/></g>
           <g class="strich frech"><path class="f-fleck" d="M66,86 L92,95 L91,89 L70,79Z M134,80 L109,86 L110,80 L130,74Z"/><path class="f-schnee" d="M82,117 C94,123 108,122 120,115 C118,130 88,132 82,117Z"/><path class="f-keine" d="M95,121 L95,128 M107,121 L107,128"/></g>
+          <g class="strich verdutzt"><path class="f-keine" d="M68,84 C74,77 84,77 90,83 M110,83 C116,77 126,77 132,84"/><path class="f-fleck" d="M93,122 C93,114 107,114 107,122 C107,130 93,130 93,122Z"/></g>
+          <g class="verlegen"><path class="wange" d="M64,114 a9,6 0 1 0 18,0 a9,6 0 1 0 -18,0 M118,114 a9,6 0 1 0 18,0 a9,6 0 1 0 -18,0"/><path class="strich f-keine" d="M70,87 C76,82 84,82 89,87 M111,87 C116,82 124,82 130,87 M89,122 C94,127 97,117 101,122 C105,127 108,117 112,122"/></g>
           <g class="strich froh"><path class="f-keine" d="M70,86 C76,81 84,81 89,85 M111,85 C116,81 124,81 130,86 M84,119 C92,128 108,128 116,119"/></g>
           <g class="strich" id="muffel-arm"><path class="f-rinde" d="M44,116 C28,112 14,100 8,84 L22,78 C28,92 38,98 52,102Z"/><path class="f-moos" d="M3,82 C-3,64 26,56 28,73 C30,88 8,96 3,82Z"/></g>
           <g class="strich"><path class="f-rinde" d="M152,104 C166,108 178,122 178,138 L164,142 C162,130 156,124 148,120Z"/><path class="f-moos" d="M160,142 C156,130 184,126 184,140 C184,154 164,156 160,142Z"/></g>
+          <path class="strich f-schnee schneemuetze" d="M30,66 C22,40 48,46 54,28 C70,40 78,8 100,22 C122,10 136,36 146,42 C168,44 170,62 160,72 C148,64 138,82 122,70 C108,84 94,66 78,78 C62,66 44,82 30,66Z"/>
         </g>
-      </g>
+      </g></g>
+      <g id="haufen-vorn"></g>
+      <g id="schleuder"></g>
 
       <g id="tassen"></g>
       <g id="flug"></g>
@@ -155,6 +162,32 @@
       <button type="button" class="los" id="los" aria-label="Los">
         <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="strich f-creme" d="M12,7 L33,20 L12,33Z"/></svg>
       </button>
+      <!-- Kleiderschrank: erscheint, sobald etwas ausgepackt wurde -->
+      <button type="button" class="schrank-knopf" id="schrank-auf" aria-label="Kleiderschrank: Wichtel anziehen" hidden></button>
+    </div>
+
+    <!-- Welcher Zauber? Drei Karten zur Wahl -->
+    <div class="zauber" id="auswahl" hidden>
+      <section class="karten" role="group" aria-label="Such dir einen Zauber aus"></section>
+    </div>
+
+    <!-- Geschenke auspacken -->
+    <div class="zauber" id="auspacken" hidden>
+      <section class="kiste" role="group" aria-label="Geschenke auspacken">
+        <h2 id="auspacken-text">Such dir ein Geschenk aus!</h2>
+        <div class="kiste__reihe" id="auspacken-reihe"></div>
+      </section>
+    </div>
+
+    <!-- Kleiderschrank -->
+    <div class="zauber" id="schrank" hidden>
+      <section class="kiste kiste--schrank" role="group" aria-label="Kleiderschrank">
+        <button type="button" class="eltern__zu kiste__zu" id="schrank-zu" aria-label="Kleiderschrank schließen">
+          <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="f-keine" d="M10,10 L30,30 M30,10 L10,30"/></svg>
+        </button>
+        <svg class="kiste__wichtel" viewBox="-4 -20 156 198" aria-hidden="true" focusable="false"><use href="#wichtel"/></svg>
+        <div class="kiste__faecher" id="schrank-faecher"></div>
+      </section>
     </div>
 
     <!-- Das Zauberfenster -->
@@ -188,29 +221,34 @@
     <section class="eltern__abschnitt">
       <h3>So geht der Wichtelzauber</h3>
       <p class="hinweis">Der Muffel wollte Winterschlaf halten, aber der Weihnachtstrubel hat ihn geweckt. Jetzt wirft er
-        Schneebälle nach dem Wichtel. Zur Abwehr öffnet sich das Zauberfenster: Das Kind spurt den Buchstaben
-        oder die Zahl nach, vom weißen Punkt aus in Pfeilrichtung, und spricht dabei den Laut.</p>
-      <p class="hinweis"><strong>Zauber gelungen:</strong> Der Schneeball verwandelt sich, zum Beispiel M wie Melone.
-        Zahlen zaubern so viele Sterne, wie die Zahl sagt. Der Wichtel bekommt einen Stern.</p>
+        Schneebälle nach dem Wichtel. Zur Abwehr sucht sich das Kind einen von drei Zaubern aus und malt das Zeichen
+        nach, vom weißen Punkt aus in Pfeilrichtung.</p>
+      <p class="hinweis"><strong>Zauber gelungen:</strong> Jedes Zeichen macht etwas anderes mit dem Schneeball, und der Wichtel
+        bekommt einen Stern. Die kleinen Schneebälle auf der Karte zeigen, wie viele der Wichtel dafür sammelt. Schwere Zeichen bringen zwei.</p>
+      <p class="hinweis"><strong>Selbst werfen:</strong> Mit drei gesammelten Schneebällen ist der Wichtel dran. Das Kind zieht die
+        Schleuder zurück und lässt los. Trifft es mindestens einmal, gibt es einen Stern. Für jeden Treffer rückt der Muffel ein geschnapptes Geschenk heraus.</p>
       <p class="hinweis"><strong>Abgerutscht:</strong> Der Strich beginnt neu, und der Schneeball kommt näher. Beim dritten Mal
         trifft er, und der Muffel schnappt sich ein Geschenk. Absetzen ist kein Fehler, es geht an derselben Stelle weiter.</p>
       <p class="hinweis"><strong>Riesenschneeball:</strong> Ab und zu rollt der Muffel einen besonders großen Schneeball.
         Dafür braucht es zwei Zauber hintereinander. Nach dem ersten schrumpft er, nach dem zweiten gibt es zwei Sterne.</p>
-      <p class="hinweis">Wer zuerst 8 Punkte hat, gewinnt. Die Geschenke bringt der Muffel am Ende immer zurück.</p>
+      <p class="hinweis">Wer zuerst 8 Punkte hat, gewinnt. Die Geschenke bringt der Muffel am Ende immer zurück.
+        Danach darf das Kind auspacken: Mützen, Schals und Zauberstäbe für den Wichtel. Sie bleiben im Kleiderschrank auf diesem Gerät.</p>
+      <p class="hinweis">Bei <strong>Buchstaben und Zahlen</strong> kommt ein Zeichen nach dem anderen. Ein M wird zur Melone, eine 3 zu drei Sternen.</p>
     </section>
 
     <section class="eltern__abschnitt">
       <h3>Was wird gezaubert?</h3>
       <div class="wahl">
-        <label><input type="radio" name="art" value="beides"><span>Beides</span></label>
+        <label><input type="radio" name="art" value="zauber"><span>Zauberzeichen</span></label>
         <label><input type="radio" name="art" value="buchstaben"><span>Buchstaben</span></label>
         <label><input type="radio" name="art" value="zahlen"><span>Zahlen</span></label>
+        <label><input type="radio" name="art" value="beides"><span>Buchstaben und Zahlen</span></label>
       </div>
-      <fieldset>
+      <fieldset id="feld-buchstaben">
         <legend>Buchstaben</legend>
         <div class="chips" id="buchstaben"></div>
       </fieldset>
-      <fieldset>
+      <fieldset id="feld-zahlen">
         <legend>Zahlen</legend>
         <div class="chips" id="zahlen"></div>
       </fieldset>
@@ -237,7 +275,7 @@
     </section>
 
     <section class="eltern__abschnitt">
-      <h3>Hilfe beim Schreiben</h3>
+      <h3>Hilfe beim Malen</h3>
       <fieldset>
         <legend>Breite des Wegs</legend>
         <div class="wahl">

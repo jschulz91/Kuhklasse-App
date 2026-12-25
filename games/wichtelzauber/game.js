@@ -1,14 +1,20 @@
 // Wichtelzauber: Der Muffel wirft Schneebälle, der Wichtel zaubert sie weg.
-// Ein Zauber ist ein Buchstabe oder eine Zahl, die das Kind im Zauberfenster nachspurt.
+// Das Kind sucht sich ein Zauberzeichen aus und malt es im Zauberfenster nach.
+// Wahlweise kommen stattdessen Buchstaben und Zahlen (Elternbereich).
 // Gelungen: Punkt für den Wichtel. Dreimal abgerutscht oder Zeit um: Der Ball trifft,
 // der Muffel schnappt sich ein Geschenk. Wer zuerst 8 hat, gewinnt.
-// Am Ende bringt der Muffel alle Geschenke zurück, egal wer gewonnen hat.
+// Mit drei gesammelten Schneebällen darf das Kind selbst werfen (schleuder.js).
+// Am Ende bringt der Muffel alle Geschenke zurück, egal wer gewonnen hat,
+// und das Kind packt Sachen für den Wichtel aus (sachen.js).
 
 import { einstellungen } from '../../shared/settings.js';
 import { erzeugeKuh } from '../../shared/cow.js';
-import { baueAuswahlChips, richteElternbereichEin, richteVollbildEin } from '../../shared/ui.js';
+import { baueAuswahlChips, el, richteElternbereichEin, richteVollbildEin } from '../../shared/ui.js';
 import { zeigeHinweisBeimErstenBesuch } from '../../shared/hinweis.js';
-import { ALLE_BUCHSTABEN, ALLE_ZAHLEN, holeZeichen } from './zeichen.js';
+import { ALLE_BUCHSTABEN, ALLE_FORMEN, ALLE_ZAHLEN, FORMEN, holeZeichen } from './zeichen.js';
+import { WIRKUNG } from './wirkungen.js';
+import { wurfrunde } from './schleuder.js';
+import { ARTEN, SACHEN, STANDARD, holeSache, vorschau } from './sachen.js';
 import { klang, setzeKlang, weckeKlang } from './klang.js';
 
 const ZIEL = 8; // Punkte zum Gewinnen, zugleich Zahl der Geschenke
@@ -28,10 +34,15 @@ const RIESE_KLEIN = 74; // … und schrumpft nach dem ersten
 const RIESEN_PAUSE = [2, 4]; // so viele normale Würfe liegen dazwischen (mindestens, höchstens)
 const RIESEN_STERNE = 2;
 const FUNKEN_MAX = 160;
+const KARTEN = 3; // so viele Zauber stehen zur Wahl
+const WURF_AB = 3; // mit so vielen gesammelten Schneebällen darf das Kind werfen
+const PAKETE = { gewonnen: 2, verloren: 1 }; // so viele Geschenke darf es am Ende auspacken
+const EINSTELLUNGS_STAND = 2; // ab 2 sind Zauberzeichen der Standard
 const PAPIER = ['--himmel', '--schnauze', '--wiese', '--wiese-hell'];
 
 const einst = einstellungen('wichtelzauber', {
-  art: 'beides',
+  stand: 0,
+  art: 'zauber',
   buchstaben: ALLE_BUCHSTABEN,
   zahlen: ALLE_ZAHLEN,
   tempo: 'ohne',
@@ -39,6 +50,10 @@ const einst = einstellungen('wichtelzauber', {
   hilfe: 'weg',
   ton: 'an',
   riesen: 'an',
+  gefunden: [], // ausgepackte Sachen
+  muetze: '',
+  schal: '',
+  stab: '',
 });
 
 const $ = (id) => document.getElementById(id);
@@ -54,6 +69,7 @@ const spiel = {
   zurueck: 0, // Geschenke, die der Muffel am Ende schon zurückgebracht hat
   treffer: 0, // Treffer hintereinander
   bisRiese: 0, // normale Würfe bis zum nächsten Riesenschneeball
+  vorrat: 0, // gesammelte Schneebälle für die Schleuder
   beutel: [],
   letztes: '',
 };
@@ -120,6 +136,7 @@ function richteSzeneEin() {
   $('kuhplatz').setAttribute('transform', `translate(${mitte + 60} 200) scale(0.3)`);
   $('kuhplatz').setAttribute('visibility', breite < 700 ? 'hidden' : 'visible'); // sonst steckt sie hinter dem Muffel
   zeigeHaufen();
+  zeigeVorrat();
 }
 
 const platzImHaufen = (i) => {
@@ -164,8 +181,19 @@ function setzeBall(p, groesse = BALL) {
   const von = [plan.mx + 14, 190 - (groesse - BALL) * 0.55];
   const nach = [plan.wx + 66, 186];
   const x = von[0] + (nach[0] - von[0]) * p;
-  const y = von[1] + (nach[1] - von[1]) * p - Math.sin(p * Math.PI) * (groesse > BALL ? 0 : 95); // der Riese fliegt flach, unter der Sprechblase
+  const y = von[1] + (nach[1] - von[1]) * p - Math.sin(p * Math.PI) * (groesse > BALL ? 0 : 40); // flach genug, um unter der Sprechblase zu bleiben
   $('flug').innerHTML = nutze('schneeball', x - groesse / 2, y - groesse / 2, groesse);
+  return [x, y];
+}
+
+/** Gesammelte Schneebälle neben dem Wichtel, mit dreien darf das Kind werfen. */
+function zeigeVorrat(sichtbar = spiel.laeuft) {
+  $('vorrat').innerHTML = !sichtbar
+    ? ''
+    : Array.from(
+        { length: WURF_AB },
+        (_, i) => `<g opacity="${i < spiel.vorrat ? 1 : 0.28}">${nutze('schneeball', plan.wx + 128 + i * 30, 300, 28)}</g>`,
+      ).join('');
 }
 
 function sage(text) {
@@ -229,6 +257,49 @@ function zieheZeichen() {
   return wahl;
 }
 
+const formBild = (form) =>
+  `<svg class="form" viewBox="-14 -6 128 124" aria-hidden="true" focusable="false">${FORMEN[form].striche.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+
+/** Karten zur Wahl: immer mindestens ein leichtes und ein schweres Zeichen, nach zwei Treffern nur leichte. */
+function zieheKarten(ausser) {
+  const frei = mische(ALLE_FORMEN.filter((f) => f !== ausser));
+  const leicht = frei.filter((f) => FORMEN[f].kraft === 1);
+  const schwer = frei.filter((f) => FORMEN[f].kraft > 1);
+  if (spiel.treffer >= LEICHT_AB) {
+    spiel.treffer = 0;
+    return leicht.slice(0, KARTEN);
+  }
+  const fest = [leicht[0], schwer[0]];
+  return mische([...fest, ...frei.filter((f) => !fest.includes(f)).slice(0, KARTEN - 2)]);
+}
+
+/** Das Kind tippt einen Zauber an. */
+function waehleZauber(ausser) {
+  return new Promise((fertig) => {
+    const karten = document.querySelector('.karten');
+    karten.replaceChildren(
+      ...zieheKarten(ausser).map((form) => {
+        const { name, kraft } = FORMEN[form];
+        const karte = el('button', { type: 'button', class: 'karte', 'aria-label': `${name}, ${kraft} ${kraft === 1 ? 'Schneeball' : 'Schneebälle'}` });
+        const baelle = `<svg viewBox="0 0 40 40">${nutze('schneeball', 0, 0, 40)}</svg>`.repeat(kraft);
+        karte.innerHTML = `${formBild(form)}<span class="karte__kraft" aria-hidden="true">${baelle}</span>`;
+        karte.dataset.form = form;
+        karte.addEventListener('click', () => {
+          if ($('auswahl').hidden) return;
+          $('auswahl').hidden = true;
+          klang.strich();
+          fertig(form);
+        });
+        return karte;
+      }),
+    );
+    $('auswahl').hidden = false;
+    $('vorlesen').textContent = 'Such dir einen Zauber aus.';
+  });
+}
+
+const naechstesZeichen = (ausser) => (einst.get('art') === 'zauber' ? waehleZauber(ausser) : zieheZeichen());
+
 // ---------- Zauberfenster: Nachspuren ----------
 
 function svgTeil(name, attribute) {
@@ -259,11 +330,12 @@ function oeffneZauber(zeichen, folge = [], stelle = 0) {
       fertig,
     };
     brett.classList.remove('geschafft');
-    $('zauber-titel').textContent = `Zauber: ${zeichen}`;
-    $('vorlesen').textContent = `Zaubere: ${zeichen}`;
+    const name = FORMEN[zeichen]?.name ?? zeichen;
+    $('zauber-titel').textContent = `Zauber: ${name}`;
+    $('vorlesen').textContent = `Zaubere: ${name}`;
     $('folge').hidden = folge.length === 0;
     $('folge').innerHTML = folge
-      .map((f, i) => `<span class="${i < stelle ? 'geschafft' : i > stelle ? 'spaeter' : ''}">${f}</span>`)
+      .map((f, i) => `<span class="${i < stelle ? 'geschafft' : i > stelle ? 'spaeter' : ''}">${FORMEN[f] ? formBild(f) : f}</span>`)
       .join('');
     const kugel = folge.length === 0 ? 34 : stelle === 0 ? 44 : 38;
     for (const [k, v] of Object.entries({ x: -kugel / 2, y: 24 - kugel / 2, width: kugel, height: kugel })) {
@@ -291,7 +363,9 @@ function maleBrett() {
     svgTeil('path', { d, class: i === z.nr ? 'weg weg--jetzt' : 'weg', 'stroke-width': weg });
   });
   z.striche.slice(0, z.nr).forEach((d) => svgTeil('path', { d, class: 'fertig' }));
-  if (nurPunkte) svgTeil('text', { x: -22, y: 18, class: 'vorbild' }).textContent = z.zeichen;
+  if (nurPunkte) {
+    for (const d of z.striche) svgTeil('path', { d, class: 'vorbild', transform: 'translate(-34 -8) scale(0.26)' });
+  }
   if (z.nr >= z.striche.length) return;
 
   const d = z.striche[z.nr];
@@ -451,7 +525,7 @@ function richteFingerEin() {
 const funken = []; // { x, y, vx, vy, alter, dauer, groesse, farbe } in Bildpunkten
 const regen = $('funkenregen');
 const stift = regen.getContext('2d');
-const FUNKENFARBEN = ['#ffffff', '#d3e8ef', '#d9a441', '#d9a441']; // Schnee, Himmel und Senfgelb der Advents-Seiten
+let funkenfarben = STANDARD.stab.funken; // kommen vom Zauberstab
 
 /** Lässt an einem Ort der Tafel `anzahl` Funken sprühen. */
 function funkeAm([x, y], anzahl) {
@@ -470,7 +544,7 @@ function funkeAm([x, y], anzahl) {
       alter: 0,
       dauer: 0.5 + Math.random() * 0.5,
       groesse: (0.012 + Math.random() * 0.02) * Math.min(rand.width, rand.height) + 3,
-      farbe: FUNKENFARBEN[Math.floor(Math.random() * FUNKENFARBEN.length)],
+      farbe: funkenfarben[Math.floor(Math.random() * funkenfarben.length)],
     });
   }
 }
@@ -548,7 +622,11 @@ async function starteSpiel() {
   const runde = ++spiel.runde;
   const aktuell = () => runde === spiel.runde;
   if (zauber) schliesseZauber();
-  Object.assign(spiel, { laeuft: true, wichtel: 0, muffel: 0, zurueck: 0, treffer: 0, beutel: [], bisRiese: naechsteRiesenPause() });
+  for (const id of ['auswahl', 'auspacken', 'schrank']) $(id).hidden = true;
+  stelleWichtel(0, 0, 0);
+  stelleMuffel();
+  delete muffel.dataset.nass;
+  Object.assign(spiel, { laeuft: true, wichtel: 0, muffel: 0, zurueck: 0, treffer: 0, vorrat: 0, beutel: [], bisRiese: naechsteRiesenPause() });
   $('start-tafel').hidden = true;
   $('tassen').innerHTML = '';
   $('flug').innerHTML = '';
@@ -559,6 +637,7 @@ async function starteSpiel() {
   delete wichtel.dataset.zauber;
   zeigeStand();
   zeigeHaufen();
+  zeigeVorrat();
 
   while (spiel.wichtel < ZIEL && spiel.muffel < ZIEL) {
     // Der Muffel holt aus und wirft
@@ -571,6 +650,7 @@ async function starteSpiel() {
     await warte(riese ? 300 : 650);
     if (!aktuell()) return;
     delete wichtel.dataset.nass;
+    delete muffel.dataset.nass;
     if (riese) {
       klang.waechst();
       await gleite(800, (p) => aktuell() && setzeBall(0, BALL + (RIESE - BALL) * p));
@@ -586,29 +666,35 @@ async function starteSpiel() {
     if (!aktuell()) return;
     muffel.dataset.arm = '';
 
-    let zeichen = zieheZeichen();
+    let zeichen = await naechstesZeichen();
+    if (!aktuell()) return;
     let gelungen;
+    let groesse2 = groesse;
     if (riese) {
-      const folge = [zeichen, zieheZeichen()];
-      gelungen = await oeffneZauber(folge[0], folge, 0);
+      // Zauberzeichen sucht das Kind einzeln aus, Buchstaben und Zahlen stehen beide schon fest
+      const waehlbar = einst.get('art') === 'zauber';
+      const folge = [zeichen, waehlbar ? '' : zieheZeichen()];
+      gelungen = await oeffneZauber(zeichen, folge, 0);
       if (!aktuell()) return;
       if (gelungen) {
+        sammle(zeichen);
         await riesenballSchrumpft(aktuell);
+        if (!aktuell()) return;
+        groesse2 = RIESE_KLEIN;
+        if (waehlbar) folge[1] = await waehleZauber(zeichen);
         if (!aktuell()) return;
         zeichen = folge[1];
         gelungen = await oeffneZauber(zeichen, folge, 1);
-        if (!aktuell()) return;
-        if (!gelungen) await schneeballTrifft(aktuell, RIESE_KLEIN);
-      } else {
-        await schneeballTrifft(aktuell, RIESE);
       }
     } else {
       gelungen = await oeffneZauber(zeichen);
-      if (!aktuell()) return;
-      if (!gelungen) await schneeballTrifft(aktuell);
     }
     if (!aktuell()) return;
-    if (gelungen) await zauberGelingt(zeichen, riese ? RIESEN_STERNE : 1);
+    if (gelungen) await zauberGelingt(zeichen, riese ? RIESEN_STERNE : 1, groesse2, aktuell);
+    else await schneeballTrifft(aktuell, groesse2);
+    if (!aktuell()) return;
+
+    if (spiel.vorrat >= WURF_AB && spiel.wichtel < ZIEL) await kindWirft(aktuell);
     if (!aktuell()) return;
   }
   await beendeSpiel(aktuell);
@@ -626,28 +712,92 @@ async function riesenballSchrumpft(aktuell) {
   sage('');
 }
 
-async function zauberGelingt(zeichen, sterne) {
+function sammle(zeichen) {
+  spiel.vorrat = Math.min(WURF_AB, spiel.vorrat + (holeZeichen(zeichen).kraft ?? 1));
+  zeigeVorrat();
+}
+
+function stelleWichtel(dx, dy, drehung) {
+  $('wichtel-platz').setAttribute('transform', `translate(${plan.wx + dx} ${150 + dy}) rotate(${drehung} 65 160)`);
+}
+const stelleMuffel = () => $('muffel-platz').setAttribute('transform', `translate(${plan.mx} 132)`);
+
+function muffelGetroffen() {
+  klang.platsch();
+  muffel.dataset.nass = 'ja';
+  muffel.dataset.laune = 'verdutzt';
+  bewege(muffel, 'schuettelt');
+}
+
+async function zauberGelingt(zeichen, sterne, groesse, aktuell) {
   spiel.treffer = 0;
   spiel.wichtel = Math.min(ZIEL, spiel.wichtel + sterne);
   wichtel.dataset.zauber = 'ja';
   zeigeStand();
-  const mitte = (plan.wx + plan.mx) / 2 + 60;
-  const { wort } = holeZeichen(zeichen);
-  $('flug').innerHTML = '';
-  if (wort) {
-    $('flug').innerHTML = nutze(`ding-${zeichen}`, mitte - 48, 152, 96);
-    sage(`${zeichen} wie ${wort}!`);
+  sammle(zeichen);
+  const leere = () => ($('flug').innerHTML = $('funken').innerHTML = '');
+
+  if (WIRKUNG[zeichen]) {
+    await WIRKUNG[zeichen]({
+      $, plan, groesse, aktuell, gleite, warte, sage, setzeBall, nutze, klang, muffel, leere, stelleWichtel, muffelGetroffen,
+      still: bewegungAus(),
+      stabspitze: () => [plan.wx + 140, 190],
+    });
+    if (!aktuell()) return;
+    if (bewegungAus()) await warte(700);
   } else {
-    const n = Number(zeichen);
-    const spalten = Math.min(5, n);
-    $('flug').innerHTML = Array.from({ length: n }, (_, i) =>
-      nutze('stern', mitte - spalten * 20 + (i % 5) * 40, 158 + Math.floor(i / 5) * 42, 38),
-    ).join('');
-    sage(n === 0 ? 'Null! Weg ist er!' : n === 1 ? '1 Stern!' : `${n} Sterne!`);
+    const mitte = (plan.wx + plan.mx) / 2 + 60;
+    const { wort } = holeZeichen(zeichen);
+    if (wort) {
+      $('flug').innerHTML = nutze(`ding-${zeichen}`, mitte - 48, 152, 96);
+      sage(`${zeichen} wie ${wort}!`);
+    } else {
+      const n = Number(zeichen);
+      const spalten = Math.min(5, n);
+      $('flug').innerHTML = Array.from({ length: n }, (_, i) =>
+        nutze('stern', mitte - spalten * 20 + (i % 5) * 40, 158 + Math.floor(i / 5) * 42, 38),
+      ).join('');
+      sage(n === 0 ? 'Null! Weg ist er!' : n === 1 ? '1 Stern!' : `${n} Sterne!`);
+    }
+    await warte(1900);
   }
-  await warte(1900);
+  if (!aktuell()) return;
   delete wichtel.dataset.zauber;
-  $('flug').innerHTML = '';
+  leere();
+  sage('');
+}
+
+/** Wurfrunde mit der Schleuder: ein Stern ab einem Treffer, pro Treffer ein Geschenk zurück. */
+async function kindWirft(aktuell) {
+  spiel.vorrat = 0;
+  zeigeVorrat(false);
+  delete muffel.dataset.nass;
+  const treffer = await wurfrunde({
+    $, aktuell, sage, nutze, klang, muffel, muffelGetroffen,
+    plan: () => plan,
+    szene: $('szene'),
+    still: bewegungAus(),
+    pausiert: () => !$('eltern').hidden,
+  });
+  if (!aktuell()) return;
+  stelleMuffel();
+  delete muffel.dataset.nass;
+  muffel.dataset.laune = treffer ? 'verdutzt' : 'frech';
+  if (treffer) {
+    spiel.wichtel = Math.min(ZIEL, spiel.wichtel + 1);
+    zeigeStand();
+    klang.zauber();
+  }
+  for (let i = 0; i < treffer && spiel.muffel > 0; i++) {
+    const nr = ZIEL - spiel.muffel;
+    const platz = spiel.muffel - 1;
+    spiel.muffel--;
+    await geschenkWandert(nr, ortBeimMuffel(platz), ortBeimWichtel(nr), 550);
+    if (!aktuell()) return;
+    zeigeStand();
+  }
+  zeigeVorrat();
+  await warte(500);
 }
 
 async function schneeballTrifft(aktuell, groesse = BALL) {
@@ -694,10 +844,105 @@ async function beendeSpiel(aktuell) {
   }
   $('tassen').innerHTML = nutze('tasse', plan.wx + 104, 262, 44) + nutze('tasse', plan.mx - 26, 262, 44);
   spiel.laeuft = false;
+  zeigeVorrat();
+  await warte(900);
+  if (!aktuell()) return;
+  await packeAus(wichtelGewinnt ? PAKETE.gewonnen : PAKETE.verloren, aktuell);
+  if (!aktuell()) return;
+  zeigeSchrankKnopf();
   $('ende-text').textContent = wichtelGewinnt ? 'Der Wichtel gewinnt!' : 'Der Muffel gewinnt!';
   $('vorlesen').textContent = `${$('ende-text').textContent} Alle Geschenke sind wieder da.`;
   $('los').setAttribute('aria-label', 'Noch einmal spielen');
   $('start-tafel').hidden = false;
+}
+
+// ---------- Geschenke auspacken und Kleiderschrank ----------
+
+const fehlende = () => SACHEN.filter((s) => !einst.get('gefunden').includes(s.id));
+
+function zieheAn() {
+  for (const art of Object.keys(ARTEN)) $(`wichtel-${art}`).innerHTML = holeSache(art, einst.get(art)).svg;
+  funkenfarben = holeSache('stab', einst.get('stab')).funken;
+}
+
+/** Drei Pakete zur Wahl, `anzahl` davon darf das Kind öffnen. Ist schon alles gefunden, entfällt es. */
+async function packeAus(anzahl, aktuell) {
+  const inhalt = mische(fehlende()).slice(0, anzahl);
+  if (!inhalt.length) return;
+  const reihe = $('auspacken-reihe');
+  const pakete = [0, 1, 2].map((i) => {
+    const paket = el('button', { type: 'button', class: 'paket', 'aria-label': `Geschenk ${i + 1}` });
+    paket.innerHTML = `<svg viewBox="0 0 40 40">${nutze('geschenk', 0, 0, 40, 40, `--papier: var(${['--himmel', '--rot', '--wiese'][i]})`)}</svg>`;
+    return paket;
+  });
+  reihe.replaceChildren(...pakete);
+  $('auspacken').hidden = false;
+
+  for (const [n, sache] of inhalt.entries()) {
+    $('auspacken-text').textContent = n === 0 ? 'Such dir ein Geschenk aus!' : 'Und noch eins!';
+    const paket = await new Promise((fertig) => {
+      for (const p of pakete) p.onclick = () => !p.classList.contains('offen') && fertig(p);
+    });
+    if (!aktuell()) return;
+    for (const p of pakete) p.onclick = null;
+    paket.innerHTML = vorschau(sache.art, sache);
+    paket.classList.add('offen');
+    paket.setAttribute('aria-label', sache.name);
+    $('auspacken-text').textContent = `${sache.name}!`;
+    $('vorlesen').textContent = `Ausgepackt: ${sache.name}`;
+    klang.zauber();
+    einst.set('gefunden', [...einst.get('gefunden'), sache.id]);
+    einst.set(sache.art, sache.id); // gleich anziehen
+    zieheAn();
+    await warte(1700);
+    if (!aktuell()) return;
+  }
+  $('auspacken').hidden = true;
+}
+
+function zeigeSchrankKnopf() {
+  $('schrank-auf').hidden = einst.get('gefunden').length === 0;
+  $('schrank-auf').innerHTML = vorschau('muetze', holeSache('muetze', einst.get('muetze')));
+}
+
+function maleSchrank() {
+  $('schrank-faecher').replaceChildren(
+    ...Object.entries(ARTEN).map(([art, { titel }]) => {
+      const knoepfe = [{ id: '', ...STANDARD[art] }, ...SACHEN.filter((s) => s.art === art)].map((sache) => {
+        if (sache.id && !einst.get('gefunden').includes(sache.id)) {
+          return el('span', { class: 'sache sache--zu', role: 'img', 'aria-label': 'Noch nicht gefunden', text: '?' });
+        }
+        const knopf = el('button', {
+          type: 'button',
+          class: 'sache',
+          'aria-label': sache.name,
+          'aria-pressed': String(einst.get(art) === sache.id),
+          onclick: () => {
+            einst.set(art, sache.id);
+            zieheAn();
+            for (const k of knopf.parentElement.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === knopf));
+            zeigeSchrankKnopf();
+          },
+        });
+        // „Kein Schal“ ist ein leeres Feld mit Strich
+        knopf.innerHTML = sache.svg
+          ? vorschau(art, sache)
+          : '<svg class="strich" viewBox="0 0 40 40" aria-hidden="true"><path class="f-keine" d="M8,32 L32,8"/></svg>';
+        return knopf;
+      });
+      return el('div', { class: 'fach-reihe', role: 'group', 'aria-label': titel }, knoepfe);
+    }),
+  );
+}
+
+function richteSchrankEin() {
+  zieheAn();
+  zeigeSchrankKnopf();
+  $('schrank-auf').addEventListener('click', () => {
+    maleSchrank();
+    $('schrank').hidden = false;
+  });
+  $('schrank-zu').addEventListener('click', () => ($('schrank').hidden = true));
 }
 
 // ---------- Elternbereich ----------
@@ -715,8 +960,21 @@ function verbindeAuswahl(name, erlaubt, beiAenderung) {
 }
 
 function richteElternEin() {
+  // Früher waren Buchstaben und Zahlen voreingestellt, jetzt die Zauberzeichen: einmal umstellen.
+  if (einst.get('stand') < EINSTELLUNGS_STAND) {
+    einst.set('art', 'zauber');
+    einst.set('stand', EINSTELLUNGS_STAND);
+  }
   const neuerVorrat = () => (spiel.beutel = []);
-  verbindeAuswahl('art', ['beides', 'buchstaben', 'zahlen'], neuerVorrat);
+  const zeigeFelder = () => {
+    $('feld-buchstaben').hidden = !['buchstaben', 'beides'].includes(einst.get('art'));
+    $('feld-zahlen').hidden = !['zahlen', 'beides'].includes(einst.get('art'));
+  };
+  verbindeAuswahl('art', ['zauber', 'buchstaben', 'zahlen', 'beides'], () => {
+    neuerVorrat();
+    zeigeFelder();
+  });
+  zeigeFelder();
   verbindeAuswahl('tempo', ['ohne', '20', '10'], () => zauber && (zauber.zeit = 0));
   const neuMalen = () => zauber && !zauber.vorbei && maleBrett();
   verbindeAuswahl('breite', ['breit', 'mittel', 'schmal'], neuMalen);
@@ -749,6 +1007,7 @@ function start() {
   richteElternbereichEin({ oeffner: $('eltern-auf'), leiste: $('eltern'), schliesser: $('eltern-zu') });
   richteElternEin();
   richteFingerEin();
+  richteSchrankEin();
 
   $('kuhplatz').innerHTML = erzeugeKuh().replace('<svg ', '<svg width="270" height="220" ');
   $('flocken').innerHTML = Array.from(

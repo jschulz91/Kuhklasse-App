@@ -51,14 +51,22 @@ die Kühe kommen.
 
 ### Wichtelzauber (Weihnachten)
 
-Ein Winterspiel zum Schreiben von Buchstaben und Zahlen: Der Muffel, ein grummeliges Waldwesen aus
+Ein Winterspiel zum Zaubern, Malen und Werfen: Der Muffel, ein grummeliges Waldwesen aus
 Rinde und Moos, wollte Winterschlaf halten und wirft jetzt Schneebälle nach dem Wichtel. Zur Abwehr
-öffnet sich das Zauberfenster. Dort spurt das Kind ein Zeichen mit dem Finger nach, Strich für Strich
-in Schreibrichtung. Gelingt der Zauber, verwandelt sich der Schneeball in etwas mit diesem Anlaut
-(„M wie Melone“) oder in so viele Sterne, wie die Zahl sagt. Beim dritten Abrutschen trifft der
+sucht sich das Kind einen von drei Zaubern aus und malt das Zeichen mit dem Finger nach. Jedes Zeichen
+wirkt anders: Die Spirale pustet den Schneeball zurück, der Blitz macht Konfetti daraus, der Kreis fängt
+ihn in einer Seifenblase, der Stern macht Glühwürmchen, auf der Welle surft der Wichtel darunter
+durch, und beim Herz wird der Muffel verlegen. Beim dritten Abrutschen trifft der
 Schneeball, und der Muffel schnappt sich ein Geschenk. Ab und zu kommt ein Riesenschneeball, der
 zwei Zauber braucht und zwei Sterne bringt. Wer zuerst 8 Punkte hat, gewinnt. Am Ende
 bringt der Muffel alle Geschenke zurück, und beide trinken Kakao.
+
+Für gelungene Zauber sammelt der Wichtel Schneebälle, für schwere Zeichen zwei. Mit dreien darf das Kind
+selbst mit der Schleuder werfen, während der Muffel sich hinter Schneehaufen versteckt. Nach dem Spiel packt
+es Geschenke aus: Mützen, Schals und Zauberstäbe, mit denen es den Wichtel im Kleiderschrank anzieht.
+
+Wer lieber üben möchte, stellt im Elternbereich auf Buchstaben oder Zahlen um. Dann verwandelt sich der
+Schneeball in etwas mit diesem Anlaut („M wie Melone“) oder in so viele Sterne, wie die Zahl sagt.
 
 Im Elternbereich lassen sich Zeichen, Tempo, Riesenschneebälle, Breite des Wegs, Schreibhilfe
 und Ton einstellen.
@@ -125,6 +133,7 @@ Außerdem gibt es eine Vollbild-Ansicht und die Wahl zwischen Druckschrift und G
 - **Kein Tracking, keine Werbung, keine Cookies, keine Analyse-Dienste.**
 - **Keine Anfragen an fremde Server.** Schriften und Bilder liegen alle in der App selbst.
 - **Einstellungen bleiben auf dem Gerät.** Gewählte Übungen, Schrift, der Stand der Zähluhr,
+  die ausgepackten Sachen im Wichtelzauber,
   die Bestätigung des Begrüßungshinweises und bei Tripel, Verliebte Zahlen und Mischmasch die letzten 500 Antworten
   werden im Browser gespeichert (`localStorage`). Diese
   Daten verlassen das Gerät nicht und lassen sich jederzeit über die Browser-Einstellungen

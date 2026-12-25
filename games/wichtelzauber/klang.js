@@ -51,6 +51,14 @@ function rauschen(dauer, grenze, laut) {
 
 export const klang = {
   wurf: () => rauschen(0.3, 900, 0.1),
+  wind: () => rauschen(0.9, 1400, 0.1),
+  knall: () => {
+    rauschen(0.3, 1800, 0.2);
+    ton(110, 0, 0.35, 0.08, 'triangle');
+  },
+  blubb: () => [330, 440, 587].forEach((f, i) => ton(f, i * 0.09, 0.2, 0.05)),
+  glitzer: () => [1319, 1568, 1760, 2093, 1760].forEach((f, i) => ton(f, i * 0.12, 0.5, 0.025)),
+  plopp: () => ton(170, 0, 0.18, 0.08),
   waechst: () => [131, 147, 165, 196].forEach((f, i) => ton(f, i * 0.18, 0.3, 0.05, 'triangle')),
   strich: () => ton(988, 0, 0.18, 0.03),
   daneben: () => ton(196, 0, 0.22, 0.05, 'triangle'),

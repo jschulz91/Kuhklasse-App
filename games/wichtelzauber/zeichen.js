@@ -1,4 +1,4 @@
-// Zeichen für den Wichtelzauber: Striche zum Nachspuren und was der Zauber daraus macht.
+// Zauberzeichen, Buchstaben und Zahlen für den Wichtelzauber: Striche zum Nachspuren und was der Zauber daraus macht.
 // Feld: x 0 bis 100, y 5 (oben) bis 105 (Grundlinie). Jeder Eintrag in `striche` ist ein
 // SVG-Pfad in Schreibrichtung, die Reihenfolge der Liste ist die Reihenfolge der Striche.
 // Neuer Buchstabe: hier eintragen und in index.html ein <symbol id="ding-X"> zeichnen.
@@ -30,6 +30,36 @@ export const ZAHLEN = {
   9: { striche: ['M78,32 C76,12 64,5 48,5 C30,5 18,16 18,34 C18,52 32,62 48,62 C66,62 78,50 78,32 C80,60 72,90 44,105'] },
 };
 
+// Zauberzeichen: `kraft` ist die Zahl der Schneebälle, die der Wichtel dafür sammelt.
+// Was sie bewirken, steht in wirkungen.js.
+const kreisbogen = () => {
+  // zwei Umdrehungen von innen nach außen
+  const punkte = Array.from({ length: 73 }, (_, i) => {
+    const w = (i / 72) * Math.PI * 4 - Math.PI / 2;
+    const r = 3 + (i / 72) * 51;
+    return `${(50 + Math.cos(w) * r).toFixed(1)},${(56 + Math.sin(w) * r).toFixed(1)}`;
+  });
+  return `M${punkte.join(' L')}`;
+};
+const fuenfstern = () => {
+  // in einem Zug, unten links beginnend
+  const punkte = Array.from({ length: 6 }, (_, i) => {
+    const w = ((126 + i * 144) * Math.PI) / 180;
+    return `${(50 + Math.cos(w) * 56).toFixed(1)},${(60 + Math.sin(w) * 56).toFixed(1)}`;
+  });
+  return `M${punkte.join(' L')}`;
+};
+
+export const FORMEN = {
+  kreis: { name: 'Kreis', kraft: 1, striche: ['M50,6 C22,6 2,28 2,55 C2,82 22,104 50,104 C78,104 98,82 98,55 C98,28 78,6 50,6'] },
+  welle: { name: 'Welle', kraft: 1, striche: ['M-8,62 C4,18 24,18 34,55 C44,92 58,92 67,55 C76,18 96,18 108,58'] },
+  blitz: { name: 'Blitz', kraft: 1, striche: ['M66,4 L24,60 L74,52 L34,106'] },
+  spirale: { name: 'Spirale', kraft: 2, striche: [kreisbogen()] },
+  stern: { name: 'Stern', kraft: 2, striche: [fuenfstern()] },
+  herz: { name: 'Herz', kraft: 2, striche: ['M50,32 C40,2 2,4 4,40 C6,68 34,86 50,104 C66,86 94,68 96,40 C98,4 60,2 50,32'] },
+};
+
+export const ALLE_FORMEN = Object.keys(FORMEN);
 export const ALLE_BUCHSTABEN = Object.keys(BUCHSTABEN);
 export const ALLE_ZAHLEN = Object.keys(ZAHLEN);
-export const holeZeichen = (z) => BUCHSTABEN[z] ?? ZAHLEN[z];
+export const holeZeichen = (z) => FORMEN[z] ?? BUCHSTABEN[z] ?? ZAHLEN[z];

@@ -4,11 +4,15 @@
   /* Winterfarben nur für dieses Spiel: Schnee und das Tannengrün der Advents-Seiten */
   --schnee: #ffffff;
   --tanne: #24483a;
+  --rot: #b8433a;
+  --senf: #d9a441;
   --moos: color-mix(in srgb, var(--wiese) 58%, var(--fleck-hell));
 }
 
 .f-schnee { fill: var(--schnee); }
 .f-tanne { fill: var(--tanne); }
+.f-rot { fill: var(--rot); }
+.f-senf { fill: var(--senf); }
 .f-moos { fill: var(--moos); }
 .f-rinde { fill: var(--fleck-hell); }
 
@@ -135,16 +139,21 @@ body {
   visibility: visible;
 }
 
-#wichtel[data-nass] .schneemuetze {
+#wichtel[data-nass] .schneemuetze,
+#muffel[data-nass] .schneemuetze {
   visibility: visible;
 }
 
+#muffel .verdutzt,
+#muffel .verlegen,
 #muffel .grimmig,
 #muffel .frech,
 #muffel .froh {
   display: none;
 }
 
+#muffel[data-laune="verdutzt"] .verdutzt,
+#muffel[data-laune="verlegen"] .verlegen,
 #muffel[data-laune="grimmig"] .grimmig,
 #muffel[data-laune="frech"] .frech,
 #muffel[data-laune="froh"] .froh {
@@ -191,6 +200,29 @@ body {
   50% { transform: translateY(-24px); }
 }
 
+.wange { fill: var(--rot); opacity: 0.45; }
+
+/* Zuckerstange: Rand, Weiß, rote Streifen */
+.rohr { fill: none; stroke: var(--fleck); stroke-width: 13; stroke-linecap: round; }
+.rohr--weiss { stroke: var(--schnee); stroke-width: 8; }
+.rohr--rot { stroke: var(--rot); stroke-width: 8; stroke-dasharray: 7 9; stroke-linecap: butt; }
+
+/* Wirkungen der Zauberzeichen */
+.wind path { fill: none; stroke: var(--schnee); stroke-width: 7; stroke-linecap: round; }
+.blitz { fill: none; stroke: var(--senf); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+.konfetti { stroke: var(--fleck); stroke-width: 1.5; }
+.blase-rand { fill: color-mix(in srgb, var(--schnee) 30%, transparent); stroke: var(--fleck); stroke-width: 3; }
+.blase-glanz { fill: none; stroke: var(--schnee); stroke-width: 5; stroke-linecap: round; }
+.gluehen { fill: var(--senf); opacity: 0.35; }
+
+/* Schleuder */
+.szene.wirft { touch-action: none; cursor: grab; }
+.szene.wirft:active { cursor: grabbing; }
+.gabel { fill: none; stroke: var(--holz, #7a5a3a); stroke-width: 9; stroke-linecap: round; }
+.gabel--rand { stroke: var(--fleck); stroke-width: 15; }
+.ziellinie { fill: var(--rot); stroke: var(--schnee); stroke-width: 2; }
+.band { fill: none; stroke: var(--rot); stroke-width: 6; stroke-linecap: round; }
+
 /* ---------- Start und Ende ---------- */
 
 .tafelchen {
@@ -230,6 +262,152 @@ body {
 
 .los:active {
   transform: translateY(2px);
+}
+
+.schrank-knopf {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 8px;
+  border: var(--linie);
+  border-radius: var(--rund-kreis);
+  background: var(--creme);
+}
+
+.schrank-knopf svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Zauber aussuchen ---------- */
+
+.karten {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 2.4vmin, 24px);
+  width: 100%;
+  max-height: 100%;
+}
+
+.karte {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  flex: 0 1 230px;
+  min-width: 0;
+  height: min(300px, 70vh);
+  max-height: 100%;
+  padding: clamp(8px, 2vmin, 20px);
+  border: var(--linie);
+  border-radius: var(--rund-gross);
+  background: var(--tanne);
+  touch-action: manipulation;
+  animation: aufgehen 260ms ease-out;
+}
+
+.karte:active { transform: translateY(3px); }
+
+.form {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.form path {
+  fill: none;
+  stroke: var(--schnee);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.karte__kraft {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  height: clamp(24px, 5vmin, 34px);
+}
+
+.karte__kraft svg { width: auto; height: 100%; aspect-ratio: 1; }
+
+.folge .form { width: 62%; height: 62%; }
+.folge .form path { stroke: var(--fleck); stroke-width: 13; }
+
+.brett .vorbild { fill: none; stroke: var(--creme); stroke-width: 10; }
+
+/* ---------- Auspacken und Kleiderschrank ---------- */
+
+.kiste {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(10px, 3vmin, 28px);
+  width: min(100%, 720px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: clamp(14px, 4vmin, 36px);
+  border: var(--linie);
+  border-radius: var(--rund-gross);
+  background: var(--creme);
+  text-align: center;
+  animation: aufgehen 260ms ease-out;
+}
+
+.kiste h2 { font-size: clamp(1.3rem, 4.4vmin, 2.1rem); line-height: 1.15; }
+
+.kiste__reihe {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 2.6vmin, 24px);
+  width: 100%;
+}
+
+.paket {
+  flex: 0 1 180px;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-height: 46vh;
+  padding: 4px;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+.paket svg { width: 100%; height: 100%; }
+.paket:active { transform: scale(0.95); }
+.paket.offen { animation: aufgehen 320ms ease-out; }
+.paket.leer { visibility: hidden; }
+
+.kiste--schrank {
+  grid-template-columns: minmax(110px, 200px) minmax(0, 1fr);
+  width: min(100%, 820px);
+}
+
+.kiste__wichtel { width: 100%; max-height: 60vh; }
+.kiste__zu { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.kiste__faecher { display: grid; gap: 12px; width: 100%; padding-right: 44px; }
+.fach-reihe { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sache {
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 8.6vmin, 66px);
+  aspect-ratio: 1;
+  padding: 7px;
+  border: var(--linie);
+  border-radius: var(--rund-klein);
+  background: var(--himmel);
+  font-size: 1.5rem;
+}
+
+.sache svg { width: 100%; height: 100%; }
+.sache[aria-pressed="true"] { background: var(--wiese); }
+.sache--zu { border-style: dashed; border-color: var(--fleck-hell); background: none; color: var(--fleck-hell); }
+
+@media (max-width: 560px) {
+  .kiste--schrank { grid-template-columns: minmax(0, 1fr); }
+  .kiste__wichtel { max-height: 22vh; }
+  .kiste__faecher { padding-right: 0; }
+  .fach-reihe { justify-content: center; }
 }
 
 /* ---------- Das Zauberfenster ---------- */
@@ -346,7 +524,6 @@ body {
 .brett .punkt { fill: var(--schnee); }
 .brett .punkt-zahl { fill: var(--fleck); font-size: 10px; }
 .brett .ziel { fill: none; stroke: var(--creme); stroke-width: 1.6; stroke-dasharray: 3 3; }
-.brett .vorbild { fill: var(--creme); font-size: 30px; }
 
 .brett .puls {
   transform-box: fill-box;
