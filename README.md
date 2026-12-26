@@ -64,7 +64,8 @@ bringt der Muffel alle Geschenke zurück, und beide trinken Kakao.
 
 Für gelungene Zauber sammelt der Wichtel Schneebälle, für schwere Zeichen zwei. Mit dreien darf das Kind
 selbst mit der Schleuder werfen, während der Muffel sich hinter Schneehaufen versteckt. Nach dem Spiel packt
-es Geschenke aus: Mützen, Schals und Zauberstäbe, mit denen es den Wichtel im Kleiderschrank anzieht.
+es Geschenke aus: Mützen, Schals und Zauberstäbe für den Wichtel, dazu Sachen für den Muffel wie
+Schlafmütze, Kuhglocke und Hasenpuschen. Im Kleiderschrank zieht es beide an.
 
 Wer lieber üben möchte, stellt im Elternbereich auf Buchstaben oder Zahlen um. Dann verwandelt sich der
 Schneeball in etwas mit diesem Anlaut („M wie Melone“) oder in so viele Sterne, wie die Zahl sagt.

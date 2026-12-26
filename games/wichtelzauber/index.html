@@ -125,13 +125,15 @@
             <path class="f-keine rille" d="M50,140 C54,150 52,158 56,166 M74,150 C72,158 76,164 74,170 M128,150 C130,158 126,164 128,170 M150,138 C146,148 150,156 146,164"/>
             <path class="f-moos" d="M34,92 C22,84 28,68 40,68 C38,50 56,40 70,46 C78,32 104,30 112,42 C126,34 146,42 146,56 C162,54 174,68 166,82 C170,90 164,98 156,94 C152,84 146,82 140,86 C132,76 122,80 118,74 C108,80 98,72 90,78 C80,72 70,82 60,80 C56,90 46,98 34,92Z"/>
             <path class="f-moos" d="M34,142 C26,130 34,118 46,122 C56,116 66,128 60,138 C64,148 44,156 34,142Z M142,164 C138,152 150,146 158,150 C168,146 174,160 166,166 C160,174 146,172 142,164Z"/>
-            <path class="f-creme" d="M128,40 L127,26 L137,25 L138,40Z"/>
-            <path class="f-schnauze" d="M116,28 C116,10 148,8 149,27 C140,31 126,32 116,28Z"/>
+          </g>
+          <g id="muffel-kopf"></g>
+          <g class="strich">
             <path class="f-schnauze" d="M60,98 C58,80 142,80 140,98 C144,122 126,132 100,132 C74,132 56,122 60,98Z"/>
             <path class="f-schnee" d="M70,100 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M110,100 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0"/>
             <path class="f-fleck-hell" d="M91,110 C92,103 108,103 109,110 C109,118 91,118 91,110Z"/>
-            <path class="f-himmel" d="M46,130 C74,146 126,146 154,129 L157,144 C128,160 72,160 44,146Z M124,150 L141,146 L147,174 L130,177Z"/>
           </g>
+          <g id="muffel-hals"></g>
+          <g id="muffel-fuss"></g>
           <path class="f-fleck" d="M78,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0M115,102a3.6,4 0 1 0 7,0a3.6,4 0 1 0 -7,0"/>
           <g class="strich grimmig"><path class="f-fleck" d="M66,88 L92,96 L91,90 L70,81Z M134,88 L108,96 L109,90 L130,81Z"/><path class="f-keine" d="M86,125 C93,119 107,119 114,125"/></g>
           <g class="strich frech"><path class="f-fleck" d="M66,86 L92,95 L91,89 L70,79Z M134,80 L109,86 L110,80 L130,74Z"/><path class="f-schnee" d="M82,117 C94,123 108,122 120,115 C118,130 88,132 82,117Z"/><path class="f-keine" d="M95,121 L95,128 M107,121 L107,128"/></g>
@@ -164,7 +166,7 @@
         <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="strich f-creme" d="M12,7 L33,20 L12,33Z"/></svg>
       </button>
       <!-- Kleiderschrank: erscheint, sobald etwas ausgepackt wurde -->
-      <button type="button" class="schrank-knopf" id="schrank-auf" aria-label="Kleiderschrank: Wichtel anziehen" hidden></button>
+      <button type="button" class="schrank-knopf" id="schrank-auf" aria-label="Kleiderschrank: Wichtel und Muffel anziehen" hidden></button>
     </div>
 
     <!-- Welcher Zauber? Drei Karten zur Wahl -->
@@ -186,8 +188,11 @@
         <button type="button" class="eltern__zu kiste__zu" id="schrank-zu" aria-label="Kleiderschrank schließen">
           <svg class="strich" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="f-keine" d="M10,10 L30,30 M30,10 L10,30"/></svg>
         </button>
-        <svg class="kiste__wichtel" viewBox="-4 -20 156 198" aria-hidden="true" focusable="false"><use href="#wichtel"/></svg>
-        <div class="kiste__faecher" id="schrank-faecher"></div>
+        <svg class="kiste__wichtel" id="schrank-figur" aria-hidden="true" focusable="false"></svg>
+        <div class="kiste__faecher">
+          <div class="fach-reihe" id="schrank-wer" role="group" aria-label="Wen anziehen?"></div>
+          <div class="kiste__faecher" id="schrank-faecher"></div>
+        </div>
       </section>
     </div>
 
@@ -233,7 +238,7 @@
       <p class="hinweis"><strong>Riesenschneeball:</strong> Ab und zu rollt der Muffel einen besonders großen Schneeball.
         Dafür braucht es zwei Zauber hintereinander. Nach dem ersten schrumpft er, nach dem zweiten gibt es zwei Sterne.</p>
       <p class="hinweis">Wer zuerst 8 Punkte hat, gewinnt. Die Geschenke bringt der Muffel am Ende immer zurück.
-        Danach darf das Kind auspacken: Mützen, Schals und Zauberstäbe für den Wichtel. Sie bleiben im Kleiderschrank auf diesem Gerät.</p>
+        Danach darf das Kind auspacken: Mützen, Schals und Zauberstäbe für den Wichtel, Kopfschmuck, Halsschmuck und Puschen für den Muffel. Alles bleibt im Kleiderschrank auf diesem Gerät.</p>
       <p class="hinweis">Bei <strong>Buchstaben und Zahlen</strong> kommt ein Zeichen nach dem anderen. Ein M wird zur Melone, eine 3 zu drei Sternen.</p>
     </section>
 

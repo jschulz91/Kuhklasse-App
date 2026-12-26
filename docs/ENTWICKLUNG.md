@@ -238,7 +238,8 @@ Farben mischen aus einem Tuschkasten mit Rot, Gelb, Blau, Weiß und Schwarz. Zwe
   es dafür gibt. Was ein Zeichen bewirkt, steht unter demselben Namen in `wirkungen.js`. Für ein neues
   Zeichen beide Stellen ergänzen, es erscheint dann von selbst auf den Karten.
 - **Schleuder:** `schleuder.js`. Ab `WURF_AB` (3) gesammelten Schneebällen gibt es drei Würfe.
-- **Sachen zum Auspacken:** `sachen.js`, gezeichnet im Koordinatennetz des Wichtels. Ein Zauberstab bestimmt
+- **Sachen zum Auspacken:** `sachen.js`, gezeichnet im Koordinatennetz von Wichtel oder Muffel
+  (`wer` in `ARTEN`). Ein Zauberstab bestimmt
   auch die Farben der Funken. Gefundenes steht im `localStorage` unter `kuhklasse:wichtelzauber`.
 - **Buchstaben und Zahlen:** `games/wichtelzauber/zeichen.js` enthält für jeden Buchstaben und jede Zahl die Striche
   als SVG-Pfade in Schreibrichtung. Schreibt die Klasse ein Zeichen anders, nur dort Reihenfolge oder

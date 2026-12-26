@@ -10,6 +10,10 @@
 }
 
 .f-schnee { fill: var(--schnee); }
+/* Kleine Bilder bekommen dünnere Linien, siehe --dick */
+.strich,
+.strich * { stroke-width: var(--dick, 3); }
+
 .f-tanne { fill: var(--tanne); }
 .f-rot { fill: var(--rot); }
 .f-senf { fill: var(--senf); }
@@ -402,11 +406,15 @@ body {
   border: var(--linie);
   border-radius: var(--rund-klein);
   background: var(--himmel);
+  --dick: 1.8;
   font-size: 1.5rem;
 }
 
 .sache svg { width: 100%; height: 100%; }
 .sache[aria-pressed="true"] { background: var(--wiese); }
+#schrank-faecher { padding-right: 0; }
+.sache--wer { --dick: 1.6; padding: 4px; width: clamp(60px, 11vmin, 84px); border-radius: var(--rund-kreis); }
+.sache--wer svg { border-radius: var(--rund-kreis); }
 .sache--zu { border-style: dashed; border-color: var(--fleck-hell); background: none; color: var(--fleck-hell); }
 
 @media (max-width: 560px) {
@@ -414,6 +422,11 @@ body {
   .kiste__wichtel { max-height: 22vh; }
   .kiste__faecher { padding-right: 0; }
   .fach-reihe { justify-content: center; }
+}
+
+@media (max-height: 500px) {
+  .kiste--schrank { padding-block: 8px; }
+  .kiste__faecher { gap: 6px; }
 }
 
 /* ---------- Das Zauberfenster ---------- */

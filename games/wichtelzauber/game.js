@@ -5,7 +5,7 @@
 // der Muffel schnappt sich ein Geschenk. Wer zuerst 8 hat, gewinnt.
 // Mit drei gesammelten Schneebällen darf das Kind selbst werfen (schleuder.js).
 // Am Ende bringt der Muffel alle Geschenke zurück, egal wer gewonnen hat,
-// und das Kind packt Sachen für den Wichtel aus (sachen.js).
+// und das Kind packt Sachen für beide Figuren aus (sachen.js).
 
 import { einstellungen } from '../../shared/settings.js';
 import { erzeugeKuh } from '../../shared/cow.js';
@@ -14,7 +14,7 @@ import { zeigeHinweisBeimErstenBesuch } from '../../shared/hinweis.js';
 import { ALLE_BUCHSTABEN, ALLE_FORMEN, ALLE_ZAHLEN, FORMEN, holeZeichen } from './zeichen.js';
 import { WIRKUNG } from './wirkungen.js';
 import { wurfrunde } from './schleuder.js';
-import { ARTEN, SACHEN, STANDARD, holeSache, vorschau } from './sachen.js';
+import { ARTEN, FIGUREN, SACHEN, STANDARD, holeSache, vorschau } from './sachen.js';
 import { klang, setzeKlang, weckeKlang } from './klang.js';
 
 const ZIEL = 8; // Punkte zum Gewinnen, zugleich Zahl der Geschenke
@@ -54,6 +54,9 @@ const einst = einstellungen('wichtelzauber', {
   muetze: '',
   schal: '',
   stab: '',
+  kopf: '',
+  hals: '',
+  fuss: '',
 });
 
 const $ = (id) => document.getElementById(id);
@@ -861,13 +864,21 @@ async function beendeSpiel(aktuell) {
 const fehlende = () => SACHEN.filter((s) => !einst.get('gefunden').includes(s.id));
 
 function zieheAn() {
-  for (const art of Object.keys(ARTEN)) $(`wichtel-${art}`).innerHTML = holeSache(art, einst.get(art)).svg;
+  for (const [art, { wer }] of Object.entries(ARTEN)) $(`${wer}-${art}`).innerHTML = holeSache(art, einst.get(art)).svg;
   funkenfarben = holeSache('stab', einst.get('stab')).funken;
+}
+
+/** Bei zwei Geschenken ist möglichst eins für den Wichtel und eins für den Muffel. */
+function packeEin(anzahl) {
+  const alle = mische(fehlende());
+  if (anzahl < 2) return alle.slice(0, anzahl);
+  const jeEins = Object.keys(FIGUREN).map((wer) => alle.find((s) => ARTEN[s.art].wer === wer)).filter(Boolean);
+  return [...jeEins, ...alle.filter((s) => !jeEins.includes(s))].slice(0, anzahl);
 }
 
 /** Drei Pakete zur Wahl, `anzahl` davon darf das Kind öffnen. Ist schon alles gefunden, entfällt es. */
 async function packeAus(anzahl, aktuell) {
-  const inhalt = mische(fehlende()).slice(0, anzahl);
+  const inhalt = packeEin(anzahl);
   if (!inhalt.length) return;
   const reihe = $('auspacken-reihe');
   const pakete = [0, 1, 2].map((i) => {
@@ -888,8 +899,9 @@ async function packeAus(anzahl, aktuell) {
     paket.innerHTML = vorschau(sache.art, sache);
     paket.classList.add('offen');
     paket.setAttribute('aria-label', sache.name);
-    $('auspacken-text').textContent = `${sache.name}!`;
-    $('vorlesen').textContent = `Ausgepackt: ${sache.name}`;
+    const fuer = `Für den ${FIGUREN[ARTEN[sache.art].wer].name}: ${sache.name}!`;
+    $('auspacken-text').textContent = fuer;
+    $('vorlesen').textContent = fuer;
     klang.zauber();
     einst.set('gefunden', [...einst.get('gefunden'), sache.id]);
     einst.set(sache.art, sache.id); // gleich anziehen
@@ -905,9 +917,31 @@ function zeigeSchrankKnopf() {
   $('schrank-auf').innerHTML = vorschau('muetze', holeSache('muetze', einst.get('muetze')));
 }
 
+let imSchrank = 'wichtel'; // wer gerade angezogen wird
+
 function maleSchrank() {
+  const figur = $('schrank-figur');
+  figur.setAttribute('viewBox', FIGUREN[imSchrank].sicht);
+  figur.innerHTML = `<use href="#${imSchrank}"/>`;
+  $('schrank-wer').replaceChildren(
+    ...Object.entries(FIGUREN).map(([wer, { name, gesicht }]) => {
+      const knopf = el('button', {
+        type: 'button',
+        class: 'sache sache--wer',
+        'aria-label': name,
+        'aria-pressed': String(wer === imSchrank),
+        onclick: () => {
+          imSchrank = wer;
+          maleSchrank();
+          $('schrank-wer').querySelector('[aria-pressed="true"]').focus();
+        },
+      });
+      knopf.innerHTML = `<svg viewBox="${gesicht}" aria-hidden="true" focusable="false"><use href="#${wer}"/></svg>`;
+      return knopf;
+    }),
+  );
   $('schrank-faecher').replaceChildren(
-    ...Object.entries(ARTEN).map(([art, { titel }]) => {
+    ...Object.entries(ARTEN).filter(([, { wer }]) => wer === imSchrank).map(([art, { titel }]) => {
       const knoepfe = [{ id: '', ...STANDARD[art] }, ...SACHEN.filter((s) => s.art === art)].map((sache) => {
         if (sache.id && !einst.get('gefunden').includes(sache.id)) {
           return el('span', { class: 'sache sache--zu', role: 'img', 'aria-label': 'Noch nicht gefunden', text: '?' });
@@ -920,11 +954,12 @@ function maleSchrank() {
           onclick: () => {
             einst.set(art, sache.id);
             zieheAn();
+            if (imSchrank === 'muffel') muffel.dataset.laune = 'froh'; // neue Sachen mag sogar er
             for (const k of knopf.parentElement.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === knopf));
             zeigeSchrankKnopf();
           },
         });
-        // „Kein Schal“ ist ein leeres Feld mit Strich
+        // „Kein Schal“ und „Keine Puschen“ sind leere Felder mit Strich
         knopf.innerHTML = sache.svg
           ? vorschau(art, sache)
           : '<svg class="strich" viewBox="0 0 40 40" aria-hidden="true"><path class="f-keine" d="M8,32 L32,8"/></svg>';
